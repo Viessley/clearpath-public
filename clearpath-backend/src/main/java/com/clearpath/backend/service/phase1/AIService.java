@@ -1,6 +1,5 @@
 package com.clearpath.backend.service.phase1;
 
-import com.clearpath.backend.dto.phase1.CheatsheetResponse;
 import com.clearpath.backend.entity.DtOption;
 import com.clearpath.backend.repository.DtOptionRepository;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -28,15 +27,14 @@ public class AIService {
     @Autowired
     private DtOptionRepository dtOptionRepository;
 
+    @Autowired
+    private KnowledgeService knowledgeService;
+
     private static final String ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
     private static final String MODEL = "claude-haiku-4-5-20251001";
 
     // ── Public API ──────────────────────────────────────────────────────────────
 
-    /**
-     * Main chat method used by AISupportController and CheatsheetController.
-     * systemHint and stuckAt are both optional (pass null if not applicable).
-     */
     public String chat(Map<String, String> session, String userMessage, String stuckAt, String systemHint) {
         try {
             String prompt = buildPrompt(session, userMessage, stuckAt, systemHint);
@@ -48,9 +46,6 @@ public class AIService {
         }
     }
 
-    /**
-     * Kept for CheatsheetController fallback — calls chat() with no stuckAt or systemHint.
-     */
     public String chat(Map<String, String> session, String userMessage) {
         return chat(session, userMessage, null, null);
     }
@@ -84,8 +79,21 @@ public class AIService {
                 }
             }
 
+            // RAG — inject knowledge_base content into prompt
+            String knowledgeBlock = "";
+            try {
+                String retrieved = knowledgeService.retrieveForAI(session);
+                if (retrieved != null && !retrieved.isBlank()) {
+                    knowledgeBlock = "\nOFFICIAL KNOWLEDGE BASE (answer based on this, do not contradict it):\n"
+                            + retrieved + "\n";
+                }
+            } catch (Exception e) {
+                System.out.println("RAG retrieval failed: " + e.getMessage());
+            }
+
             return """
                 You are ClearPath, an Ontario driver's license guide for newcomers to Canada.
+                %s
                 %s
                 Session: %s
                 Context: %s
@@ -97,6 +105,8 @@ public class AIService {
                 - Use simple words. One idea per sentence.
                 - Ask only one question at a time.
                 - ASCII only. No emojis, no special symbols. No greetings.
+                - If official knowledge base content is provided above, base your answer on it.
+                  Do not invent facts not present in the knowledge base.
 
                 When you know the answer with confidence:
                   Write one sentence explaining why, then append exactly:
@@ -106,7 +116,7 @@ public class AIService {
                   Briefly explain why, then append exactly: [SCOPE_OUT]
 
                 When you need more information: reply normally with no tag.
-                """.formatted(hintBlock, sessionJson, stuckContext, optionsBlock, userMessage);
+                """.formatted(hintBlock, knowledgeBlock, sessionJson, stuckContext, optionsBlock, userMessage);
 
         } catch (Exception e) {
             System.out.println("AIService.buildPrompt error: " + e.getMessage());
@@ -119,7 +129,6 @@ public class AIService {
     private String callHaiku(String prompt) throws Exception {
         ObjectMapper mapper = new ObjectMapper();
 
-        // Use HashMap to avoid Map.of() type issues with nested structures
         Map<String, Object> message = new HashMap<>();
         message.put("role", "user");
         message.put("content", prompt);
@@ -153,7 +162,6 @@ public class AIService {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode root = mapper.readTree(responseBody);
 
-        // Log and surface API-level errors (401, 429, 500, etc.)
         if (root.has("error")) {
             String errorMsg = root.path("error").path("message").asText("unknown error");
             System.out.println("Haiku API error: " + errorMsg);
