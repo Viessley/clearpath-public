@@ -230,7 +230,7 @@ export default function CheatsheetPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId: parseInt(userId),
-          title: "Ontario Driver's Licence",
+          title: "G1 Guide — " + situationLines.slice(0, 2).join(", ") || "Ontario Driver's Licence",
           serviceType: "drivers_license",
           content: data ? JSON.stringify(data) : ""
         }),
