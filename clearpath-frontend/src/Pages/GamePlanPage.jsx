@@ -14,6 +14,7 @@ export default function GamePlanPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [expandedStep, setExpandedStep] = useState(null);
+  const [saveLoading, setSaveLoading] = useState(false);
 
   useEffect(() => {
     if (Object.keys(session).length === 0) {
@@ -41,6 +42,44 @@ export default function GamePlanPage() {
       setError("Could not load your game plan. Please check your connection.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleSave() {
+    const token = localStorage.getItem("token");
+    const userId = localStorage.getItem("userId");
+    if (!token || !userId) {
+      alert("Please sign in to save your Game Plan.");
+      navigate("/auth");
+      return;
+    }
+    setSaveLoading(true);
+    try {
+      const situationLines = Object.entries(session).map(([k, v]) => `${k}: ${v}`);
+      const title = "G1 Game Plan — " + situationLines.slice(0, 2).map(l => l.split(": ")[1]).join(", ");
+      const res = await fetch(`${API_BASE}/kits/save`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          userId: parseInt(userId),
+          title: title || "G1 Game Plan",
+          serviceType: "drivers_license",
+          content: JSON.stringify(steps)
+        }),
+      });
+      const result = await res.json();
+      if (result.kitId) {
+        alert("Saved! Your Report ID is #CP" + result.kitId);
+      } else {
+        alert("Save failed. Please try again.");
+      }
+    } catch (e) {
+      alert("Save failed. Please check your connection.");
+    } finally {
+      setSaveLoading(false);
     }
   }
 
@@ -193,6 +232,13 @@ export default function GamePlanPage() {
 
         {/* Bottom actions */}
         <div className="flex flex-col gap-2 mt-4">
+          <button
+            onClick={handleSave}
+            disabled={saveLoading}
+            className="w-full py-3 rounded-xl text-sm font-medium text-white transition-all hover:opacity-90 active:scale-[0.98]"
+            style={{ backgroundColor: saveLoading ? "var(--border-light)" : "var(--accent)" }}>
+            {saveLoading ? "Saving..." : "Save to My Repo"}
+          </button>
           <button
             onClick={() => navigate("/cheatsheet", { state: { session } })}
             className="w-full py-3 rounded-xl text-sm font-medium border-2"
