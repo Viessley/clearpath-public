@@ -9,6 +9,7 @@ import KitViewPage from './Pages/KitViewPage'
 import QuizPage from './Pages/QuizPage'
 import QuizHubPage from './Pages/QuizHubPage'
 import GamePlanPage from './Pages/GamePlanPage'
+import ComingSoonPage from './Pages/ComingSoonPage'
 
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
         <Route path="/quiz" element={<QuizPage />} />
         <Route path="/quiz-hub" element={<QuizHubPage />} />
         <Route path="/game-plan" element={<GamePlanPage />} />
+        <Route path="/coming-soon" element={<ComingSoonPage />} />
       </Routes>
     </BrowserRouter>
   )

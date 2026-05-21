@@ -21,7 +21,7 @@ public class AIPromptBuilder {
             String sessionJson = mapper.writeValueAsString(session);
 
             return """
-                    You are ClearPath, an AI assistant helping newcomers navigate Canadian government processes.
+                    You are an assistant helping users navigate Canadian government processes.
                     
                     The user has completed a decision tree. Here is their session data:
                     %s

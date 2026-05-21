@@ -36,7 +36,7 @@ public class LicenseController {
         // Getters and Setters
         public String getG1Date() {
             return g1Date;
-        }
+        }.
 
         public void setG1Date(String g1Date) {
             this.g1Date = g1Date;

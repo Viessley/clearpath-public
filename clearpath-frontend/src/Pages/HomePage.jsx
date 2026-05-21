@@ -12,9 +12,10 @@ const SERVICES = [
     category: "Ontario Driver Services",
     bgColor: "var(--bg-accent)",
     items: [
-      { id: "get-licensed", icon: <GetLicensedIcon />, title: "Get licensed", subtitle: "Get G1, G2, or full G license" },
-      { id: "switch-license", icon: <SwitchLicensesIcon />, title: "Switch licenses", subtitle: "Exchange foreign license" },
-      { id: "fix-tickets", icon: <FixTicketsIcon />, title: "Fix tickets", subtitle: "Pay, reduce, or fight the ticket." },
+      { id: "get-licensed", icon: <GetLicensedIcon />, title: "Get my G1", subtitle: "Starting from scratch — theory test, documents, eligibility" },
+      { id: "road-test-prep", icon: <GetLicensedIcon />, title: "Road Test Prep", subtitle: "G2 or full G — practice, booking, what examiners look for" },
+      { id: "switch-license", icon: <SwitchLicensesIcon />, title: "Exchange my foreign licence", subtitle: "Already have a licence from another country" },
+      { id: "fix-tickets", icon: <FixTicketsIcon />, title: "Fix a ticket", subtitle: "Pay, reduce, or fight the ticket." },
     ],
   },
   
