@@ -1,13 +1,20 @@
 import { useNavigate } from 'react-router-dom'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
+import { shouldShowFocusPrompt } from '../utils/quizStats'
 
 export default function QuizHubPage() {
   const navigate = useNavigate()
-  const [comingSoon, setComingSoon] = useState(null)
+  const [comingSoon, setComingSoon]           = useState(null)
+  const [showDrillPrompt, setShowDrillPrompt] = useState(false)
 
-  const go = (type, mode, limit) => navigate(`/quiz?type=${type}&mode=${mode}&limit=${limit}`)
+  useEffect(() => {
+    if (shouldShowFocusPrompt()) setShowDrillPrompt(true)
+  }, [])
+
+  const go        = (type, mode, limit) => navigate(`/quiz?type=${type}&mode=${mode}&limit=${limit}`)
+  const drillFocus = () => navigate(`/quiz?mode=normal&drill=focus&limit=20`)
 
   return (
     <div className="max-w-[480px] mx-auto min-h-screen flex flex-col" style={{ background: "var(--bg-page)" }}>
@@ -20,6 +27,38 @@ export default function QuizHubPage() {
           <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>G1 Knowledge Test</h1>
           <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>Ontario car & truck licence practice</p>
         </div>
+
+        {/* Study partner prompt — calm indigo, positive framing, no numbers, no "weak" */}
+        {showDrillPrompt && (
+          <div className="rounded-2xl p-4 flex flex-col gap-3"
+            style={{ backgroundColor: "#eef2ff", border: "2px solid #a5b4fc" }}>
+            <div className="flex items-start gap-3">
+              <span style={{ fontSize: 26, lineHeight: 1 }}>🤝</span>
+              <div className="flex-1">
+                <p className="font-bold text-sm" style={{ color: "#3730a3" }}>
+                  Your study partner has a plan
+                </p>
+                <p className="text-xs mt-1 leading-relaxed" style={{ color: "#4338ca" }}>
+                  We've spotted a few questions worth revisiting. Take your time — work through them once and they'll stick.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={drillFocus}
+                className="flex-1 py-2.5 rounded-xl text-sm font-semibold"
+                style={{ backgroundColor: "#6366f1", color: "#fff" }}>
+                Let's Go →
+              </button>
+              <button
+                onClick={() => setShowDrillPrompt(false)}
+                className="px-4 py-2.5 rounded-xl text-sm font-medium"
+                style={{ backgroundColor: "var(--bg-card)", border: "1.5px solid var(--border-color)", color: "var(--text-muted)" }}>
+                Later
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* ── Road Signs ── */}
         <section>
