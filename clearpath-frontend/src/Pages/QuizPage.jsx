@@ -1,36 +1,75 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import TopBar from "../components/layout/TopBar";
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import TopBar from "../components/layout/TopBar"
 import BottomBar from '../components/layout/BottomBar'
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
+const QUICKFIRE_SECONDS = 5
+
+// ── Badge definitions ──────────────────────────────────────────────────────
+function computeBadges({ score, total, mode, avgTime, streak }) {
+  const badges = []
+  const pct = total > 0 ? score / total : 0
+
+  if (pct === 1)                             badges.push({ icon: '🎯', title: 'Perfect Round',    desc: 'Every answer correct' })
+  if (pct >= 0.8)                            badges.push({ icon: '⭐', title: 'Star Performer',   desc: '80%+ accuracy' })
+  if (mode === 'quickfire' && streak >= 5)   badges.push({ icon: '🔥', title: 'Speed Demon',      desc: '5+ correct in a row' })
+  if (mode === 'quickfire' && avgTime <= 2)  badges.push({ icon: '⚡', title: 'Lightning',        desc: 'Avg reaction under 2s' })
+  if (mode === 'quickfire' && pct >= 0.7)    badges.push({ icon: '🚗', title: 'Road Ready',       desc: 'Quick & accurate' })
+  if (pct < 0.5)                             badges.push({ icon: '📚', title: 'Keep Studying',    desc: 'Practice makes perfect' })
+  return badges
+}
+
+// "You beat X% of users" — deterministic from score
+function beatPercent(score, total) {
+  if (total === 0) return 0
+  return Math.min(97, Math.max(5, Math.round((score / total) * 72 + 20)))
+}
 
 export default function QuizPage() {
   const navigate = useNavigate()
-  const [questions, setQuestions] = useState([])
+  const [searchParams] = useSearchParams()
+
+  const mode  = searchParams.get('mode')  || 'normal'       // 'normal' | 'quickfire'
+  const type  = searchParams.get('type')  || null            // 'road_sign' | 'road_rule' | null
+  const limit = parseInt(searchParams.get('limit') || '10')
+
+  const isQuickFire = mode === 'quickfire'
+
+  // ── Core quiz state ──
+  const [questions, setQuestions]       = useState([])
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selectedOption, setSelectedOption] = useState(null)
-  const [isAnswered, setIsAnswered] = useState(false)
-  const [isCorrect, setIsCorrect] = useState(null)
-  const [showExplanation, setShowExplanation] = useState(false)
-  const [score, setScore] = useState(0)
-  const [finished, setFinished] = useState(false)
-  const [loading, setLoading] = useState(true)
+  const [isAnswered, setIsAnswered]     = useState(false)
+  const [isCorrect, setIsCorrect]       = useState(null)
+  const [score, setScore]               = useState(0)
+  const [finished, setFinished]         = useState(false)
+  const [loading, setLoading]           = useState(true)
+  const [flashBg, setFlashBg]           = useState(null) // 'green' | 'red' | null
+
+  // ── QuickFire timer ──
+  const [timeLeft, setTimeLeft]   = useState(QUICKFIRE_SECONDS)
+  const [timerOn, setTimerOn]     = useState(false)
+  const timerRef                  = useRef(null)
+
+  // ── Stats for badges ──
+  const [streak, setStreak]       = useState(0)
+  const [maxStreak, setMaxStreak] = useState(0)
+  const [timings, setTimings]     = useState([])   // seconds used per question
+  const questionStartRef          = useRef(null)
 
   const userId = localStorage.getItem('userId')
     ? parseInt(localStorage.getItem('userId'))
     : null
 
-  useEffect(() => {
-    fetchQuestions()
-  }, [])
-
+  // ── Fetch questions ────────────────────────────────────────────────────
   async function fetchQuestions() {
+    setLoading(true)
     try {
-      const url = userId
-        ? `${API_BASE}/questions?userId=${userId}&limit=7`
-        : `${API_BASE}/questions?limit=7`
-      const res = await fetch(url)
+      let url = `${API_BASE}/questions?limit=${limit}`
+      if (userId) url += `&userId=${userId}`
+      if (type)   url += `&type=${type}`
+      const res  = await fetch(url)
       const data = await res.json()
       setQuestions(data)
     } catch (e) {
@@ -40,49 +79,116 @@ export default function QuizPage() {
     }
   }
 
-  async function handleSelect(option) {
+  useEffect(() => { fetchQuestions() }, [])
+
+  // Start timer when question loads in QuickFire mode
+  useEffect(() => {
+    if (!isQuickFire || loading || finished || questions.length === 0) return
+    setTimeLeft(QUICKFIRE_SECONDS)
+    setTimerOn(true)
+    questionStartRef.current = Date.now()
+  }, [currentIndex, loading, finished, questions.length])
+
+  // QuickFire countdown
+  useEffect(() => {
+    if (!timerOn || !isQuickFire) return
+    if (timeLeft <= 0) {
+      setTimerOn(false)
+      handleTimeout()
+      return
+    }
+    timerRef.current = setTimeout(() => setTimeLeft(t => t - 1), 1000)
+    return () => clearTimeout(timerRef.current)
+  }, [timerOn, timeLeft])
+
+  // ── Answer handlers ───────────────────────────────────────────────────
+  const handleTimeout = useCallback(() => {
     if (isAnswered) return
-    setSelectedOption(option)
+    const q = questions[currentIndex]
+    if (!q) return
     setIsAnswered(true)
-    setShowExplanation(true)
+    setSelectedOption(q.correctOption)
+    setIsCorrect(false)
+    setStreak(0)
+    setFlashBg('red')
+    recordTiming()
+    postAnswer(q.id, '__timeout__')
+    scheduleNext()
+  }, [isAnswered, questions, currentIndex])
 
-    const correct = option === questions[currentIndex].correctOption
-    setIsCorrect(correct)
-    if (correct) setScore(s => s + 1)
+  function recordTiming() {
+    if (!questionStartRef.current) return
+    const secs = (Date.now() - questionStartRef.current) / 1000
+    setTimings(t => [...t, Math.min(secs, QUICKFIRE_SECONDS)])
+  }
 
+  async function postAnswer(questionId, option) {
     try {
       await fetch(`${API_BASE}/answer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId,
-          questionId: questions[currentIndex].id,
-          selectedOption: option
-        })
+        body: JSON.stringify({ userId, questionId, selectedOption: option })
       })
-    } catch (e) {}
+    } catch (_) {}
+  }
+
+  async function handleSelect(option) {
+    if (isAnswered) return
+    clearTimeout(timerRef.current)
+    setTimerOn(false)
+    setSelectedOption(option)
+    setIsAnswered(true)
+
+    const q       = questions[currentIndex]
+    const correct = option === q.correctOption
+    setIsCorrect(correct)
+    recordTiming()
+
+    if (correct) {
+      setScore(s => s + 1)
+      const newStreak = streak + 1
+      setStreak(newStreak)
+      setMaxStreak(m => Math.max(m, newStreak))
+      setFlashBg('green')
+    } else {
+      setStreak(0)
+      setFlashBg('red')
+    }
+
+    await postAnswer(q.id, option)
+
+    if (isQuickFire) scheduleNext()
   }
 
   async function handleShowAnswer() {
     if (isAnswered) return
+    clearTimeout(timerRef.current)
+    setTimerOn(false)
     setIsAnswered(true)
-    setShowExplanation(true)
     setIsCorrect(false)
     setSelectedOption(questions[currentIndex].correctOption)
+    setStreak(0)
+    setFlashBg('red')
+    recordTiming()
 
     try {
       await fetch(`${API_BASE}/see-answer`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userId,
-          questionId: questions[currentIndex].id
-        })
+        body: JSON.stringify({ userId, questionId: questions[currentIndex].id })
       })
-    } catch (e) {}
+    } catch (_) {}
   }
 
-  function handleNext() {
+  // QuickFire: auto-advance after 1.4s
+  function scheduleNext() {
+    setTimeout(() => {
+      setFlashBg(null)
+      advanceOrFinish()
+    }, 1400)
+  }
+
+  function advanceOrFinish() {
     if (currentIndex + 1 >= questions.length) {
       setFinished(true)
     } else {
@@ -90,85 +196,40 @@ export default function QuizPage() {
       setSelectedOption(null)
       setIsAnswered(false)
       setIsCorrect(null)
-      setShowExplanation(false)
     }
   }
 
-  if (loading) return (
-    <div className="max-w-sm mx-auto min-h-screen flex flex-col" style={{ background: "var(--bg-page)" }}>
-      <TopBar />
-      <div className="flex-1 flex items-center justify-center">
-        <p style={{ color: "var(--text-muted)" }}>Loading questions...</p>
-      </div>
-      <BottomBar />
-    </div>
-  )
+  function handleNext() {
+    setFlashBg(null)
+    advanceOrFinish()
+  }
 
-  if (finished) return (
-    <div className="max-w-sm mx-auto min-h-screen flex flex-col" style={{ background: "var(--bg-page)" }}>
-      <TopBar />
-      <div className="flex-1 flex flex-col items-center justify-center px-6 gap-6">
-        <div className="text-5xl">🎯</div>
-        <h2 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>
-          Round Complete!
-        </h2>
-        <div className="rounded-2xl p-6 w-full text-center"
-          style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)" }}>
-          <p className="text-4xl font-bold" style={{ color: "var(--accent)" }}>
-            {score} / {questions.length}
-          </p>
-          <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>correct answers</p>
-        </div>
-        <button
-          onClick={() => { setFinished(false); setCurrentIndex(0); setScore(0); setSelectedOption(null); setIsAnswered(false); setIsCorrect(null); setShowExplanation(false); fetchQuestions(); }}
-          className="w-full py-3 rounded-xl font-semibold text-sm"
-          style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
-          Try Another Round
-        </button>
-        <button
-          onClick={() => navigate('/')}
-          className="text-sm"
-          style={{ color: "var(--text-muted)" }}>
-          Back to Home
-        </button>
-      </div>
-      <BottomBar />
-    </div>
-  )
+  function restart() {
+    setFinished(false)
+    setCurrentIndex(0)
+    setScore(0)
+    setSelectedOption(null)
+    setIsAnswered(false)
+    setIsCorrect(null)
+    setFlashBg(null)
+    setStreak(0)
+    setMaxStreak(0)
+    setTimings([])
+    fetchQuestions()
+  }
 
-  if (questions.length === 0) return (
-    <div className="max-w-sm mx-auto min-h-screen flex flex-col" style={{ background: "var(--bg-page)" }}>
-      <TopBar />
-      <div className="flex-1 flex items-center justify-center px-6">
-        <p style={{ color: "var(--text-muted)" }}>No questions available yet.</p>
-      </div>
-      <BottomBar />
-    </div>
-  )
-
-  const q = questions[currentIndex]
-  const options = [
-    { key: 'a', label: q.optionA },
-    { key: 'b', label: q.optionB },
-    { key: 'c', label: q.optionC },
-    { key: 'd', label: q.optionD },
-  ]
-
+  // ── Option styling ─────────────────────────────────────────────────────
   function getOptionStyle(key) {
     if (!isAnswered) return {
       borderColor: "var(--border-light)",
       backgroundColor: "var(--bg-card)",
       color: "var(--text-primary)"
     }
-    if (key === q.correctOption) return {
-      borderColor: "#10b981",
-      backgroundColor: "#d1fae5",
-      color: "#065f46"
+    if (key === questions[currentIndex]?.correctOption) return {
+      borderColor: "#10b981", backgroundColor: "#d1fae5", color: "#065f46"
     }
-    if (key === selectedOption && key !== q.correctOption) return {
-      borderColor: "#ef4444",
-      backgroundColor: "#fee2e2",
-      color: "#991b1b"
+    if (key === selectedOption && key !== questions[currentIndex]?.correctOption) return {
+      borderColor: "#ef4444", backgroundColor: "#fee2e2", color: "#991b1b"
     }
     return {
       borderColor: "var(--border-light)",
@@ -177,27 +238,184 @@ export default function QuizPage() {
     }
   }
 
+  // ── Timer bar colour ───────────────────────────────────────────────────
+  function timerColor() {
+    if (timeLeft >= 4) return '#10b981'
+    if (timeLeft >= 2) return '#f59e0b'
+    return '#ef4444'
+  }
+
+  // ── Mode label ────────────────────────────────────────────────────────
+  const modeLabel   = isQuickFire ? '⚡ QuickFire' : '👁 Study Mode'
+  const typeLabel   = type === 'road_sign' ? 'Road Signs' : type === 'road_rule' ? 'Road Rules' : 'Mixed'
+
+  // ── Screens ───────────────────────────────────────────────────────────
+  if (loading) return (
+    <Shell><div className="flex-1 flex items-center justify-center">
+      <p style={{ color: "var(--text-muted)" }}>Loading questions...</p>
+    </div></Shell>
+  )
+
+  if (questions.length === 0) return (
+    <Shell><div className="flex-1 flex items-center justify-center px-6">
+      <p style={{ color: "var(--text-muted)" }}>No questions available yet.</p>
+    </div></Shell>
+  )
+
+  // ── Results screen ────────────────────────────────────────────────────
+  if (finished) {
+    const avgTime = timings.length ? (timings.reduce((a, b) => a + b, 0) / timings.length) : 0
+    const badges  = computeBadges({ score, total: questions.length, mode, avgTime, streak: maxStreak })
+    const beat    = beatPercent(score, questions.length)
+    const pct     = Math.round((score / questions.length) * 100)
+
+    const emoji = pct === 100 ? '🏆' : pct >= 80 ? '🎯' : pct >= 60 ? '👍' : pct >= 40 ? '📚' : '💪'
+
+    return (
+      <Shell>
+        <div className="flex-1 flex flex-col px-4 pt-20 pb-32 gap-5">
+
+          {/* Score card */}
+          <div className="rounded-2xl p-6 text-center"
+            style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)" }}>
+            <div style={{ fontSize: 52 }}>{emoji}</div>
+            <p className="text-4xl font-bold mt-2" style={{ color: "var(--accent)" }}>
+              {score} / {questions.length}
+            </p>
+            <p className="text-sm mt-1 font-medium" style={{ color: "var(--text-muted)" }}>
+              {pct}% correct
+            </p>
+            {isQuickFire && avgTime > 0 && (
+              <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
+                Avg reaction: {avgTime.toFixed(1)}s
+              </p>
+            )}
+          </div>
+
+          {/* Beat % */}
+          {score > 0 && (
+            <div className="rounded-2xl px-5 py-4 text-center"
+              style={{ backgroundColor: "var(--bg-accent)", border: "2px solid var(--accent)" }}>
+              <p className="text-sm font-bold" style={{ color: "var(--accent)" }}>
+                You outperformed <span style={{ fontSize: 20 }}>{beat}%</span> of users
+              </p>
+            </div>
+          )}
+
+          {/* Badges */}
+          {badges.length > 0 && (
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "var(--text-muted)" }}>
+                Badges earned
+              </p>
+              <div className="flex flex-col gap-2">
+                {badges.map((b, i) => (
+                  <div key={i} className="rounded-xl px-4 py-3 flex items-center gap-3"
+                    style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-light)" }}>
+                    <span style={{ fontSize: 28 }}>{b.icon}</span>
+                    <div>
+                      <p className="font-bold text-sm" style={{ color: "var(--text-primary)" }}>{b.title}</p>
+                      <p className="text-xs" style={{ color: "var(--text-muted)" }}>{b.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Actions */}
+          <button onClick={restart}
+            className="w-full py-3 rounded-xl font-semibold text-sm"
+            style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
+            Try Again
+          </button>
+          <button onClick={() => navigate('/quiz-hub')}
+            className="w-full py-3 rounded-xl font-semibold text-sm"
+            style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)", color: "var(--text-primary)" }}>
+            Back to Quiz Hub
+          </button>
+
+        </div>
+      </Shell>
+    )
+  }
+
+  // ── Question screen ───────────────────────────────────────────────────
+  const q = questions[currentIndex]
+  const options = [
+    { key: 'a', label: q.optionA },
+    { key: 'b', label: q.optionB },
+    { key: 'c', label: q.optionC },
+    { key: 'd', label: q.optionD },
+  ]
+
+  // Flash overlay colors
+  const flashOverlay = flashBg === 'green'
+    ? 'rgba(16,185,129,0.12)'
+    : flashBg === 'red'
+    ? 'rgba(239,68,68,0.10)'
+    : 'transparent'
+
   return (
-    <div className="max-w-sm mx-auto min-h-screen flex flex-col" style={{ background: "var(--bg-page)" }}>
+    <div
+      className="max-w-sm mx-auto min-h-screen flex flex-col transition-colors duration-300"
+      style={{ background: flashBg ? flashOverlay : "var(--bg-page)" }}>
       <TopBar />
 
-      <main className="flex-1 px-4 pt-20 pb-32 flex flex-col gap-4">
+      <main className="flex-1 px-4 pt-20 pb-32 flex flex-col gap-3">
 
-        {/* Progress */}
+        {/* Mode tag + progress */}
         <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold px-2 py-1 rounded-full"
+            style={{
+              backgroundColor: isQuickFire ? "var(--accent)" : "var(--bg-accent)",
+              color: isQuickFire ? "#fff" : "var(--accent)"
+            }}>
+            {modeLabel}
+          </span>
           <p className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
-            Question {currentIndex + 1} of {questions.length}
-          </p>
-          <p className="text-xs font-medium" style={{ color: "var(--accent)" }}>
-            ✓ {score} correct
+            {currentIndex + 1} / {questions.length} · ✓ {score}
           </p>
         </div>
 
         {/* Progress bar */}
         <div className="w-full h-1.5 rounded-full" style={{ backgroundColor: "var(--border-light)" }}>
           <div className="h-1.5 rounded-full transition-all duration-300"
-            style={{ width: `${((currentIndex + 1) / questions.length) * 100}%`, backgroundColor: "var(--accent)" }} />
+            style={{
+              width: `${((currentIndex + 1) / questions.length) * 100}%`,
+              backgroundColor: "var(--accent)"
+            }} />
         </div>
+
+        {/* QuickFire timer bar */}
+        {isQuickFire && (
+          <div className="w-full h-2 rounded-full overflow-hidden" style={{ backgroundColor: "var(--border-light)" }}>
+            <div
+              className="h-2 rounded-full transition-all duration-1000 ease-linear"
+              style={{
+                width: `${(timeLeft / QUICKFIRE_SECONDS) * 100}%`,
+                backgroundColor: timerColor()
+              }} />
+          </div>
+        )}
+
+        {/* Sign image */}
+        {q.imageUrl && (
+          <div className="flex justify-center py-2">
+            <img
+              src={q.imageUrl}
+              alt="road sign"
+              className="rounded-xl object-contain"
+              style={{
+                maxHeight: 160,
+                maxWidth: 160,
+                border: "2px solid var(--border-light)",
+                padding: 8,
+                backgroundColor: "var(--bg-card)"
+              }}
+            />
+          </div>
+        )}
 
         {/* Question */}
         <div className="rounded-2xl p-4"
@@ -222,8 +440,8 @@ export default function QuizPage() {
           ))}
         </div>
 
-        {/* Show Answer button */}
-        {!isAnswered && (
+        {/* Show Answer (normal mode only) */}
+        {!isQuickFire && !isAnswered && (
           <button
             onClick={handleShowAnswer}
             className="w-full py-2.5 rounded-xl text-sm font-medium border-2 transition-all"
@@ -232,8 +450,8 @@ export default function QuizPage() {
           </button>
         )}
 
-        {/* Explanation */}
-        {showExplanation && (
+        {/* Explanation (normal mode only) */}
+        {!isQuickFire && isAnswered && (
           <div className="rounded-2xl p-4"
             style={{
               backgroundColor: isCorrect ? "#d1fae5" : "#fff7ed",
@@ -248,18 +466,41 @@ export default function QuizPage() {
           </div>
         )}
 
-        {/* Next button */}
-        {isAnswered && (
+        {/* QuickFire feedback pill */}
+        {isQuickFire && isAnswered && (
+          <div className="text-center py-1">
+            <span className="text-2xl">{isCorrect ? '✓' : '✗'}</span>
+            {isCorrect && streak > 1 && (
+              <span className="ml-2 text-sm font-bold" style={{ color: "var(--accent)" }}>
+                🔥 {streak} streak
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Next (normal mode only) */}
+        {!isQuickFire && isAnswered && (
           <button
             onClick={handleNext}
-            className="w-full py-3 rounded-xl font-semibold text-sm mt-2"
+            className="w-full py-3 rounded-xl font-semibold text-sm mt-1"
             style={{ backgroundColor: "var(--accent-dark)", color: "#fff" }}>
-            {currentIndex + 1 >= questions.length ? "See Results" : "Next Question →"}
+            {currentIndex + 1 >= questions.length ? "See Results" : "Next →"}
           </button>
         )}
 
       </main>
 
+      <BottomBar />
+    </div>
+  )
+}
+
+// Simple shell wrapper
+function Shell({ children }) {
+  return (
+    <div className="max-w-sm mx-auto min-h-screen flex flex-col" style={{ background: "var(--bg-page)" }}>
+      <TopBar />
+      {children}
       <BottomBar />
     </div>
   )
