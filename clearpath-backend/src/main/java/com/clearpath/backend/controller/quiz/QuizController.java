@@ -16,13 +16,14 @@ public class QuizController {
     @Autowired
     private QuizService quizService;
 
-    // Get questions — type: "road_rule" | "road_sign" | null (both)
+    // Get questions — type: "road_rule" | "road_sign" | null (both); topicTag filters by topic_tag column
     @GetMapping("/questions")
     public List<QuizQuestion> getQuestions(
             @RequestParam(required = false) Long userId,
             @RequestParam(required = false) String type,
+            @RequestParam(required = false) String topicTag,
             @RequestParam(defaultValue = "10") int limit) {
-        return quizService.getQuestions(userId, type, limit);
+        return quizService.getQuestions(userId, type, topicTag, limit);
     }
 
     // Submit answer

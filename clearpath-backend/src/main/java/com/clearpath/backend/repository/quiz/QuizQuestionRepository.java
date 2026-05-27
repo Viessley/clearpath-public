@@ -16,4 +16,7 @@ public interface QuizQuestionRepository extends JpaRepository<QuizQuestion, Long
 
     @Query("SELECT q FROM QuizQuestion q WHERE q.type = :type ORDER BY RANDOM()")
     List<QuizQuestion> findRandomByType(@Param("type") String type);
+
+    @Query("SELECT q FROM QuizQuestion q WHERE q.topicTag = :topicTag AND q.contentTag = 'core' ORDER BY RANDOM()")
+    List<QuizQuestion> findRandomByTopicTag(@Param("topicTag") String topicTag);
 }

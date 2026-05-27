@@ -22,12 +22,17 @@ public class QuizService {
     private UserQuizRecordRepository recordRepository;
 
     // Fetch questions — spaced repetition for logged-in users, random for guests
-    public List<QuizQuestion> getQuestions(Long userId, String type, int limit) {
+    public List<QuizQuestion> getQuestions(Long userId, String type, String topicTag, int limit) {
         if (userId == null) {
             // Guest — return random questions
-            List<QuizQuestion> all = (type != null)
-                    ? questionRepository.findRandomByType(type)
-                    : questionRepository.findRandom();
+            List<QuizQuestion> all;
+            if (topicTag != null) {
+                all = questionRepository.findRandomByTopicTag(topicTag);
+            } else if (type != null) {
+                all = questionRepository.findRandomByType(type);
+            } else {
+                all = questionRepository.findRandom();
+            }
             return all.stream().limit(limit).toList();
         }
 
@@ -41,9 +46,14 @@ public class QuizService {
 
         // Top up with random questions if not enough due questions
         if (dueQuestions.size() < limit) {
-            List<QuizQuestion> random = (type != null)
-                    ? questionRepository.findRandomByType(type)
-                    : questionRepository.findRandom();
+            List<QuizQuestion> random;
+            if (topicTag != null) {
+                random = questionRepository.findRandomByTopicTag(topicTag);
+            } else if (type != null) {
+                random = questionRepository.findRandomByType(type);
+            } else {
+                random = questionRepository.findRandom();
+            }
             random.stream()
                     .filter(q -> !dueIds.contains(q.getId()))
                     .limit(limit - dueQuestions.size())

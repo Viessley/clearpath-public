@@ -39,6 +39,18 @@ public class QuizQuestion {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column(name = "topic_tag")
+    private String topicTag;
+
+    @Column(name = "content_tag")
+    private String contentTag;
+
+    @Column(name = "mto_page")
+    private Integer mtoPage;
+
+    @Column(name = "mto_quote", columnDefinition = "TEXT")
+    private String mtoQuote;
+
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -68,4 +80,12 @@ public class QuizQuestion {
     public void setHandbookChapter(String handbookChapter) { this.handbookChapter = handbookChapter; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getTopicTag() { return topicTag; }
+    public void setTopicTag(String topicTag) { this.topicTag = topicTag; }
+    public String getContentTag() { return contentTag; }
+    public void setContentTag(String contentTag) { this.contentTag = contentTag; }
+    public Integer getMtoPage() { return mtoPage; }
+    public void setMtoPage(Integer mtoPage) { this.mtoPage = mtoPage; }
+    public String getMtoQuote() { return mtoQuote; }
+    public void setMtoQuote(String mtoQuote) { this.mtoQuote = mtoQuote; }
 }
