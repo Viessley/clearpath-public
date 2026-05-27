@@ -45,23 +45,27 @@ export default function BottomBar() {
         {/* Quiz */}
         <button
           onClick={() => navigate('/quiz-hub')}
-          className="flex flex-col items-center gap-0.5 text-gray-400 hover:text-teal-700">
+          className="flex flex-col items-center gap-0.5"
+          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
           <QuizIcon size={22} />
-          <span style={{ fontSize: "10px" }}>Quiz</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Quiz</span>
         </button>
-        
+
         {/* Camera */}
-        <button className="flex flex-col items-center gap-0.5 text-gray-400 hover:text-teal-700">
+        <button
+          className="flex flex-col items-center gap-0.5"
+          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
           <CameraIcon size={22} />
-          <span style={{ fontSize: "10px" }}>Camera</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Camera</span>
         </button>
 
         {/* Repo */}
         <button
           onClick={() => { setShowRepo(true); fetchKits(); }}
-          className="flex flex-col items-center gap-0.5 text-gray-400 hover:text-teal-700">
+          className="flex flex-col items-center gap-0.5"
+          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
           <RepoIcon size={22} />
-          <span style={{ fontSize: "10px" }}>Reports</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Reports</span>
         </button>
 
       </div>

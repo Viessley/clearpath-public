@@ -93,7 +93,7 @@ const PROVINCES = [
 // ── Quiz route map ────────────────────────────────────────
 const QUIZ_ROUTES = {
   millionaire: '/millionaire',
-  study:       '/quiz-hub',
+  study:       '/study-mode',
   mock:        '/quiz-hub',
 }
 
