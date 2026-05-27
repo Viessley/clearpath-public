@@ -39,8 +39,9 @@ export default function QuizPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
 
-  const mode      = searchParams.get('mode')  || 'normal'
-  const type      = searchParams.get('type')  || null
+  const mode      = searchParams.get('mode')     || 'normal'
+  const type      = searchParams.get('type')     || null
+  const topicTag  = searchParams.get('topicTag') || null
   const limit     = parseInt(searchParams.get('limit') || '10')
   const drillFocus = searchParams.get('drill') === 'focus'
 
@@ -88,8 +89,9 @@ export default function QuizPage() {
         return
       }
       let url = `${API_BASE}/questions?limit=${limit}`
-      if (userId) url += `&userId=${userId}`
-      if (type)   url += `&type=${type}`
+      if (userId)   url += `&userId=${userId}`
+      if (type)     url += `&type=${type}`
+      if (topicTag) url += `&topicTag=${topicTag}`
       const res  = await fetch(url)
       const data = await res.json()
       setQuestions(data)
@@ -532,16 +534,28 @@ export default function QuizPage() {
               </p>
             )}
 
-            {/* Handbook reference — every question, every outcome */}
-            {q.handbookChapter && (
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full self-start mt-1"
-                style={{
-                  backgroundColor: isCorrect ? "rgba(16,185,129,0.18)" : "rgba(245,158,11,0.18)",
-                  color: isCorrect ? "#065f46" : "#92400e"
-                }}>
-                📖 {q.handbookChapter}
-              </span>
-            )}
+            {/* Handbook reference + MTO page */}
+            <div className="flex flex-wrap items-center gap-2 mt-1">
+              {q.handbookChapter && (
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full"
+                  style={{
+                    backgroundColor: isCorrect ? "rgba(16,185,129,0.18)" : "rgba(245,158,11,0.18)",
+                    color: isCorrect ? "#065f46" : "#92400e"
+                  }}>
+                  📖 {q.handbookChapter}
+                </span>
+              )}
+              {q.mtoPage && (
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full"
+                  style={{
+                    backgroundColor: isCorrect ? "rgba(16,185,129,0.12)" : "rgba(245,158,11,0.12)",
+                    color: isCorrect ? "#065f46" : "#92400e",
+                    border: `1px solid ${isCorrect ? "rgba(16,185,129,0.3)" : "rgba(245,158,11,0.3)"}`
+                  }}>
+                  p.{q.mtoPage}
+                </span>
+              )}
+            </div>
           </div>
         )}
 

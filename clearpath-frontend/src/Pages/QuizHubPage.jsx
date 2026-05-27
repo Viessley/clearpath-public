@@ -115,21 +115,23 @@ export default function QuizHubPage() {
           </p>
           <div className="flex flex-col gap-2">
 
+            {/* Study Mode — topic picker */}
             <button
-              onClick={() => go('road_rule', 'normal', 20)}
+              onClick={() => navigate('/study-mode')}
               className="w-full text-left rounded-2xl p-4 flex items-center gap-4 active:opacity-75 transition-opacity"
-              style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)" }}>
+              style={{ backgroundColor: "#f0faf9", border: "2px solid #5B9D93" }}>
               <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
-                style={{ backgroundColor: "var(--bg-accent)" }}>
-                📖
+                style={{ backgroundColor: "rgba(91,157,147,0.15)" }}>
+                🎯
               </div>
               <div className="flex-1">
-                <p className="font-bold text-sm" style={{ color: "var(--text-primary)" }}>Study Mode</p>
-                <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>20 questions · Laws & regulations</p>
+                <p className="font-bold text-sm" style={{ color: "#0f5c54" }}>专题学习</p>
+                <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>14个专题 · 覆盖全册 · 带书页引用</p>
               </div>
-              <span style={{ color: "var(--text-muted)", fontSize: 18 }}>›</span>
+              <span style={{ color: "#5B9D93", fontSize: 18 }}>›</span>
             </button>
 
+            {/* QuickFire */}
             <button
               onClick={() => go('road_rule', 'quickfire', 15)}
               className="w-full text-left rounded-2xl p-4 flex items-center gap-4 active:opacity-75 transition-opacity"

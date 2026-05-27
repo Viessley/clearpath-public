@@ -10,6 +10,7 @@ import QuizPage from './Pages/QuizPage'
 import QuizHubPage from './Pages/QuizHubPage'
 import GamePlanPage from './Pages/GamePlanPage'
 import ComingSoonPage from './Pages/ComingSoonPage'
+import StudyModePage from './Pages/StudyModePage'
 function App() {
   return (
     <BrowserRouter>
@@ -23,6 +24,7 @@ function App() {
         <Route path="/kit/:id" element={<KitViewPage />} />
         <Route path="/quiz" element={<QuizPage />} />
         <Route path="/quiz-hub" element={<QuizHubPage />} />
+        <Route path="/study-mode" element={<StudyModePage />} />
         <Route path="/game-plan" element={<GamePlanPage />} />
         <Route path="/coming-soon" element={<ComingSoonPage />} />
       </Routes>
