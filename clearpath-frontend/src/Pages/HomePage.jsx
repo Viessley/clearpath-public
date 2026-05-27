@@ -1,58 +1,472 @@
-import { useState } from 'react'
-import TopBar from '../components/layout/TopBar'
-import BottomBar from '../components/layout/BottomBar'
-import Mascot from '../components/shared/Mascot'
-import ServiceAccordion from '../components/home/ServiceAccordion'
-import { GetLicensedIcon, SwitchLicensesIcon, FixTicketsIcon, StudyPermitIcon, WorkPermitIcon } from '../icons/Service'
+import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { MoonIcon, SunIcon, AnnouncementIcon, RepoIcon } from '../icons/System'
+import { GetLicensedIcon, SwitchLicensesIcon, FixTicketsIcon } from '../icons/Service'
+import logo from '../assets/clearpath-logo.png'
 
-const HAS_NEW_ANNOUNCEMENT = true
+// ── Inline SVG icons ──────────────────────────────────────
 
-const SERVICES = [
-  {
-    category: "Ontario Driver Services",
-    bgColor: "var(--bg-accent)",
-    items: [
-      { id: "get-licensed", icon: <GetLicensedIcon />, title: "Get my G1", subtitle: "Starting from scratch — theory test, documents, eligibility" },
-      { id: "road-test-prep", icon: <GetLicensedIcon />, title: "Road Test Prep", subtitle: "G2 or full G — practice, booking, what examiners look for" },
-      { id: "switch-license", icon: <SwitchLicensesIcon />, title: "Exchange my foreign licence", subtitle: "Already have a licence from another country" },
-      { id: "fix-tickets", icon: <FixTicketsIcon />, title: "Fix a ticket", subtitle: "Pay, reduce, or fight the ticket." },
-    ],
-  },
-  
+function StudyModeIcon({ stroke = '#5B9D93' }) {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 5h7a2 2 0 0 1 2 2v11H5a2 2 0 0 1-2-2V5z"/>
+      <path d="M21 5h-7a2 2 0 0 0-2 2v11h7a2 2 0 0 0 2-2V5z"/>
+      <line x1="12" y1="7" x2="12" y2="18"/>
+      <line x1="6" y1="9" x2="9" y2="9"/>
+      <line x1="6" y1="12" x2="9" y2="12"/>
+      <line x1="15" y1="9" x2="18" y2="9"/>
+      <line x1="15" y1="12" x2="18" y2="12"/>
+    </svg>
+  )
+}
+
+function MockG1Icon({ stroke = '#5B9D93' }) {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-5z"/>
+      <polyline points="9 12 11 14 15 10"/>
+      <line x1="9" y1="17" x2="15" y2="17"/>
+      <polyline points="14 3 14 8 19 8"/>
+    </svg>
+  )
+}
+
+function MillionaireIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#8B6914" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <line x1="8" y1="21" x2="16" y2="21"/>
+      <line x1="12" y1="21" x2="12" y2="17"/>
+      <path d="M5 4l-1 5h16l-1-5H5z"/>
+      <path d="M4 9c0 4.4 3.6 8 8 8s8-3.6 8-8"/>
+    </svg>
+  )
+}
+
+function GuideIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#5B9D93" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="5 14 12 7 19 14"/>
+      <polyline points="5 19 12 12 19 19"/>
+    </svg>
+  )
+}
+
+function PinIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#0f766e" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 1.5C5.8 1.5 4 3.3 4 5.5c0 3 4 8 4 8s4-5 4-8c0-2.2-1.8-4-4-4z"/>
+      <circle cx="8" cy="5.5" r="1.3"/>
+    </svg>
+  )
+}
+
+function LangIcon({ lang }) {
+  const active  = '#0f766e'
+  const muted   = '#9CA3AF'
+  const divider = '#A8D5CF'
+  return (
+    <svg viewBox="0 0 52 18" width="52" height="18" xmlns="http://www.w3.org/2000/svg">
+      <text x="0"  y="14" fontSize="13" fontWeight="700" fill={lang === 'EN' ? active : muted} fontFamily="-apple-system,BlinkMacSystemFont,sans-serif">EN</text>
+      <text x="22" y="14" fontSize="13" fill={divider}  fontFamily="-apple-system,BlinkMacSystemFont,sans-serif">|</text>
+      <text x="30" y="14" fontSize="13" fontWeight="700" fill={lang === 'FR' ? active : muted} fontFamily="-apple-system,BlinkMacSystemFont,sans-serif">FR</text>
+    </svg>
+  )
+}
+
+// ── Province data ─────────────────────────────────────────
+const PROVINCES = [
+  { code: 'ON', name: 'Ontario' },
+  { code: 'BC', name: 'British Columbia' },
+  { code: 'AB', name: 'Alberta' },
+  { code: 'QC', name: 'Quebec' },
+  { code: 'MB', name: 'Manitoba' },
+  { code: 'SK', name: 'Saskatchewan' },
+  { code: 'NS', name: 'Nova Scotia' },
+  { code: 'NB', name: 'New Brunswick' },
+  { code: 'NL', name: 'Newfoundland & Labrador' },
+  { code: 'PE', name: 'Prince Edward Island' },
+  { code: 'NT', name: 'Northwest Territories' },
+  { code: 'YT', name: 'Yukon' },
+  { code: 'NU', name: 'Nunavut' },
 ]
 
-export default function HomePage() {
-  const [selected, setSelected] = useState({ "get-licensed": true })
+// ── Quiz route map ────────────────────────────────────────
+const QUIZ_ROUTES = {
+  millionaire: '/millionaire',
+  study:       '/quiz-hub',
+  mock:        '/quiz-hub',
+}
 
-  const toggleItem = (id) => setSelected(prev => ({ ...prev, [id]: !prev[id] }))
+// ── CP service route map ──────────────────────────────────
+const CP_ROUTES = {
+  g1:       '/decision-tree',
+  road:     '/decision-tree',
+  exchange: '/decision-tree',
+  ticket:   '/decision-tree',
+}
+
+// ── i18n ──────────────────────────────────────────────────
+const T = {
+  EN: {
+    signIn:      'Sign in',
+    selectProv:  'Select Province / Territory',
+    quizTitle:   'G1 Practice',
+    quizSub:     'Practice at your own pace',
+    millionaire: 'Millionaire Mode',
+    millSub:     'Think you know the road? Find out.',
+    study:       'Study Mode',
+    studySub:    'Learn as you go. No pressure.',
+    mock:        'Mock G1 Test',
+    mockSub:     "Six full practice sets. Work through them whenever you're ready.",
+    cpTitle:     'ClearPath Services',
+    cpSub:       'Ontario driver\'s licence guidance',
+    getG1:       'Get my G1',
+    getG1Sub:    'Starting from scratch — theory test, documents, eligibility',
+    roadTest:    'Road Test Prep',
+    roadTestSub: 'G2 or full G — practice, booking, what examiners look for',
+    exchange:    'Exchange my foreign licence',
+    exchangeSub: 'Already have a licence from another country',
+    ticket:      'Fix a ticket',
+    ticketSub:   'Pay, reduce, or fight the ticket.',
+    continue:    'Continue →',
+    signOut:     'Sign out',
+    guide:       'Guide',
+    reports:     'Reports',
+    myRepo:      'My Repo',
+    noReports:   'No saved reports yet.',
+  },
+  FR: {
+    signIn:      'Connexion',
+    selectProv:  'Choisir une province / territoire',
+    quizTitle:   'Pratique G1',
+    quizSub:     'À votre rythme, sans pression',
+    millionaire: 'Mode Millionnaire',
+    millSub:     'Tu connais vraiment le code ? Prouve-le.',
+    study:       'Mode Étude',
+    studySub:    'Apprends en pratiquant. Aucune pression.',
+    mock:        'Examen G1 Simulé',
+    mockSub:     'Six séries complètes. Quand vous vous sentez prêt.',
+    cpTitle:     'Services ClearPath',
+    cpSub:       'Permis de conduire Ontario',
+    getG1:       'Obtenir mon G1',
+    getG1Sub:    'De zéro — examen théorique, documents, admissibilité',
+    roadTest:    'Préparation examen de conduite',
+    roadTestSub: 'G2 ou G complet — pratique, réservation, critères examinateurs',
+    exchange:    'Échanger mon permis étranger',
+    exchangeSub: "Vous avez déjà un permis d'un autre pays",
+    ticket:      'Contester une contravention',
+    ticketSub:   'Payer, réduire ou contester.',
+    continue:    'Continuer →',
+    signOut:     'Déconnexion',
+    guide:       'Guide',
+    reports:     'Rapports',
+    myRepo:      'Mon Repo',
+    noReports:   'Aucun rapport sauvegardé.',
+  },
+}
+
+// ── Selectable item ───────────────────────────────────────
+function SelectItem({ icon, title, subtitle, checked, onToggle, theme = 'teal' }) {
+  const isBlue   = theme === 'blue'
+  const checkClr = isBlue ? '#5B8EA8' : 'var(--accent)'
+  const iconBg   = isBlue ? 'var(--bg-accent-blue)' : 'var(--bg-accent-light)'
+  return (
+    <div className="flex items-center gap-3 px-4 py-3 cursor-pointer active:opacity-75"
+      style={{ background: 'var(--bg-card)', borderTop: '1px solid var(--border-color)' }}
+      onClick={onToggle}>
+      <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0"
+        style={{ background: iconBg }}>
+        {icon}
+      </div>
+      <div className="flex-1">
+        <div style={{ fontSize: 16, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>{title}</div>
+        <div className="mt-0.5" style={{ fontSize: 14, color: 'var(--text-primary)' }}>{subtitle}</div>
+      </div>
+      <div className="flex items-center justify-center flex-shrink-0"
+        style={{ width: 18, height: 18, borderRadius: 2, background: checked ? checkClr : 'transparent', border: checked ? 'none' : `2px solid ${checkClr}` }}>
+        {checked && <span style={{ color: '#fff', fontSize: 12 }}>✓</span>}
+      </div>
+    </div>
+  )
+}
+
+// ── Section accordion ─────────────────────────────────────
+function Section({ title, sub, defaultOpen = true, children, bg, accent }) {
+  const [open, setOpen] = useState(defaultOpen)
+  return (
+    <div style={{ background: bg || 'var(--bg-accent)', borderRadius: 5, overflow: 'hidden', boxShadow: '0px 4px 4px rgba(0,0,0,0.25)' }}>
+      <button className="w-full flex items-center justify-between px-4 py-4"
+        style={{ textAlign: 'left' }} onClick={() => setOpen(!open)}>
+        <div style={{ textAlign: 'left' }}>
+          <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>{title}</div>
+          <div className="mt-0.5" style={{ fontSize: 14, color: 'var(--text-primary)' }}>{sub}</div>
+        </div>
+        <span style={{ color: accent || 'var(--accent)', flexShrink: 0 }}>{open ? '▲' : '▼'}</span>
+      </button>
+      {open && <div>{children}</div>}
+    </div>
+  )
+}
+
+// ── Province matrix ───────────────────────────────────────
+function ProvinceMatrix({ province, onSelect, onClose }) {
+  return (
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 300, display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+      <div onClick={e => e.stopPropagation()} className="w-full max-w-[480px]"
+        style={{ background: 'var(--bg-card)', borderRadius: '8px 8px 0 0', padding: '16px 16px 36px' }}>
+        <div style={{ width: 32, height: 4, background: 'var(--border-color)', borderRadius: 2, margin: '0 auto 14px' }} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+          {PROVINCES.map(p => (
+            <button key={p.code} onClick={() => { onSelect(p.code); onClose() }}
+              className="py-3 text-sm font-semibold"
+              style={{ border: `1.5px solid ${province === p.code ? 'var(--accent-dark)' : 'var(--border-color)'}`, background: province === p.code ? 'var(--bg-accent)' : 'var(--bg-card)', color: province === p.code ? 'var(--accent-dark)' : 'var(--text-primary)', borderRadius: 4, cursor: 'pointer' }}>
+              {p.code}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── Continue button ───────────────────────────────────────
+function ContinueBtn({ active, label, color, onClick }) {
+  const bg = color || 'var(--accent)'
+  return (
+    <div className="flex justify-end px-4 py-3">
+      <button disabled={!active} onClick={active ? onClick : undefined}
+        className="text-sm font-semibold px-5 py-2"
+        style={{ background: active ? bg : 'var(--text-muted)', color: '#F5EFF7', borderRadius: 12, boxShadow: '0px 4px 4px rgba(0,0,0,0.25)', cursor: active ? 'pointer' : 'not-allowed', opacity: active ? 1 : 0.7, border: 'none' }}>
+        {label}
+      </button>
+    </div>
+  )
+}
+
+// ── Main ──────────────────────────────────────────────────
+export default function HomePage() {
+  const navigate = useNavigate()
+
+  const [lang,         setLang]         = useState(() => localStorage.getItem('lang') || 'EN')
+  const [province,     setProvince]     = useState(() => localStorage.getItem('province') || 'ON')
+  const [showMatrix,   setShowMatrix]   = useState(false)
+  const [darkMode,     setDarkMode]     = useState(() => localStorage.getItem('darkMode') === 'true')
+  const [quizSel,      setQuizSel]      = useState(null)
+  const [cpSel,        setCpSel]        = useState(null)
+  const [showUserMenu, setShowUserMenu] = useState(false)
+  const [showAnnounce, setShowAnnounce] = useState(false)
+  const [hasNew,       setHasNew]       = useState(() => localStorage.getItem('announcementSeen') !== 'true')
+  const [showRepo,     setShowRepo]     = useState(false)
+  const [kits,         setKits]         = useState([])
+
+  const t    = T[lang]
+  const user = localStorage.getItem('nickname')
+  const token = localStorage.getItem('token')
+
+  // Sync dark mode
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode)
+    localStorage.setItem('darkMode', darkMode ? 'true' : 'false')
+  }, [darkMode])
+
+  // Persist province + lang
+  useEffect(() => { localStorage.setItem('province', province) }, [province])
+  useEffect(() => { localStorage.setItem('lang', lang) }, [lang])
+
+  async function fetchKits() {
+    const userId = localStorage.getItem('userId')
+    if (!userId) return
+    try {
+      const res  = await fetch(`https://clearpath-backend-sc9k.onrender.com/api/kits/list/${userId}`)
+      const data = await res.json()
+      setKits(data)
+    } catch { setKits([]) }
+  }
+
+  function handleQuizContinue() {
+    if (!quizSel) return
+    navigate(QUIZ_ROUTES[quizSel])
+  }
+
+  function handleCpContinue() {
+    if (!cpSel) return
+    navigate(CP_ROUTES[cpSel])
+  }
+
+  function signOut() {
+    localStorage.removeItem('token')
+    localStorage.removeItem('userId')
+    localStorage.removeItem('nickname')
+    setShowUserMenu(false)
+    navigate('/')
+    window.location.reload()
+  }
 
   return (
-    <div className="max-w-[480px] mx-auto min-h-screen flex flex-col" style={{ background: "var(--bg-page)" }}>
-      <TopBar />
+    <div className="max-w-[480px] mx-auto min-h-screen flex flex-col"
+      style={{ background: 'var(--bg-page)' }}>
 
-      <div className="flex-1 px-4 pt-20 pb-32">
-        {/* Greeting */}
-        <div className="flex items-center gap-3 mb-4">
-          <Mascot />
-          <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
-            Welcome, <strong style={{ color: "var(--text-primary)" }}>{localStorage.getItem('nickname')}</strong>! What brings you here?
-          </p>
+      {showMatrix && (
+        <ProvinceMatrix province={province} onSelect={setProvince} onClose={() => setShowMatrix(false)} />
+      )}
+
+      {/* ── TopBar ── */}
+      <div className="fixed top-0 left-0 right-0 max-w-[480px] mx-auto z-50 flex items-center justify-between px-5 py-4"
+        style={{ backgroundColor: 'var(--bg-card)', borderBottom: '1px solid var(--border-light)' }}>
+
+        {/* Left — user / sign in */}
+        <div style={{ position: 'relative' }}>
+          {token ? (
+            <>
+              <button onClick={() => setShowUserMenu(!showUserMenu)}
+                style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: 'var(--accent-dark)', padding: 0 }}>
+                {user || 'Me'} ▾
+              </button>
+              {showUserMenu && (
+                <div style={{ position: 'absolute', top: 28, left: 0, background: 'var(--bg-card)', borderRadius: 12, boxShadow: '0 4px 12px rgba(0,0,0,0.1)', padding: 8, zIndex: 100, minWidth: 120 }}>
+                  <button onClick={signOut}
+                    style={{ width: '100%', padding: '8px 12px', fontSize: 13, color: '#ef4444', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer' }}>
+                    {t.signOut}
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <button onClick={() => navigate('/auth')}
+              style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: 'var(--accent-dark)', padding: 0 }}>
+              {t.signIn}
+            </button>
+          )}
         </div>
 
-        {/* Services */}
-        {SERVICES.map(section => (
-          <ServiceAccordion
-            key={section.category}
-            category={section.category}
-            bgColor={section.bgColor}
-            items={section.items}
-            selected={selected}
-            onToggle={toggleItem}
-          />
-        ))}
-      </div>
-      <BottomBar />
+        {/* Center — logo + province */}
+        <div className="flex items-center gap-1.5">
+          <img src={logo} alt="ClearPath" style={{ height: 28, cursor: 'pointer' }} onClick={() => navigate('/')} />
+          <button onClick={() => setShowMatrix(true)} className="flex items-center gap-0.5"
+            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+            <PinIcon />
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--accent-dark)' }}>{province}</span>
+            <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>▾</span>
+          </button>
+        </div>
 
+        {/* Right — announcement + dark mode */}
+        <div className="flex gap-3 items-center" style={{ color: 'var(--text-muted)' }}>
+          <button onClick={() => setShowAnnounce(true)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+            <AnnouncementIcon showDot={hasNew} />
+          </button>
+          <button onClick={() => setDarkMode(!darkMode)}
+            className="w-8 h-8 flex items-center justify-center rounded-full"
+            style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+            {darkMode ? <SunIcon /> : <MoonIcon />}
+          </button>
+        </div>
+      </div>
+
+      {/* ── Content ── */}
+      <div className="flex-1 px-4 pt-20 pb-32 flex flex-col gap-3">
+
+        {/* G1 Practice */}
+        <Section title={t.quizTitle} sub={t.quizSub} defaultOpen={true} bg="var(--bg-accent-blue)" accent="#5B8EA8">
+          <SelectItem icon={<MillionaireIcon />}         title={t.millionaire} subtitle={t.millSub}   checked={quizSel === 'millionaire'} onToggle={() => setQuizSel(quizSel === 'millionaire' ? null : 'millionaire')} theme="blue" />
+          <SelectItem icon={<StudyModeIcon stroke="#5B8EA8" />} title={t.study}  subtitle={t.studySub} checked={quizSel === 'study'}       onToggle={() => setQuizSel(quizSel === 'study'       ? null : 'study')}       theme="blue" />
+          <SelectItem icon={<MockG1Icon    stroke="#5B8EA8" />} title={t.mock}   subtitle={t.mockSub}  checked={quizSel === 'mock'}        onToggle={() => setQuizSel(quizSel === 'mock'        ? null : 'mock')}        theme="blue" />
+          <ContinueBtn active={!!quizSel} label={t.continue} color="#5B8EA8" onClick={handleQuizContinue} />
+        </Section>
+
+        {/* ClearPath Services */}
+        <Section title={t.cpTitle} sub={t.cpSub} defaultOpen={false} bg="var(--bg-accent)" accent="var(--accent)">
+          <SelectItem icon={<GetLicensedIcon />}    title={t.getG1}    subtitle={t.getG1Sub}    checked={cpSel === 'g1'}       onToggle={() => setCpSel(cpSel === 'g1'       ? null : 'g1')}       />
+          <SelectItem icon={<GetLicensedIcon />}    title={t.roadTest} subtitle={t.roadTestSub} checked={cpSel === 'road'}     onToggle={() => setCpSel(cpSel === 'road'     ? null : 'road')}     />
+          <SelectItem icon={<SwitchLicensesIcon />} title={t.exchange} subtitle={t.exchangeSub} checked={cpSel === 'exchange'} onToggle={() => setCpSel(cpSel === 'exchange' ? null : 'exchange')} />
+          <SelectItem icon={<FixTicketsIcon />}     title={t.ticket}   subtitle={t.ticketSub}   checked={cpSel === 'ticket'}   onToggle={() => setCpSel(cpSel === 'ticket'   ? null : 'ticket')}   />
+          <ContinueBtn active={!!cpSel} label={t.continue} onClick={handleCpContinue} />
+        </Section>
+
+      </div>
+
+      {/* ── BottomBar ── */}
+      <div className="fixed bottom-0 left-0 right-0 flex justify-around items-center max-w-[480px] mx-auto px-10"
+        style={{ height: 60, backgroundColor: 'var(--bg-card)', borderTop: '1px solid var(--border-light)' }}>
+
+        <button onClick={() => navigate('/decision-tree')}
+          className="flex flex-col items-center gap-0.5 text-gray-400 hover:text-teal-700"
+          style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+          <GuideIcon />
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{t.guide}</span>
+        </button>
+
+        <button onClick={() => setLang(lang === 'EN' ? 'FR' : 'EN')}
+          className="flex flex-col items-center gap-0.5"
+          style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+          <LangIcon lang={lang} />
+        </button>
+
+        <button onClick={() => { setShowRepo(true); fetchKits() }}
+          className="flex flex-col items-center gap-0.5 text-gray-400 hover:text-teal-700"
+          style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+          <RepoIcon />
+          <span style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>{t.reports}</span>
+        </button>
+
+      </div>
+
+      {/* ── Announcement modal ── */}
+      {showAnnounce && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+          <div style={{ background: 'var(--bg-card)', borderRadius: 16, padding: 24, width: '100%', maxHeight: '80vh', overflowY: 'auto' }}>
+            <div style={{ fontSize: 14, lineHeight: 1.7, color: 'var(--text-primary)' }}>
+              <h2 style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>ClearPath Updates</h2>
+              <p style={{ marginBottom: 12, color: 'var(--text-muted)', fontSize: 13 }}>Last updated: May 2026</p>
+              <p style={{ marginBottom: 16 }}>Welcome! This page tracks our roadmap. Special thanks to Stephen Gagne (Algonquin College) for 8 months of support.</p>
+              <h3 style={{ fontWeight: 700, marginBottom: 6 }}>✅ What works right now</h3>
+              <p style={{ marginBottom: 4 }}><strong>Decision Tree</strong> — Live. 20+ branches.</p>
+              <p style={{ marginBottom: 4 }}><strong>AI Chat</strong> — Live. Powered by Claude Haiku.</p>
+              <p style={{ marginBottom: 4 }}><strong>Google Sign-In</strong> — Live.</p>
+              <p style={{ marginBottom: 16 }}><strong>G1 Quiz Hub</strong> — Live. Road signs + rules.</p>
+              <h3 style={{ fontWeight: 700, marginBottom: 6 }}>🔜 Coming soon</h3>
+              <p style={{ marginBottom: 4 }}>— Millionaire Mode</p>
+              <p style={{ marginBottom: 4 }}>— Mock G1 full exam</p>
+              <p style={{ marginBottom: 4 }}>— French language support</p>
+              <p style={{ marginBottom: 16 }}>— More provinces</p>
+              <h3 style={{ fontWeight: 700, marginBottom: 6 }}>🎁 Early adopter offer</h3>
+              <p style={{ marginBottom: 16 }}>First 20 users get lifetime free access to all premium features.</p>
+              <p style={{ fontWeight: 600 }}>clearpathwesley@gmail.com</p>
+              <p style={{ marginTop: 16, color: 'var(--text-muted)', fontSize: 13 }}>— Wesley</p>
+            </div>
+            <button onClick={() => { setShowAnnounce(false); setHasNew(false); localStorage.setItem('announcementSeen', 'true') }}
+              style={{ marginTop: 16, width: '100%', padding: 12, background: 'var(--accent-dark)', color: 'var(--bg-card)', borderRadius: 12, fontWeight: 600, fontSize: 14, border: 'none', cursor: 'pointer' }}>
+              Got it! →
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── Repo drawer ── */}
+      {showRepo && (
+        <>
+          <div onClick={() => setShowRepo(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 998 }} />
+          <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: '80%', maxWidth: 320, background: 'var(--bg-card)', zIndex: 999, padding: '24px 16px', overflowY: 'auto' }}>
+            <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>{t.myRepo}</h2>
+            {kits.length === 0 ? (
+              <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t.noReports}</p>
+            ) : (
+              kits.map(kit => (
+                <div key={kit.id}
+                  onClick={() => { setShowRepo(false); navigate('/kit/' + kit.id) }}
+                  style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, border: '1px solid var(--border-light)', marginBottom: 8, background: 'var(--bg-card)' }}>
+                  <div>
+                    <p style={{ fontSize: 14, fontWeight: 600 }}>{kit.title}</p>
+                    <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                      #CP{kit.id} · {kit.createdAt?.slice(0, 10)}
+                    </p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </>
+      )}
 
     </div>
   )

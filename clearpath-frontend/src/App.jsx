@@ -10,8 +10,6 @@ import QuizPage from './Pages/QuizPage'
 import QuizHubPage from './Pages/QuizHubPage'
 import GamePlanPage from './Pages/GamePlanPage'
 import ComingSoonPage from './Pages/ComingSoonPage'
-
-
 function App() {
   return (
     <BrowserRouter>
