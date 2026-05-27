@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import TopBar from "../components/layout/TopBar"
 import BottomBar from '../components/layout/BottomBar'
 import { recordAttempt, getFocusQuestions, focusTierStyle, getQStats } from '../utils/quizStats'
+import { saveSession, TOPIC_TOTALS } from '../utils/studyProgress'
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
 const QUICKFIRE_SECONDS = 5
@@ -214,6 +215,27 @@ export default function QuizPage() {
     setFlashBg(null)
     if (currentIndex + 1 >= questions.length) {
       setFinished(true)
+      // Save topic session if this was a Study Mode run
+      if (topicTag) {
+        const totalInTopic = TOPIC_TOTALS[topicTag] || questions.length
+        const finalScore = score + (isCorrect ? 1 : 0)
+        // Save to localStorage (always)
+        saveSession(topicTag, questions.length, totalInTopic, finalScore)
+        // Save to backend (logged-in users)
+        if (userId) {
+          fetch(`${API_BASE}/topic-session`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userId,
+              topicTag,
+              questionsSeen: questions.length,
+              questionsTotal: totalInTopic,
+              correctCount: finalScore,
+            }),
+          }).catch(() => {})
+        }
+      }
     } else {
       setCurrentIndex(i => i + 1)
       setSelectedOption(null)

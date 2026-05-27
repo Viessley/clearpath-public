@@ -1,142 +1,96 @@
 import { useNavigate } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
+import { getAllProgress, normalizeBackendProgress, TOPIC_TOTALS } from '../utils/studyProgress'
+
+const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
 
 const TOPICS = [
-  {
-    tag: 'top20_must_know',
-    emoji: '🎯',
-    title: '你最应该知道的20个交规现实',
-    subtitle: '考试必出 · 路上必用',
-    accent: '#5B9D93',
-    bg: '#f0faf9',
-    border: '#5B9D93',
-  },
-  {
-    tag: 'top10_tickets',
-    emoji: '🚔',
-    title: '最容易被开罚单的10个错误',
-    subtitle: '交警最爱 · 一犯就扣分',
-    accent: '#ef4444',
-    bg: '#fff5f5',
-    border: '#fca5a5',
-  },
-  {
-    tag: 'exam_traps',
-    emoji: '🪤',
-    title: '考试最爱设的那些坑',
-    subtitle: '答错一个 · 后悔半天',
-    accent: '#d97706',
-    bg: '#fffbeb',
-    border: '#fcd34d',
-  },
-  {
-    tag: 'newcomer_traps',
-    emoji: '🌐',
-    title: '新移民必看：这些你在国内没学过',
-    subtitle: '安省专属规则 · 别被坑了',
-    accent: '#7c3aed',
-    bg: '#f5f3ff',
-    border: '#c4b5fd',
-  },
-  {
-    tag: 'police_favorites',
-    emoji: '👮',
-    title: '交警最喜欢拦的那几种人',
-    subtitle: '酒驾毒驾 · G1违规 · 超速',
-    accent: '#1d4ed8',
-    bg: '#eff6ff',
-    border: '#93c5fd',
-  },
-  {
-    tag: 'sharing_road',
-    emoji: '🚲',
-    title: '和他们共用一条路',
-    subtitle: '行人 · 单车 · 摩托 · 大货车',
-    accent: '#059669',
-    bg: '#f0fdf4',
-    border: '#6ee7b7',
-  },
-  {
-    tag: 'highway_rules',
-    emoji: '🛣️',
-    title: '高速公路上的那些规矩',
-    subtitle: '加速道 · 出口 · HOV · 抛锚',
-    accent: '#0891b2',
-    bg: '#ecfeff',
-    border: '#67e8f9',
-  },
-  {
-    tag: 'bad_weather',
-    emoji: '🌧️',
-    title: '下雪下雨还是要开车怎么办',
-    subtitle: '大雾 · 暴风雪 · 打滑 · 涉水',
-    accent: '#4f46e5',
-    bg: '#eef2ff',
-    border: '#a5b4fc',
-  },
-  {
-    tag: 'intersection_rules',
-    emoji: '🚦',
-    title: '路口到底谁先走',
-    subtitle: '四向停牌 · 无控路口 · 左转让行',
-    accent: '#dc2626',
-    bg: '#fff1f2',
-    border: '#fca5a5',
-  },
-  {
-    tag: 'parking_rules',
-    emoji: '🅿️',
-    title: '你停的那个地方是真的能停吗',
-    subtitle: '坡道停车 · 禁停距离 · 平行入位',
-    accent: '#9333ea',
-    bg: '#faf5ff',
-    border: '#d8b4fe',
-  },
-  {
-    tag: 'speed_limits',
-    emoji: '⚡',
-    title: '这里到底能开多快',
-    subtitle: '城区 · 高速 · 学校区 · 恶劣天气',
-    accent: '#ea580c',
-    bg: '#fff7ed',
-    border: '#fdba74',
-  },
-  {
-    tag: 'aggressive_driving',
-    emoji: '😤',
-    title: '路怒症和你怎么应对',
-    subtitle: '跟车太近 · 强行超车 · 拒绝对视',
-    accent: '#be123c',
-    bg: '#fff1f2',
-    border: '#fda4af',
-  },
-  {
-    tag: 'distracted_driving',
-    emoji: '📱',
-    title: '手机不放下你会吃亏的',
-    subtitle: '红灯也不行 · 疲劳驾驶',
-    accent: '#374151',
-    bg: '#f9fafb',
-    border: '#9ca3af',
-  },
-  {
-    tag: 'vehicle_safety',
-    emoji: '🔧',
-    title: '开上路之前你的车准备好了吗',
-    subtitle: '注册 · 保险 · 日行灯 · 拖车',
-    accent: '#064e3b',
-    bg: '#ecfdf5',
-    border: '#6ee7b7',
-  },
+  { tag: 'top20_must_know',   emoji: '🎯', title: 'Top 20 must-know rules',       sub: 'Exam essential · road essential' },
+  { tag: 'top10_tickets',     emoji: '🚔', title: 'Top 10 ticket mistakes',        sub: 'Police favourites · instant points' },
+  { tag: 'exam_traps',        emoji: '🪤', title: 'Exam traps',                    sub: 'One wrong answer, half day wasted' },
+  { tag: 'newcomer_traps',    emoji: '🌐', title: 'Newcomer traps',                sub: "Rules you didn't learn back home" },
+  { tag: 'police_favorites',  emoji: '👮', title: 'Police favourites',             sub: 'DUI · G1 violations · stunt driving' },
+  { tag: 'sharing_road',      emoji: '🚲', title: 'Sharing the road',              sub: 'Cyclists · pedestrians · trucks' },
+  { tag: 'highway_rules',     emoji: '🛣️', title: 'Highway rules',                 sub: 'On-ramps · exits · HOV · breakdowns' },
+  { tag: 'bad_weather',       emoji: '🌧️', title: 'Bad weather driving',           sub: 'Fog · snow · skids · flooded roads' },
+  { tag: 'intersection_rules',emoji: '🚦', title: 'Intersection rules',            sub: 'Who goes first — every scenario' },
+  { tag: 'parking_rules',     emoji: '🅿️', title: 'Parking rules',                sub: 'Hill parking · no-park zones' },
+  { tag: 'speed_limits',      emoji: '⚡', title: 'Speed limits',                  sub: 'City · highway · school zone' },
+  { tag: 'aggressive_driving',emoji: '😤', title: 'Aggressive driving',            sub: 'Road rage · tailgating · cutting off' },
+  { tag: 'distracted_driving',emoji: '📱', title: 'Distracted driving',            sub: 'Phones, fatigue — both get you fined' },
+  { tag: 'vehicle_safety',    emoji: '🔧', title: 'Vehicle safety',                sub: 'Registration · insurance · lights' },
 ]
+
+// Accent blue matching homepage G1 Practice section
+const ACCENT = '#5B8EA8'
+const ACCENT_BG = 'rgba(91,142,168,0.12)'
+const DONE_COLOR = '#4caf82'
+const DONE_BG = 'rgba(76,175,130,0.12)'
+
+function ProgressBar({ pct, completedRuns }) {
+  const color = completedRuns > 0 ? DONE_COLOR : ACCENT
+  return (
+    <div style={{ height: 3, background: 'var(--border-light)', borderRadius: 99, overflow: 'hidden', marginTop: 6 }}>
+      <div style={{ height: '100%', width: `${Math.min(pct, 100)}%`, background: color, borderRadius: 99, transition: 'width 0.4s ease' }} />
+    </div>
+  )
+}
+
+function AccuracyBadge({ bestAccuracy }) {
+  if (bestAccuracy < 0) return null
+  if (bestAccuracy < 60) {
+    return <span style={{ fontSize: 10, color: '#f59e0b' }}>📖 keep going</span>
+  }
+  return <span style={{ fontSize: 10, color: DONE_COLOR }}>{bestAccuracy}% acc</span>
+}
+
+function ProgressLabel({ pct, completedRuns }) {
+  if (pct === 0) return <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>0%</span>
+  if (completedRuns === 0) return <span style={{ fontSize: 10, color: ACCENT, fontWeight: 600 }}>{pct}%</span>
+  const label = completedRuns === 1 ? 'Accomplished' : `Accomplished ×${completedRuns}`
+  return <span style={{ fontSize: 10, color: DONE_COLOR, fontWeight: 600 }}>{label}</span>
+}
 
 export default function StudyModePage() {
   const navigate = useNavigate()
+  const [progress, setProgress] = useState({})
+  const [loading, setLoading] = useState(true)
+
+  const userId = localStorage.getItem('userId') ? parseInt(localStorage.getItem('userId')) : null
+
+  useEffect(() => {
+    async function fetchProgress() {
+      // Always load localStorage first (instant)
+      const local = getAllProgress()
+      setProgress(local)
+      setLoading(false)
+
+      // If logged in, fetch from backend and merge (backend is source of truth)
+      if (userId) {
+        try {
+          const res = await fetch(`${API_BASE}/topic-progress?userId=${userId}`)
+          const data = await res.json()
+          if (Array.isArray(data) && data.length > 0) {
+            setProgress(normalizeBackendProgress(data))
+          }
+        } catch (e) {
+          // keep localStorage data
+        }
+      }
+    }
+    fetchProgress()
+  }, [])
 
   const go = (tag) => {
-    navigate(`/quiz?mode=normal&type=road_rule&topicTag=${tag}&limit=20`)
+    const total = TOPIC_TOTALS[tag] || 20
+    navigate(`/quiz?mode=normal&type=road_rule&topicTag=${tag}&limit=${total}`)
   }
+
+  // Overall progress: how many topics have completedRuns >= 1
+  const totalTopics = TOPICS.length
+  const doneTopics = TOPICS.filter(t => (progress[t.tag]?.completedRuns || 0) >= 1).length
 
   return (
     <div className="max-w-[480px] mx-auto min-h-screen flex flex-col" style={{ background: 'var(--bg-page)' }}>
@@ -150,50 +104,83 @@ export default function StudyModePage() {
             onClick={() => navigate('/quiz-hub')}
             className="text-xs font-medium mb-3 flex items-center gap-1 active:opacity-60"
             style={{ color: 'var(--text-muted)' }}>
-            ← 返回
+            ← Back
           </button>
-          <h1 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>专题学习</h1>
+          <h1 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Study Mode</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-            选一个专题，把这本MTO手册翻一遍
+            Pick a topic. Work through the handbook one set at a time.
           </p>
         </div>
 
-        {/* Callout */}
-        <div className="rounded-2xl px-4 py-3 flex items-start gap-3"
-          style={{ backgroundColor: '#f0faf9', border: '1.5px solid #5B9D93' }}>
-          <span style={{ fontSize: 20, lineHeight: 1, marginTop: 2 }}>💡</span>
-          <p className="text-xs leading-relaxed" style={{ color: '#0f5c54' }}>
-            每个专题都是核心考点，答完会告诉你在哪一页——你能很快找到感觉的。
-          </p>
+        {/* Overall progress bar */}
+        <div className="rounded-2xl px-4 py-3 flex items-center gap-4"
+          style={{ backgroundColor: 'var(--bg-card)', border: `1.5px solid ${ACCENT}` }}>
+          <div className="flex-1">
+            <p className="text-xs font-semibold mb-1.5" style={{ color: ACCENT }}>Overall progress</p>
+            <div style={{ height: 5, background: 'var(--border-light)', borderRadius: 99, overflow: 'hidden' }}>
+              <div style={{
+                height: '100%',
+                width: `${Math.round((doneTopics / totalTopics) * 100)}%`,
+                background: doneTopics === totalTopics ? DONE_COLOR : ACCENT,
+                borderRadius: 99,
+                transition: 'width 0.5s ease'
+              }} />
+            </div>
+          </div>
+          <span className="text-sm font-bold flex-shrink-0" style={{ color: ACCENT }}>
+            {doneTopics} / {totalTopics}
+          </span>
         </div>
 
-        {/* Topic grid */}
-        <div className="flex flex-col gap-2">
-          {TOPICS.map((t) => (
-            <button
-              key={t.tag}
-              onClick={() => go(t.tag)}
-              className="w-full text-left rounded-2xl p-4 flex items-center gap-4 active:opacity-75 transition-opacity"
-              style={{ backgroundColor: t.bg, border: `2px solid ${t.border}` }}>
+        {/* 2-col topic grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+          {TOPICS.map((t) => {
+            const p = progress[t.tag] || { pct: 0, completedRuns: 0, bestAccuracy: -1 }
+            const isStarted = p.pct > 0
+            const isDone = p.completedRuns > 0
+            const borderColor = isDone ? DONE_COLOR : isStarted ? ACCENT : 'var(--border-color)'
+            const bgColor = isDone ? DONE_BG : isStarted ? ACCENT_BG : 'var(--bg-card)'
 
-              <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
-                style={{ backgroundColor: 'rgba(255,255,255,0.7)' }}>
-                {t.emoji}
-              </div>
+            return (
+              <button
+                key={t.tag}
+                onClick={() => go(t.tag)}
+                className="text-left rounded-2xl active:opacity-75 transition-opacity"
+                style={{
+                  backgroundColor: bgColor,
+                  border: `1.5px solid ${borderColor}`,
+                  padding: '10px 10px 8px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 5,
+                }}>
 
-              <div className="flex-1 min-w-0">
-                <p className="font-bold text-sm leading-snug" style={{ color: t.accent }}>
+                <span style={{ fontSize: 22, lineHeight: 1 }}>{t.emoji}</span>
+
+                <p style={{
+                  fontSize: 11,
+                  fontWeight: 600,
+                  color: 'var(--text-primary)',
+                  margin: 0,
+                  lineHeight: 1.35,
+                }}>
                   {t.title}
                 </p>
-                <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  {t.subtitle}
-                </p>
-              </div>
 
-              <span style={{ color: t.accent, fontSize: 18, flexShrink: 0 }}>›</span>
-            </button>
-          ))}
+                <p style={{ fontSize: 10, color: 'var(--text-muted)', margin: 0, lineHeight: 1.3 }}>
+                  {t.sub}
+                </p>
+
+                <ProgressBar pct={p.pct} completedRuns={p.completedRuns} />
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <ProgressLabel pct={p.pct} completedRuns={p.completedRuns} />
+                  <AccuracyBadge bestAccuracy={p.bestAccuracy} />
+                </div>
+
+              </button>
+            )
+          })}
         </div>
 
       </main>
