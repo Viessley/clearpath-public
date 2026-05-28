@@ -2,20 +2,24 @@ const KEY = 'cp_study_progress'
 
 // Topic total questions (matches DB core counts)
 export const TOPIC_TOTALS = {
-  top20_must_know:   20,
-  exam_traps:        14,
-  top10_tickets:     14,
-  newcomer_traps:    10,
-  police_favorites:   9,
-  highway_rules:      7,
-  sharing_road:       6,
-  bad_weather:        5,
-  intersection_rules: 4,
-  parking_rules:      4,
-  speed_limits:       3,
-  vehicle_safety:     2,
-  aggressive_driving: 2,
-  distracted_driving: 2,
+  top20_must_know:        20,
+  exam_traps:             14,
+  top10_tickets:          14,
+  newcomer_traps:         10,
+  police_favorites:        9,
+  highway_rules:           7,
+  sharing_road:            6,
+  bad_weather:             5,
+  intersection_rules:      4,
+  parking_rules:           4,
+  speed_limits:           10,
+  vehicle_safety:         11,
+  aggressive_driving:     10,
+  distracted_driving:     10,
+  school_bus:             10,
+  alcohol_zero_tolerance: 10,
+  seatbelts_passengers:    8,
+  g1_driver_rules:         8,
 }
 
 function load() {

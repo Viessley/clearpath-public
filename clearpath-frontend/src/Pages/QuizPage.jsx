@@ -65,13 +65,8 @@ export default function QuizPage() {
   // In-session wrong list (for review screen only — not persisted)
   const [wrongQuestions, setWrongQuestions] = useState([])
 
-  // ── Skip / Bookmark / Hint ──
+  // ── Skip ──
   const [skippedQuestions, setSkippedQuestions] = useState([])
-  const [showHint, setShowHint]                 = useState(false)
-  const [bookmarkedIds, setBookmarkedIds]       = useState(() => {
-    try { return new Set(JSON.parse(localStorage.getItem('cp_bookmarks') || '[]')) }
-    catch { return new Set() }
-  })
 
   // ── QuickFire timer ──
   const [timeLeft, setTimeLeft] = useState(QUICKFIRE_SECONDS)
@@ -202,7 +197,6 @@ export default function QuizPage() {
     clearTimeout(timerRef.current)
     setTimerOn(false)
     setFlashBg(null)
-    setShowHint(false)
     const q = questions[currentIndex]
     setSkippedQuestions(prev => prev.some(x => x.id === q.id) ? prev : [...prev, snapQ(q)])
     if (currentIndex + 1 >= questions.length) {
@@ -213,16 +207,6 @@ export default function QuizPage() {
       setIsAnswered(false)
       setIsCorrect(null)
     }
-  }
-
-  // ── Toggle bookmark ───────────────────────────────────────────────────
-  function handleBookmark(qId) {
-    setBookmarkedIds(prev => {
-      const next = new Set(prev)
-      if (next.has(qId)) { next.delete(qId) } else { next.add(qId) }
-      try { localStorage.setItem('cp_bookmarks', JSON.stringify([...next])) } catch {}
-      return next
-    })
   }
 
   // ── Show answer without guessing ──────────────────────────────────────
@@ -251,7 +235,6 @@ export default function QuizPage() {
   // ── Navigation ────────────────────────────────────────────────────────
   function handleNext() {
     setFlashBg(null)
-    setShowHint(false)
     if (currentIndex + 1 >= questions.length) {
       setFinished(true)
       // Save topic session if this was a Study Mode run
@@ -291,7 +274,7 @@ export default function QuizPage() {
     setSelectedOption(null); setIsAnswered(false); setIsCorrect(null)
     setFlashBg(null); setStreak(0); setMaxStreak(0)
     setTimings([]); setWrongQuestions([])
-    setSkippedQuestions([]); setShowHint(false)
+    setSkippedQuestions([])
     fetchQuestions()
   }
 
@@ -417,7 +400,6 @@ export default function QuizPage() {
 
     // Learning report data
     const coveredChapters = [...new Set(questions.map(q => q.handbookChapter).filter(Boolean))]
-    const sessionBookmarked = questions.filter(q => bookmarkedIds.has(q.id))
 
     return (
       <Shell>
@@ -454,23 +436,12 @@ export default function QuizPage() {
             </div>
           )}
 
-          {/* Skipped + bookmarked stats row */}
-          {(skippedQuestions.length > 0 || sessionBookmarked.length > 0) && (
-            <div className="flex gap-3">
-              {skippedQuestions.length > 0 && (
-                <div className="flex-1 rounded-2xl px-4 py-3 text-center"
-                  style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)' }}>
-                  <p className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>{skippedQuestions.length}</p>
-                  <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Skipped</p>
-                </div>
-              )}
-              {sessionBookmarked.length > 0 && (
-                <div className="flex-1 rounded-2xl px-4 py-3 text-center"
-                  style={{ backgroundColor: 'rgba(245,158,11,0.08)', border: '1.5px solid rgba(245,158,11,0.3)' }}>
-                  <p className="text-xl font-bold" style={{ color: '#f59e0b' }}>{sessionBookmarked.length}</p>
-                  <p className="text-xs mt-0.5" style={{ color: '#b45309' }}>Bookmarked</p>
-                </div>
-              )}
+          {/* Skipped stats */}
+          {skippedQuestions.length > 0 && (
+            <div className="rounded-2xl px-4 py-3 text-center"
+              style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)' }}>
+              <p className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>{skippedQuestions.length}</p>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Skipped this session</p>
             </div>
           )}
 
@@ -610,73 +581,20 @@ export default function QuizPage() {
           ))}
         </div>
 
-        {/* ── Action row: Hint / Skip / Bookmark ── (normal mode, before answering) */}
+        {/* ── Action row: See Answer / Skip ── (normal mode, before answering) */}
         {!isQuickFire && !isAnswered && (
           <div className="flex gap-2">
-            {/* Hint */}
-            {(q.mtoQuote || q.handbookChapter) && (
-              <button
-                onClick={() => setShowHint(h => !h)}
-                className="flex-1 py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-1"
-                style={{
-                  backgroundColor: showHint ? 'rgba(91,142,168,0.12)' : 'var(--bg-card)',
-                  border: `1.5px solid ${showHint ? '#5B8EA8' : 'var(--border-color)'}`,
-                  color: showHint ? '#5B8EA8' : 'var(--text-muted)',
-                }}>
-                💡 Hint
-              </button>
-            )}
-            {/* Skip */}
+            <button
+              onClick={handleShowAnswer}
+              className="flex-1 py-2.5 rounded-xl text-sm font-medium"
+              style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-color)', color: 'var(--text-muted)' }}>
+              See Answer
+            </button>
             <button
               onClick={handleSkip}
               className="flex-1 py-2.5 rounded-xl text-sm font-medium"
               style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-color)', color: 'var(--text-muted)' }}>
               Skip →
-            </button>
-            {/* Bookmark */}
-            <button
-              onClick={() => handleBookmark(q.id)}
-              className="w-12 py-2.5 rounded-xl text-lg flex items-center justify-center"
-              style={{
-                backgroundColor: bookmarkedIds.has(q.id) ? 'rgba(245,158,11,0.12)' : 'var(--bg-card)',
-                border: `1.5px solid ${bookmarkedIds.has(q.id) ? '#f59e0b' : 'var(--border-color)'}`,
-              }}>
-              {bookmarkedIds.has(q.id) ? '🔖' : '🏷️'}
-            </button>
-          </div>
-        )}
-
-        {/* Hint panel */}
-        {showHint && !isAnswered && (
-          <div className="rounded-2xl p-4 flex flex-col gap-2"
-            style={{ backgroundColor: 'rgba(91,142,168,0.07)', border: '1.5px solid #5B8EA8' }}>
-            <p className="text-xs font-bold" style={{ color: '#5B8EA8' }}>💡 Hint — from the MTO Handbook</p>
-            {q.mtoQuote ? (
-              <p className="text-xs leading-relaxed italic" style={{ color: 'var(--text-primary)' }}>
-                "{q.mtoQuote}"
-              </p>
-            ) : (
-              <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                Refer to: {q.handbookChapter}
-              </p>
-            )}
-            {q.mtoPage && (
-              <p className="text-xs font-semibold" style={{ color: '#5B8EA8' }}>— p.{q.mtoPage}</p>
-            )}
-          </div>
-        )}
-
-        {/* QuickFire bookmark (no hint/skip in timed mode) */}
-        {isQuickFire && !isAnswered && (
-          <div className="flex justify-end">
-            <button
-              onClick={() => handleBookmark(q.id)}
-              className="w-10 h-10 rounded-xl text-lg flex items-center justify-center"
-              style={{
-                backgroundColor: bookmarkedIds.has(q.id) ? 'rgba(245,158,11,0.12)' : 'var(--bg-card)',
-                border: `1.5px solid ${bookmarkedIds.has(q.id) ? '#f59e0b' : 'var(--border-color)'}`,
-              }}>
-              {bookmarkedIds.has(q.id) ? '🔖' : '🏷️'}
             </button>
           </div>
         )}
@@ -741,18 +659,6 @@ export default function QuizPage() {
                 )}
               </div>
             )}
-
-            {/* Bookmark toggle (after answering) */}
-            <button
-              onClick={() => handleBookmark(q.id)}
-              className="self-start flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium mt-1"
-              style={{
-                backgroundColor: bookmarkedIds.has(q.id) ? 'rgba(245,158,11,0.15)' : 'rgba(255,255,255,0.5)',
-                border: `1px solid ${bookmarkedIds.has(q.id) ? '#f59e0b' : 'rgba(0,0,0,0.1)'}`,
-                color: bookmarkedIds.has(q.id) ? '#b45309' : '#6b7280',
-              }}>
-              {bookmarkedIds.has(q.id) ? '🔖 Saved' : '🏷️ Bookmark'}
-            </button>
 
           </div>
         )}

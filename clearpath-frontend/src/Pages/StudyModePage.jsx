@@ -97,6 +97,14 @@ const CATEGORIES = [
         tag: 'newcomer_traps', title: 'Newcomer Traps', sub: "Not in your manual",
         icon: <Ic><path d="M12 22s-8-8-8-12a8 8 0 0 1 16 0c0 4-8 12-8 12z" /><circle cx="12" cy="10" r="2.5" /></Ic>,
       },
+      {
+        tag: 'seatbelts_passengers', title: 'Seatbelts & Child Seats', sub: 'Belt up, everyone',
+        icon: <Ic><circle cx="12" cy="6" r="2.5" /><path d="M12 9v6" /><path d="M8 11l4 4 4-4" /><line x1="8" y1="18" x2="16" y2="18" /></Ic>,
+      },
+      {
+        tag: 'g1_driver_rules', title: 'G1 Conditions', sub: 'Know your limits',
+        icon: <Ic><rect x="3" y="7" width="18" height="13" rx="2" /><circle cx="8.5" cy="13" r="2" /><line x1="13" y1="11" x2="19" y2="11" /><line x1="13" y1="15" x2="17" y2="15" /><path d="M8 4V2M12 4V2M16 4V2" /></Ic>,
+      },
     ],
   },
   {
@@ -122,6 +130,10 @@ const CATEGORIES = [
         tag: 'parking_rules', title: 'Parking Rules', sub: 'Yes, there are rules',
         icon: <Ic><line x1="9" y1="4" x2="9" y2="20" /><path d="M9 4h5a4 4 0 0 1 0 8H9" /></Ic>,
       },
+      {
+        tag: 'school_bus', title: 'School Bus Rules', sub: 'Stop. Every time.',
+        icon: <Ic><rect x="2" y="7" width="20" height="11" rx="2" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="9" y1="7" x2="9" y2="12" /><line x1="15" y1="7" x2="15" y2="12" /></Ic>,
+      },
     ],
   },
   {
@@ -146,6 +158,10 @@ const CATEGORIES = [
       {
         tag: 'distracted_driving', title: 'Distracted Driving', sub: 'Put. The. Phone. Down.',
         icon: <Ic><rect x="5" y="2" width="14" height="20" rx="2" /><line x1="3" y1="3" x2="21" y2="21" /></Ic>,
+      },
+      {
+        tag: 'alcohol_zero_tolerance', title: 'Alcohol & Zero Tolerance', sub: 'Not one drop',
+        icon: <Ic><path d="M8 2h8l1 6H7L8 2z" /><path d="M7 8v4a5 5 0 0 0 10 0V8" /><line x1="5" y1="5" x2="19" y2="19" /></Ic>,
       },
     ],
   },
