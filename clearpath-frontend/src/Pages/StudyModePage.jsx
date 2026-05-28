@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
+import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
 import { getAllProgress, normalizeBackendProgress, TOPIC_TOTALS } from '../utils/studyProgress'
 
@@ -214,37 +215,33 @@ export default function StudyModePage() {
     <div className="max-w-[480px] mx-auto min-h-screen flex flex-col"
       style={{ background: 'var(--bg-page)' }}>
 
-      {/* ── Custom header: [Back] [StudyMode] [ring] ── */}
-      <div className="fixed top-0 left-0 right-0 z-50 max-w-[480px] mx-auto"
-        style={{ left: 0, right: 0 }}>
-        <div style={{
-          background: 'var(--bg-card)',
-          borderBottom: '1px solid var(--border-light)',
-          padding: '10px 14px',
-          display: 'flex', alignItems: 'center', gap: 10,
-        }}>
+      <TopBar />
 
-          {/* Back */}
+      <main className="flex-1 px-4 pt-20 pb-28 flex flex-col gap-3">
+
+        {/* ── [Back]  Study Mode  [ring] ── */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingTop: 2, paddingBottom: 6 }}>
+
+          {/* Back — light, no fill */}
           <button
             onClick={() => navigate(-1)}
             style={{
-              display: 'flex', alignItems: 'center', gap: 4,
-              color: 'var(--accent)', background: 'var(--bg-accent)',
+              display: 'flex', alignItems: 'center', gap: 3,
+              color: 'var(--text-muted)', background: 'none',
               border: 'none', cursor: 'pointer',
-              fontWeight: 700, fontSize: 13,
-              padding: '5px 10px', borderRadius: 10,
-              flexShrink: 0,
+              fontSize: 13, fontWeight: 500,
+              padding: 0, flexShrink: 0,
             }}>
             <Ic size={14}><polyline points="15,18 9,12 15,6" /></Ic>
             Back
           </button>
 
-          {/* Centre */}
+          {/* Centre title */}
           <div style={{ flex: 1, textAlign: 'center' }}>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+            <p className="font-bold" style={{ margin: 0, fontSize: 16, color: 'var(--text-primary)', lineHeight: 1.25 }}>
               Study Mode
             </p>
-            <p style={{ margin: 0, fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+            <p style={{ margin: 0, fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.4 }}>
               Ontario G1 Road Rules
             </p>
           </div>
@@ -252,10 +249,6 @@ export default function StudyModePage() {
           {/* Progress ring */}
           <ProgressRing done={doneTopics} total={TOTAL_TOPICS} />
         </div>
-      </div>
-
-      {/* ── Sections ── */}
-      <main className="flex-1 px-3 pt-20 pb-28 flex flex-col gap-2">
 
         {CATEGORIES.map(cat => {
           const isOpen  = openIds.has(cat.id)
