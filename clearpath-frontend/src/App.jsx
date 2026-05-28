@@ -7,7 +7,7 @@ import AuthPage from './Pages/AuthPage'
 import AuthCallbackPage from './Pages/AuthCallbackPage'
 import KitViewPage from './Pages/KitViewPage'
 import QuizPage from './Pages/QuizPage'
-import QuizHubPage from './Pages/QuizHubPage'
+
 import GamePlanPage from './Pages/GamePlanPage'
 import ComingSoonPage from './Pages/ComingSoonPage'
 import StudyModePage from './Pages/StudyModePage'
@@ -23,7 +23,7 @@ function App() {
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/kit/:id" element={<KitViewPage />} />
         <Route path="/quiz" element={<QuizPage />} />
-        <Route path="/quiz-hub" element={<QuizHubPage />} />
+
         <Route path="/study-mode" element={<StudyModePage />} />
         <Route path="/game-plan" element={<GamePlanPage />} />
         <Route path="/coming-soon" element={<ComingSoonPage />} />

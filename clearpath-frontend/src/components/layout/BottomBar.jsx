@@ -44,7 +44,7 @@ export default function BottomBar() {
 
         {/* Quiz */}
         <button
-          onClick={() => navigate('/quiz-hub')}
+          onClick={() => navigate('/study-mode')}
           className="flex flex-col items-center gap-0.5"
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
           <QuizIcon size={22} />

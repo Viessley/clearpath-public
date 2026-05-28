@@ -94,7 +94,7 @@ const PROVINCES = [
 const QUIZ_ROUTES = {
   millionaire: '/millionaire',
   study:       '/study-mode',
-  mock:        '/quiz-hub',
+  mock:        '/coming-soon',
 }
 
 // ── CP service route map ──────────────────────────────────

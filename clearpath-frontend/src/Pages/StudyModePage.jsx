@@ -1,187 +1,389 @@
 import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
-import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
 import { getAllProgress, normalizeBackendProgress, TOPIC_TOTALS } from '../utils/studyProgress'
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
 
-const TOPICS = [
-  { tag: 'top20_must_know',   emoji: '🎯', title: 'Top 20 must-know rules',       sub: 'Exam essential · road essential' },
-  { tag: 'top10_tickets',     emoji: '🚔', title: 'Top 10 ticket mistakes',        sub: 'Police favourites · instant points' },
-  { tag: 'exam_traps',        emoji: '🪤', title: 'Exam traps',                    sub: 'One wrong answer, half day wasted' },
-  { tag: 'newcomer_traps',    emoji: '🌐', title: 'Newcomer traps',                sub: "Rules you didn't learn back home" },
-  { tag: 'police_favorites',  emoji: '👮', title: 'Police favourites',             sub: 'DUI · G1 violations · stunt driving' },
-  { tag: 'sharing_road',      emoji: '🚲', title: 'Sharing the road',              sub: 'Cyclists · pedestrians · trucks' },
-  { tag: 'highway_rules',     emoji: '🛣️', title: 'Highway rules',                 sub: 'On-ramps · exits · HOV · breakdowns' },
-  { tag: 'bad_weather',       emoji: '🌧️', title: 'Bad weather driving',           sub: 'Fog · snow · skids · flooded roads' },
-  { tag: 'intersection_rules',emoji: '🚦', title: 'Intersection rules',            sub: 'Who goes first — every scenario' },
-  { tag: 'parking_rules',     emoji: '🅿️', title: 'Parking rules',                sub: 'Hill parking · no-park zones' },
-  { tag: 'speed_limits',      emoji: '⚡', title: 'Speed limits',                  sub: 'City · highway · school zone' },
-  { tag: 'aggressive_driving',emoji: '😤', title: 'Aggressive driving',            sub: 'Road rage · tailgating · cutting off' },
-  { tag: 'distracted_driving',emoji: '📱', title: 'Distracted driving',            sub: 'Phones, fatigue — both get you fined' },
-  { tag: 'vehicle_safety',    emoji: '🔧', title: 'Vehicle safety',                sub: 'Registration · insurance · lights' },
-]
-
-// Accent blue matching homepage G1 Practice section
-const ACCENT = '#5B8EA8'
-const ACCENT_BG = 'rgba(91,142,168,0.12)'
-const DONE_COLOR = '#4caf82'
-const DONE_BG = 'rgba(76,175,130,0.12)'
-
-function ProgressBar({ pct, completedRuns }) {
-  const color = completedRuns > 0 ? DONE_COLOR : ACCENT
+// ── Thin SVG icon helper ──────────────────────────────────────────────────
+function Ic({ size = 20, children }) {
   return (
-    <div style={{ height: 3, background: 'var(--border-light)', borderRadius: 99, overflow: 'hidden', marginTop: 6 }}>
-      <div style={{ height: '100%', width: `${Math.min(pct, 100)}%`, background: color, borderRadius: 99, transition: 'width 0.4s ease' }} />
+    <svg
+      width={size} height={size} viewBox="0 0 24 24"
+      fill="none" stroke="currentColor"
+      strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"
+      style={{ display: 'block', flexShrink: 0 }}>
+      {children}
+    </svg>
+  )
+}
+
+// ── Progress ring (header top-right) ─────────────────────────────────────
+function ProgressRing({ done, total, size = 40 }) {
+  const R = (size - 7) / 2
+  const circ = 2 * Math.PI * R
+  const offset = total > 0 ? circ * (1 - done / total) : circ
+  const color = done === total && total > 0 ? '#4caf82' : '#5B8EA8'
+  return (
+    <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+        <circle cx={size / 2} cy={size / 2} r={R}
+          fill="none" stroke="var(--border-light)" strokeWidth={3.5} />
+        <circle cx={size / 2} cy={size / 2} r={R}
+          fill="none" stroke={color} strokeWidth={3.5}
+          strokeDasharray={circ} strokeDashoffset={offset}
+          strokeLinecap="round"
+          transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      </svg>
+      <div style={{
+        position: 'absolute', inset: 0,
+        display: 'flex', flexDirection: 'column',
+        alignItems: 'center', justifyContent: 'center',
+      }}>
+        <span style={{ fontSize: 11, fontWeight: 700, color, lineHeight: 1 }}>{done}</span>
+        <span style={{ fontSize: 8, color: 'var(--text-muted)', lineHeight: 1.2 }}>/{total}</span>
+      </div>
     </div>
   )
 }
 
-function AccuracyBadge({ bestAccuracy }) {
-  if (bestAccuracy < 0) return null
-  if (bestAccuracy < 60) {
-    return <span style={{ fontSize: 10, color: '#f59e0b' }}>📖 keep going</span>
-  }
-  return <span style={{ fontSize: 10, color: DONE_COLOR }}>{bestAccuracy}% acc</span>
+// ── Card progress bar ─────────────────────────────────────────────────────
+function Bar({ pct, done }) {
+  return (
+    <div style={{ height: 2.5, background: 'var(--border-light)', borderRadius: 99, overflow: 'hidden' }}>
+      <div style={{
+        height: '100%', width: `${Math.min(pct, 100)}%`,
+        background: done > 0 ? '#4caf82' : '#5B8EA8',
+        borderRadius: 99, transition: 'width 0.4s ease',
+      }} />
+    </div>
+  )
 }
 
-function ProgressLabel({ pct, completedRuns }) {
-  if (pct === 0) return <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>0%</span>
-  if (completedRuns === 0) return <span style={{ fontSize: 10, color: ACCENT, fontWeight: 600 }}>{pct}%</span>
-  const label = completedRuns === 1 ? 'Accomplished' : `Accomplished ×${completedRuns}`
-  return <span style={{ fontSize: 10, color: DONE_COLOR, fontWeight: 600 }}>{label}</span>
+// ── Chevron ───────────────────────────────────────────────────────────────
+function Chevron({ open }) {
+  return (
+    <Ic size={15}>
+      {open
+        ? <polyline points="18,15 12,9 6,15" />
+        : <polyline points="6,9 12,15 18,9" />}
+    </Ic>
+  )
 }
 
+// ── Category + topic definitions ──────────────────────────────────────────
+const CATEGORIES = [
+  {
+    id: 'essentials',
+    label: 'Exam Essentials',
+    color: '#5B8EA8',
+    colorBg: 'rgba(91,142,168,0.10)',
+    catIcon: <Ic size={15}><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c3 3 9 3 12 0v-5" /></Ic>,
+    topics: [
+      {
+        tag: 'top20_must_know', title: 'Top 20 Must-Know', sub: "Can't skip these",
+        icon: <Ic><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" /></Ic>,
+      },
+      {
+        tag: 'exam_traps', title: 'Exam Traps', sub: "They're sneaky",
+        icon: <Ic><path d="M12 3L2.5 20.5h19L12 3z" /><line x1="12" y1="9" x2="12" y2="14" /><circle cx="12" cy="17.5" r="0.8" fill="currentColor" stroke="none" /></Ic>,
+      },
+      {
+        tag: 'top10_tickets', title: 'Top 10 Tickets', sub: "Don't pay the cop",
+        icon: <Ic><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2" /><line x1="2" y1="10" x2="22" y2="10" /><line x1="2" y1="14" x2="22" y2="14" /></Ic>,
+      },
+      {
+        tag: 'newcomer_traps', title: 'Newcomer Traps', sub: "Not in your manual",
+        icon: <Ic><path d="M12 22s-8-8-8-12a8 8 0 0 1 16 0c0 4-8 12-8 12z" /><circle cx="12" cy="10" r="2.5" /></Ic>,
+      },
+    ],
+  },
+  {
+    id: 'road',
+    label: 'On the Road',
+    color: '#7C6ECA',
+    colorBg: 'rgba(124,110,202,0.10)',
+    catIcon: <Ic size={15}><path d="M5 19L9 4M15 4l4 15" /><line x1="5" y1="19" x2="19" y2="19" /><line x1="11" y1="13" x2="13" y2="13" /></Ic>,
+    topics: [
+      {
+        tag: 'intersection_rules', title: 'Intersections', sub: 'Who goes first?',
+        icon: <Ic><circle cx="12" cy="12" r="3" /><line x1="12" y1="3" x2="12" y2="9" /><line x1="12" y1="15" x2="12" y2="21" /><line x1="3" y1="12" x2="9" y2="12" /><line x1="15" y1="12" x2="21" y2="12" /></Ic>,
+      },
+      {
+        tag: 'highway_rules', title: 'Highway Rules', sub: 'Big speeds, big rules',
+        icon: <Ic><path d="M5 19L9 4M15 4l4 15" /><line x1="5" y1="19" x2="19" y2="19" /><line x1="11" y1="11" x2="13" y2="11" /><line x1="10.5" y1="15" x2="13.5" y2="15" /></Ic>,
+      },
+      {
+        tag: 'sharing_road', title: 'Sharing the Road', sub: 'Be a decent human',
+        icon: <Ic><circle cx="7" cy="7" r="3" /><path d="M2 21v-2a4 4 0 0 1 4-4h2a4 4 0 0 1 4 4v2" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></Ic>,
+      },
+      {
+        tag: 'parking_rules', title: 'Parking Rules', sub: 'Yes, there are rules',
+        icon: <Ic><line x1="9" y1="4" x2="9" y2="20" /><path d="M9 4h5a4 4 0 0 1 0 8H9" /></Ic>,
+      },
+    ],
+  },
+  {
+    id: 'behavior',
+    label: 'Behavior & Safety',
+    color: '#D97A52',
+    colorBg: 'rgba(217,122,82,0.10)',
+    catIcon: <Ic size={15}><path d="M12 3L4 7v5c0 4.4 3.4 8.6 8 9.9C16.6 20.6 20 16.4 20 12V7L12 3z" /></Ic>,
+    topics: [
+      {
+        tag: 'police_favorites', title: 'Police Favourites', sub: 'They notice everything',
+        icon: <Ic><path d="M12 3L4 7v5c0 4.4 3.4 8.6 8 9.9C16.6 20.6 20 16.4 20 12V7L12 3z" /><polyline points="9,12 11,14 15,10" /></Ic>,
+      },
+      {
+        tag: 'bad_weather', title: 'Bad Weather', sub: "Tires ≠ magical grip",
+        icon: <Ic><path d="M8 19a4 4 0 0 1 0-8h.5A5.5 5.5 0 0 1 17 15a3 3 0 0 1 0 4H8z" /><line x1="8" y1="22" x2="7" y2="24" /><line x1="12" y1="22" x2="11" y2="24" /><line x1="16" y1="22" x2="15" y2="24" /></Ic>,
+      },
+      {
+        tag: 'aggressive_driving', title: 'Aggressive Driving', sub: 'Chill out, fr',
+        icon: <Ic><path d="M12 12c2-3 1-7-1-8 0 3-2 5-3 6-1 1-2 3-2 5a6 6 0 0 0 12 0c0-2-1-4-2-5-2 3-3 3-4 2z" /></Ic>,
+      },
+      {
+        tag: 'distracted_driving', title: 'Distracted Driving', sub: 'Put. The. Phone. Down.',
+        icon: <Ic><rect x="5" y="2" width="14" height="20" rx="2" /><line x1="3" y1="3" x2="21" y2="21" /></Ic>,
+      },
+    ],
+  },
+  {
+    id: 'vehicle',
+    label: 'Vehicle & Limits',
+    color: '#4BAF82',
+    colorBg: 'rgba(75,175,130,0.10)',
+    catIcon: <Ic size={15}><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" /></Ic>,
+    topics: [
+      {
+        tag: 'speed_limits', title: 'Speed Limits', sub: "Faster isn't always faster",
+        icon: <Ic><path d="M5 18A7 7 0 0 1 19 18" /><line x1="12" y1="18" x2="15" y2="11" /><circle cx="12" cy="18" r="1" fill="currentColor" stroke="none" /></Ic>,
+      },
+      {
+        tag: 'vehicle_safety', title: 'Vehicle Safety', sub: "Is your car road-legal?",
+        icon: <Ic><path d="M5 17H3a1 1 0 0 1-1-1V9L6 4h12l4 5v7a1 1 0 0 1-1 1h-2" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /><polyline points="9,11 11,13 15,9" /></Ic>,
+      },
+    ],
+  },
+]
+
+const TOTAL_TOPICS = CATEGORIES.reduce((s, c) => s + c.topics.length, 0)
+
+// ── Main ──────────────────────────────────────────────────────────────────
 export default function StudyModePage() {
   const navigate = useNavigate()
-  const [progress, setProgress] = useState({})
-  const [loading, setLoading] = useState(true)
 
-  const userId = localStorage.getItem('userId') ? parseInt(localStorage.getItem('userId')) : null
+  const [progress, setProgress] = useState({})
+  const [openIds, setOpenIds]   = useState(new Set(['essentials']))
+
+  const userId = localStorage.getItem('userId')
+    ? parseInt(localStorage.getItem('userId'))
+    : null
 
   useEffect(() => {
-    async function fetchProgress() {
-      // Always load localStorage first (instant)
-      const local = getAllProgress()
-      setProgress(local)
-      setLoading(false)
-
-      // If logged in, fetch from backend and merge (backend is source of truth)
+    async function load() {
+      setProgress(getAllProgress())
       if (userId) {
         try {
-          const res = await fetch(`${API_BASE}/topic-progress?userId=${userId}`)
+          const res  = await fetch(`${API_BASE}/topic-progress?userId=${userId}`)
           const data = await res.json()
-          if (Array.isArray(data) && data.length > 0) {
+          if (Array.isArray(data) && data.length > 0)
             setProgress(normalizeBackendProgress(data))
-          }
-        } catch (e) {
-          // keep localStorage data
-        }
+        } catch (_) {}
       }
     }
-    fetchProgress()
+    load()
   }, [])
 
-  const go = (tag) => {
-    const total = TOPIC_TOTALS[tag] || 20
-    navigate(`/quiz?mode=normal&type=road_rule&topicTag=${tag}&limit=${total}`)
+  function toggle(id) {
+    setOpenIds(prev => {
+      const next = new Set(prev)
+      next.has(id) ? next.delete(id) : next.add(id)
+      return next
+    })
   }
 
-  // Overall progress: how many topics have completedRuns >= 1
-  const totalTopics = TOPICS.length
-  const doneTopics = TOPICS.filter(t => (progress[t.tag]?.completedRuns || 0) >= 1).length
+  function go(tag) {
+    navigate(`/quiz?mode=normal&type=road_rule&topicTag=${tag}&limit=${TOPIC_TOTALS[tag] || 20}`)
+  }
+
+  const doneTopics = CATEGORIES.flatMap(c => c.topics)
+    .filter(t => (progress[t.tag]?.completedRuns || 0) >= 1).length
 
   return (
-    <div className="max-w-[480px] mx-auto min-h-screen flex flex-col" style={{ background: 'var(--bg-page)' }}>
-      <TopBar />
+    <div className="max-w-[480px] mx-auto min-h-screen flex flex-col"
+      style={{ background: 'var(--bg-page)' }}>
 
-      <main className="flex-1 px-4 pt-20 pb-32 flex flex-col gap-4">
+      {/* ── Custom header: [Back] [StudyMode] [ring] ── */}
+      <div className="fixed top-0 left-0 right-0 z-50 max-w-[480px] mx-auto"
+        style={{ left: 0, right: 0 }}>
+        <div style={{
+          background: 'var(--bg-card)',
+          borderBottom: '1px solid var(--border-light)',
+          padding: '10px 14px',
+          display: 'flex', alignItems: 'center', gap: 10,
+        }}>
 
-        {/* Header */}
-        <div>
+          {/* Back */}
           <button
-            onClick={() => navigate('/quiz-hub')}
-            className="text-xs font-medium mb-3 flex items-center gap-1 active:opacity-60"
-            style={{ color: 'var(--text-muted)' }}>
-            ← Back
+            onClick={() => navigate(-1)}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 4,
+              color: 'var(--accent)', background: 'var(--bg-accent)',
+              border: 'none', cursor: 'pointer',
+              fontWeight: 700, fontSize: 13,
+              padding: '5px 10px', borderRadius: 10,
+              flexShrink: 0,
+            }}>
+            <Ic size={14}><polyline points="15,18 9,12 15,6" /></Ic>
+            Back
           </button>
-          <h1 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Study Mode</h1>
-          <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-            Pick a topic. Work through the handbook one set at a time.
-          </p>
-        </div>
 
-        {/* Overall progress bar */}
-        <div className="rounded-2xl px-4 py-3 flex items-center gap-4"
-          style={{ backgroundColor: 'var(--bg-card)', border: `1.5px solid ${ACCENT}` }}>
-          <div className="flex-1">
-            <p className="text-xs font-semibold mb-1.5" style={{ color: ACCENT }}>Overall progress</p>
-            <div style={{ height: 5, background: 'var(--border-light)', borderRadius: 99, overflow: 'hidden' }}>
-              <div style={{
-                height: '100%',
-                width: `${Math.round((doneTopics / totalTopics) * 100)}%`,
-                background: doneTopics === totalTopics ? DONE_COLOR : ACCENT,
-                borderRadius: 99,
-                transition: 'width 0.5s ease'
-              }} />
-            </div>
+          {/* Centre */}
+          <div style={{ flex: 1, textAlign: 'center' }}>
+            <p style={{ margin: 0, fontWeight: 700, fontSize: 15, color: 'var(--text-primary)', lineHeight: 1.2 }}>
+              Study Mode
+            </p>
+            <p style={{ margin: 0, fontSize: 10, color: 'var(--text-muted)', lineHeight: 1.4 }}>
+              Ontario G1 Road Rules
+            </p>
           </div>
-          <span className="text-sm font-bold flex-shrink-0" style={{ color: ACCENT }}>
-            {doneTopics} / {totalTopics}
-          </span>
+
+          {/* Progress ring */}
+          <ProgressRing done={doneTopics} total={TOTAL_TOPICS} />
         </div>
+      </div>
 
-        {/* 2-col topic grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-          {TOPICS.map((t) => {
-            const p = progress[t.tag] || { pct: 0, completedRuns: 0, bestAccuracy: -1 }
-            const isStarted = p.pct > 0
-            const isDone = p.completedRuns > 0
-            const borderColor = isDone ? DONE_COLOR : isStarted ? ACCENT : 'var(--border-color)'
-            const bgColor = isDone ? DONE_BG : isStarted ? ACCENT_BG : 'var(--bg-card)'
+      {/* ── Sections ── */}
+      <main className="flex-1 px-3 pt-20 pb-28 flex flex-col gap-2">
 
-            return (
+        {CATEGORIES.map(cat => {
+          const isOpen  = openIds.has(cat.id)
+          const doneCat = cat.topics.filter(t => (progress[t.tag]?.completedRuns || 0) >= 1).length
+
+          return (
+            <div key={cat.id} style={{
+              borderRadius: 16, overflow: 'hidden',
+              border: `1.5px solid ${isOpen ? cat.color + '66' : 'var(--border-color)'}`,
+              backgroundColor: 'var(--bg-card)',
+            }}>
+
+              {/* Section toggle header */}
               <button
-                key={t.tag}
-                onClick={() => go(t.tag)}
-                className="text-left rounded-2xl active:opacity-75 transition-opacity"
+                onClick={() => toggle(cat.id)}
                 style={{
-                  backgroundColor: bgColor,
-                  border: `1.5px solid ${borderColor}`,
-                  padding: '10px 10px 8px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 5,
+                  width: '100%', display: 'flex', alignItems: 'center', gap: 9,
+                  padding: '12px 14px',
+                  background: 'none', border: 'none', cursor: 'pointer',
+                  borderBottom: isOpen ? '1px solid var(--border-light)' : 'none',
                 }}>
-
-                <span style={{ fontSize: 22, lineHeight: 1 }}>{t.emoji}</span>
-
-                <p style={{
-                  fontSize: 11,
-                  fontWeight: 600,
-                  color: 'var(--text-primary)',
-                  margin: 0,
-                  lineHeight: 1.35,
+                <span style={{ color: cat.color }}>{cat.catIcon}</span>
+                <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)', flex: 1, textAlign: 'left' }}>
+                  {cat.label}
+                </span>
+                {doneCat > 0 && (
+                  <span style={{
+                    fontSize: 10, fontWeight: 700, color: '#4caf82',
+                    background: 'rgba(76,175,130,0.12)',
+                    padding: '2px 7px', borderRadius: 99,
+                  }}>
+                    {doneCat}/{cat.topics.length}
+                  </span>
+                )}
+                <span style={{
+                  fontSize: 10, color: 'var(--text-muted)',
+                  background: 'var(--bg-page)',
+                  padding: '2px 7px', borderRadius: 99, flexShrink: 0,
                 }}>
-                  {t.title}
-                </p>
-
-                <p style={{ fontSize: 10, color: 'var(--text-muted)', margin: 0, lineHeight: 1.3 }}>
-                  {t.sub}
-                </p>
-
-                <ProgressBar pct={p.pct} completedRuns={p.completedRuns} />
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <ProgressLabel pct={p.pct} completedRuns={p.completedRuns} />
-                  <AccuracyBadge bestAccuracy={p.bestAccuracy} />
-                </div>
-
+                  {cat.topics.length} topics
+                </span>
+                <span style={{ color: 'var(--text-muted)', flexShrink: 0 }}>
+                  <Chevron open={isOpen} />
+                </span>
               </button>
-            )
-          })}
-        </div>
+
+              {/* 2-col grid */}
+              {isOpen && (
+                <div style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+                  gap: 8, padding: 10,
+                }}>
+                  {cat.topics.map(t => {
+                    const p       = progress[t.tag] || { pct: 0, completedRuns: 0, bestAccuracy: -1 }
+                    const isDone  = p.completedRuns > 0
+                    const started = p.pct > 0
+                    const total   = TOPIC_TOTALS[t.tag] || 0
+
+                    return (
+                      <button
+                        key={t.tag}
+                        onClick={() => go(t.tag)}
+                        style={{
+                          textAlign: 'left', cursor: 'pointer',
+                          borderRadius: 14,
+                          border: `1.5px solid ${isDone ? '#4caf82' : started ? cat.color : 'var(--border-color)'}`,
+                          backgroundColor: isDone ? 'rgba(76,175,130,0.07)' : started ? cat.colorBg : 'var(--bg-card)',
+                          padding: '10px 10px 8px',
+                          display: 'flex', flexDirection: 'column', gap: 5,
+                        }}>
+
+                        {/* Icon row */}
+                        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                          <span style={{ color: isDone ? '#4caf82' : cat.color }}>
+                            {t.icon}
+                          </span>
+                          <span style={{
+                            fontSize: 9, fontWeight: 700,
+                            color: isDone ? '#4caf82' : cat.color,
+                            background: isDone ? 'rgba(76,175,130,0.12)' : cat.colorBg,
+                            padding: '2px 5px', borderRadius: 99,
+                          }}>
+                            {total}q
+                          </span>
+                        </div>
+
+                        {/* Title */}
+                        <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)', margin: 0, lineHeight: 1.35 }}>
+                          {t.title}
+                        </p>
+
+                        {/* Sub */}
+                        <p style={{ fontSize: 10, color: 'var(--text-muted)', margin: 0, lineHeight: 1.3 }}>
+                          {t.sub}
+                        </p>
+
+                        {/* Progress bar */}
+                        <Bar pct={p.pct} done={p.completedRuns} />
+
+                        {/* Labels */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          {p.pct === 0 ? (
+                            <span style={{ fontSize: 9, color: 'var(--text-muted)' }}>Not started</span>
+                          ) : isDone ? (
+                            <span style={{ fontSize: 9, fontWeight: 700, color: '#4caf82' }}>
+                              {p.completedRuns === 1 ? 'Done ✓' : `Done ×${p.completedRuns}`}
+                            </span>
+                          ) : (
+                            <span style={{ fontSize: 9, fontWeight: 700, color: cat.color }}>{p.pct}%</span>
+                          )}
+                          {p.bestAccuracy >= 60 && (
+                            <span style={{ fontSize: 9, color: '#4caf82' }}>{p.bestAccuracy}%</span>
+                          )}
+                          {p.bestAccuracy >= 0 && p.bestAccuracy < 60 && (
+                            <span style={{ fontSize: 9, color: '#f59e0b' }}>keep going</span>
+                          )}
+                        </div>
+
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+            </div>
+          )
+        })}
 
       </main>
 
