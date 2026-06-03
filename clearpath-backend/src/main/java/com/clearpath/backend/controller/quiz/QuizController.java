@@ -61,4 +61,26 @@ public class QuizController {
         response.put("total", quizService.getTotalCount());
         return response;
     }
+
+    // Save a topic study session
+    @PostMapping("/topic-session")
+    public Map<String, Object> saveTopicSession(@RequestBody Map<String, Object> body) {
+        Long userId = body.get("userId") != null ? Long.valueOf(body.get("userId").toString()) : null;
+        String topicTag = body.get("topicTag").toString();
+        int questionsSeen = Integer.parseInt(body.get("questionsSeen").toString());
+        int questionsTotal = Integer.parseInt(body.get("questionsTotal").toString());
+        int correctCount = Integer.parseInt(body.get("correctCount").toString());
+
+        quizService.saveTopicSession(userId, topicTag, questionsSeen, questionsTotal, correctCount);
+
+        Map<String, Object> response = new HashMap<>();
+        response.put("saved", true);
+        return response;
+    }
+
+    // Get per-topic progress for a user
+    @GetMapping("/topic-progress")
+    public List<Map<String, Object>> getTopicProgress(@RequestParam Long userId) {
+        return quizService.getTopicProgress(userId);
+    }
 }

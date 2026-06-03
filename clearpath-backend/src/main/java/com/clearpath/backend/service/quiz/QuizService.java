@@ -1,15 +1,19 @@
 package com.clearpath.backend.service.quiz;
 
 import com.clearpath.backend.entity.quiz.QuizQuestion;
+import com.clearpath.backend.entity.quiz.TopicSession;
 import com.clearpath.backend.entity.quiz.UserQuizRecord;
 import com.clearpath.backend.repository.quiz.QuizQuestionRepository;
+import com.clearpath.backend.repository.quiz.TopicSessionRepository;
 import com.clearpath.backend.repository.quiz.UserQuizRecordRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -20,6 +24,9 @@ public class QuizService {
 
     @Autowired
     private UserQuizRecordRepository recordRepository;
+
+    @Autowired
+    private TopicSessionRepository topicSessionRepository;
 
     // Fetch questions — spaced repetition for logged-in users, random for guests
     public List<QuizQuestion> getQuestions(Long userId, String type, String topicTag, int limit) {
@@ -120,5 +127,62 @@ public class QuizService {
 
     public long getTotalCount() {
         return questionRepository.count();
+    }
+
+    // ── Topic Sessions ────────────────────────────────────────────────────────
+
+    public void saveTopicSession(Long userId, String topicTag, int questionsSeen, int questionsTotal, int correctCount) {
+        TopicSession session = new TopicSession();
+        session.setUserId(userId);
+        session.setTopicTag(topicTag);
+        session.setQuestionsSeen(questionsSeen);
+        session.setQuestionsTotal(questionsTotal);
+        session.setCorrectCount(correctCount);
+        session.setCreatedAt(LocalDateTime.now());
+        topicSessionRepository.save(session);
+    }
+
+    // Returns per-topic progress for a user:
+    // { topicTag, totalQuestions, maxSeen, completedRuns, bestAccuracy }
+    public List<Map<String, Object>> getTopicProgress(Long userId) {
+        List<TopicSession> sessions = topicSessionRepository.findByUserId(userId);
+
+        // Group by topicTag
+        Map<String, List<TopicSession>> byTopic = new HashMap<>();
+        for (TopicSession s : sessions) {
+            byTopic.computeIfAbsent(s.getTopicTag(), k -> new ArrayList<>()).add(s);
+        }
+
+        // Get total questions per topic from DB
+        List<Object[]> totals = questionRepository.countCoreByTopicTag();
+        Map<String, Integer> totalMap = new HashMap<>();
+        for (Object[] row : totals) {
+            totalMap.put((String) row[0], ((Number) row[1]).intValue());
+        }
+
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (Map.Entry<String, List<TopicSession>> entry : byTopic.entrySet()) {
+            String tag = entry.getKey();
+            List<TopicSession> tagSessions = entry.getValue();
+            int total = totalMap.getOrDefault(tag, 0);
+
+            int maxSeen = tagSessions.stream().mapToInt(TopicSession::getQuestionsSeen).max().orElse(0);
+            long completedRuns = tagSessions.stream().filter(s -> s.getQuestionsSeen() >= s.getQuestionsTotal()).count();
+
+            // Best accuracy across completed runs only (seen = total)
+            double bestAccuracy = tagSessions.stream()
+                    .filter(s -> s.getQuestionsSeen() >= s.getQuestionsTotal() && s.getQuestionsSeen() > 0)
+                    .mapToDouble(s -> (double) s.getCorrectCount() / s.getQuestionsSeen() * 100)
+                    .max().orElse(-1);
+
+            Map<String, Object> row = new HashMap<>();
+            row.put("topicTag", tag);
+            row.put("totalQuestions", total);
+            row.put("maxSeen", maxSeen);
+            row.put("completedRuns", completedRuns);
+            row.put("bestAccuracy", bestAccuracy >= 0 ? (int) Math.round(bestAccuracy) : -1);
+            result.add(row);
+        }
+        return result;
     }
 }

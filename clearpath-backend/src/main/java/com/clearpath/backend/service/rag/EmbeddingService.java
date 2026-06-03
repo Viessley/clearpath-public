@@ -21,16 +21,24 @@ public class EmbeddingService {
 
     private static final String VOYAGE_URL = "https://api.voyageai.com/v1/embeddings";
     private static final String MODEL = "voyage-3";
+    private static final int BATCH_SIZE = 100; // Voyage-3 supports up to 128 per call
 
-    public List<Double> embedDocument(String text) throws Exception {
-        return callVoyage(text, "document");
-    }
-
+    // Single text — used for query-time embedding
     public List<Double> embedQuery(String text) throws Exception {
-        return callVoyage(text, "query");
+        return callVoyage(List.of(text), "query").get(0);
     }
 
-    // Converts [0.1, -0.2, 0.3, ...] to "[0.1,-0.2,0.3,...]" for pgvector CAST
+    // Batch — used for ingestion
+    public List<List<Double>> embedDocuments(List<String> texts) throws Exception {
+        List<List<Double>> all = new ArrayList<>();
+        for (int i = 0; i < texts.size(); i += BATCH_SIZE) {
+            List<String> batch = texts.subList(i, Math.min(i + BATCH_SIZE, texts.size()));
+            all.addAll(callVoyage(batch, "document"));
+        }
+        return all;
+    }
+
+    // "[0.1,-0.2,0.3,...]" format for pgvector CAST
     public String toVectorString(List<Double> embedding) {
         StringBuilder sb = new StringBuilder("[");
         for (int i = 0; i < embedding.size(); i++) {
@@ -41,12 +49,12 @@ public class EmbeddingService {
         return sb.toString();
     }
 
-    private List<Double> callVoyage(String text, String inputType) throws Exception {
+    private List<List<Double>> callVoyage(List<String> texts, String inputType) throws Exception {
         ObjectMapper mapper = new ObjectMapper();
 
         String requestBody = mapper.writeValueAsString(Map.of(
                 "model", MODEL,
-                "input", List.of(text),
+                "input", texts,
                 "input_type", inputType
         ));
 
@@ -64,13 +72,15 @@ public class EmbeddingService {
             throw new RuntimeException("Voyage API error " + response.statusCode() + ": " + response.body());
         }
 
-        JsonNode root = mapper.readTree(response.body());
-        JsonNode embeddingNode = root.path("data").path(0).path("embedding");
-
-        List<Double> result = new ArrayList<>();
-        for (JsonNode val : embeddingNode) {
-            result.add(val.asDouble());
+        JsonNode dataNode = mapper.readTree(response.body()).path("data");
+        List<List<Double>> results = new ArrayList<>();
+        for (JsonNode item : dataNode) {
+            List<Double> vec = new ArrayList<>();
+            for (JsonNode val : item.path("embedding")) {
+                vec.add(val.asDouble());
+            }
+            results.add(vec);
         }
-        return result;
+        return results;
     }
 }

@@ -19,4 +19,7 @@ public interface QuizQuestionRepository extends JpaRepository<QuizQuestion, Long
 
     @Query("SELECT q FROM QuizQuestion q WHERE q.topicTag = :topicTag AND q.contentTag = 'core' ORDER BY RANDOM()")
     List<QuizQuestion> findRandomByTopicTag(@Param("topicTag") String topicTag);
+
+    @Query("SELECT q.topicTag, COUNT(q) FROM QuizQuestion q WHERE q.contentTag = 'core' AND q.topicTag IS NOT NULL GROUP BY q.topicTag")
+    List<Object[]> countCoreByTopicTag();
 }

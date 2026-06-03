@@ -27,32 +27,45 @@ public class IngestionService {
     public int ingestAll() throws Exception {
         List<KnowledgeBase> entries = knowledgeBaseRepository.findAll();
         JdbcTemplate jdbc = new JdbcTemplate(dataSource);
-        int count = 0;
 
-        jdbc.execute("DELETE FROM knowledge_chunks");
+        // Step 1: 收集所有 chunks
+        List<Long>   kbIds    = new ArrayList<>();
+        List<String> contents = new ArrayList<>();
+        List<String> labels   = new ArrayList<>();
+        List<String> urls     = new ArrayList<>();
+        List<String> topics   = new ArrayList<>();
 
         for (KnowledgeBase kb : entries) {
-            List<String[]> chunks = createChunks(kb);
-            for (String[] chunk : chunks) {
-                String content = chunk[0];
-                String label = chunk[1];
-
-                List<Double> embedding = embeddingService.embedDocument(content);
-                String vectorStr = embeddingService.toVectorString(embedding);
-
-                jdbc.update(
-                        "INSERT INTO knowledge_chunks (knowledge_base_id, content, embedding, source_label, source_url, topic) " +
-                        "VALUES (?, ?, CAST(? AS vector(1024)), ?, ?, ?)",
-                        kb.getId(), content, vectorStr, label, kb.getSourceUrl(), kb.getTopic()
-                );
-                count++;
-                Thread.sleep(150); // Voyage rate limit safety
+            for (String[] chunk : createChunks(kb)) {
+                kbIds.add(kb.getId());
+                contents.add(chunk[0]);
+                labels.add(chunk[1]);
+                urls.add(kb.getSourceUrl());
+                topics.add(kb.getTopic());
             }
         }
-        return count;
+
+        if (contents.isEmpty()) return 0;
+
+        // Step 2: 批量 embed（100条/次，约2次API调用）
+        List<List<Double>> embeddings = embeddingService.embedDocuments(contents);
+
+        // Step 3: 清空旧数据，批量写入
+        jdbc.execute("DELETE FROM knowledge_chunks");
+
+        for (int i = 0; i < contents.size(); i++) {
+            String vectorStr = embeddingService.toVectorString(embeddings.get(i));
+            jdbc.update(
+                "INSERT INTO knowledge_chunks (knowledge_base_id, content, embedding, source_label, source_url, topic) " +
+                "VALUES (?, ?, CAST(? AS vector(1024)), ?, ?, ?)",
+                kbIds.get(i), contents.get(i), vectorStr, labels.get(i), urls.get(i), topics.get(i)
+            );
+        }
+
+        return contents.size();
     }
 
-    // Each KB entry → up to 3 chunks: core info, steps, tips
+    // 每条 KB entry 切成最多3个 chunk
     private List<String[]> createChunks(KnowledgeBase kb) {
         List<String[]> chunks = new ArrayList<>();
         String prefix = kb.getTopic() + " > " + kb.getSubtopic() + " — ";
@@ -76,6 +89,7 @@ public class IngestionService {
                 sb.append(part.trim()).append(" ");
             }
         }
-        return sb.toString().trim().equals(prefix.trim()) ? "" : sb.toString().trim();
+        String result = sb.toString().trim();
+        return result.equals(prefix.trim()) ? "" : result;
     }
 }
