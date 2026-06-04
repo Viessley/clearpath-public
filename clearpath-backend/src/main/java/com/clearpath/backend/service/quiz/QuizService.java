@@ -142,6 +142,17 @@ public class QuizService {
         topicSessionRepository.save(session);
     }
 
+    // Live count of core questions per topic tag — { topicTag: count }
+    // Drives the StudyMode card badges so they track the DB, not a hardcoded map.
+    public Map<String, Integer> getTopicCounts() {
+        List<Object[]> totals = questionRepository.countCoreByTopicTag();
+        Map<String, Integer> counts = new HashMap<>();
+        for (Object[] row : totals) {
+            counts.put((String) row[0], ((Number) row[1]).intValue());
+        }
+        return counts;
+    }
+
     // Returns per-topic progress for a user:
     // { topicTag, totalQuestions, maxSeen, completedRuns, bestAccuracy }
     public List<Map<String, Object>> getTopicProgress(Long userId) {

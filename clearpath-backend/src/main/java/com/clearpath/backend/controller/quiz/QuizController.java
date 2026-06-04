@@ -83,4 +83,10 @@ public class QuizController {
     public List<Map<String, Object>> getTopicProgress(@RequestParam Long userId) {
         return quizService.getTopicProgress(userId);
     }
+
+    // Live count of core questions per topic tag — { topicTag: count }
+    @GetMapping("/topic-counts")
+    public Map<String, Integer> getTopicCounts() {
+        return quizService.getTopicCounts();
+    }
 }

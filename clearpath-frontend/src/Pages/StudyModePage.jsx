@@ -191,7 +191,11 @@ export default function StudyModePage() {
   const navigate = useNavigate()
 
   const [progress, setProgress] = useState({})
+  const [counts, setCounts]     = useState(TOPIC_TOTALS)   // live DB counts, seeded with fallback
   const [openIds, setOpenIds]   = useState(new Set(['essentials']))
+
+  // Resolve a topic's question count: live DB value → hardcoded fallback → 0
+  const countFor = (tag) => counts[tag] ?? TOPIC_TOTALS[tag] ?? 0
 
   const userId = localStorage.getItem('userId')
     ? parseInt(localStorage.getItem('userId'))
@@ -200,6 +204,22 @@ export default function StudyModePage() {
   useEffect(() => {
     async function load() {
       setProgress(getAllProgress())
+
+      // Live per-topic question counts from the DB (falls back to TOPIC_TOTALS on failure)
+      try {
+        const res = await fetch(`${API_BASE}/topic-counts`)
+        if (res.ok) {
+          const data = await res.json()
+          // Keep only numeric topic counts, then layer over the hardcoded fallback
+          if (data && typeof data === 'object' && !Array.isArray(data)) {
+            const clean = Object.fromEntries(
+              Object.entries(data).filter(([, v]) => typeof v === 'number')
+            )
+            setCounts({ ...TOPIC_TOTALS, ...clean })
+          }
+        }
+      } catch (_) {}
+
       if (userId) {
         try {
           const res  = await fetch(`${API_BASE}/topic-progress?userId=${userId}`)
@@ -221,7 +241,7 @@ export default function StudyModePage() {
   }
 
   function go(tag) {
-    navigate(`/quiz?mode=normal&type=road_rule&topicTag=${tag}&limit=${TOPIC_TOTALS[tag] || 20}`)
+    navigate(`/quiz?mode=normal&type=road_rule&topicTag=${tag}&limit=${countFor(tag) || 20}`)
   }
 
   const doneTopics = CATEGORIES.flatMap(c => c.topics)
@@ -322,7 +342,7 @@ export default function StudyModePage() {
                     const p       = progress[t.tag] || { pct: 0, completedRuns: 0, bestAccuracy: -1 }
                     const isDone  = p.completedRuns > 0
                     const started = p.pct > 0
-                    const total   = TOPIC_TOTALS[t.tag] || 0
+                    const total   = countFor(t.tag)
 
                     return (
                       <button
