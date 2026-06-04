@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MoonIcon, SunIcon, AnnouncementIcon, RepoIcon } from '../icons/System'
+import { MoonIcon, SunIcon, AnnouncementIcon } from '../icons/System'
 import { GetLicensedIcon, SwitchLicensesIcon, FixTicketsIcon } from '../icons/Service'
+import BottomBar from '../components/layout/BottomBar'
 import logo from '../assets/clearpath-logo.png'
 
 // ── Inline SVG icons ──────────────────────────────────────
@@ -42,33 +43,11 @@ function MillionaireIcon() {
   )
 }
 
-function GuideIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#5B9D93" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="5 14 12 7 19 14"/>
-      <polyline points="5 19 12 12 19 19"/>
-    </svg>
-  )
-}
-
 function PinIcon() {
   return (
     <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#0f766e" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M8 1.5C5.8 1.5 4 3.3 4 5.5c0 3 4 8 4 8s4-5 4-8c0-2.2-1.8-4-4-4z"/>
       <circle cx="8" cy="5.5" r="1.3"/>
-    </svg>
-  )
-}
-
-function LangIcon({ lang }) {
-  const active  = '#0f766e'
-  const muted   = '#9CA3AF'
-  const divider = '#A8D5CF'
-  return (
-    <svg viewBox="0 0 52 18" width="52" height="18" xmlns="http://www.w3.org/2000/svg">
-      <text x="0"  y="14" fontSize="13" fontWeight="700" fill={lang === 'EN' ? active : muted} fontFamily="-apple-system,BlinkMacSystemFont,sans-serif">EN</text>
-      <text x="22" y="14" fontSize="13" fill={divider}  fontFamily="-apple-system,BlinkMacSystemFont,sans-serif">|</text>
-      <text x="30" y="14" fontSize="13" fontWeight="700" fill={lang === 'FR' ? active : muted} fontFamily="-apple-system,BlinkMacSystemFont,sans-serif">FR</text>
     </svg>
   )
 }
@@ -256,8 +235,6 @@ export default function HomePage() {
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [showAnnounce, setShowAnnounce] = useState(false)
   const [hasNew,       setHasNew]       = useState(() => localStorage.getItem('announcementSeen') !== 'true')
-  const [showRepo,     setShowRepo]     = useState(false)
-  const [kits,         setKits]         = useState([])
 
   const t    = T[lang]
   const user = localStorage.getItem('nickname')
@@ -273,15 +250,12 @@ export default function HomePage() {
   useEffect(() => { localStorage.setItem('province', province) }, [province])
   useEffect(() => { localStorage.setItem('lang', lang) }, [lang])
 
-  async function fetchKits() {
-    const userId = localStorage.getItem('userId')
-    if (!userId) return
-    try {
-      const res  = await fetch(`https://clearpath-backend-sc9k.onrender.com/api/kits/list/${userId}`)
-      const data = await res.json()
-      setKits(data)
-    } catch { setKits([]) }
-  }
+  // Keep content in sync when the shared BottomBar toggles language
+  useEffect(() => {
+    const sync = () => setLang(localStorage.getItem('lang') || 'EN')
+    window.addEventListener('cp-lang-change', sync)
+    return () => window.removeEventListener('cp-lang-change', sync)
+  }, [])
 
   function handleQuizContinue() {
     if (!quizSel) return
@@ -385,31 +359,8 @@ export default function HomePage() {
 
       </div>
 
-      {/* ── BottomBar ── */}
-      <div className="fixed bottom-0 left-0 right-0 flex justify-around items-center max-w-[480px] mx-auto px-10"
-        style={{ height: 60, backgroundColor: 'var(--bg-card)', borderTop: '1px solid var(--border-light)' }}>
-
-        <button onClick={() => navigate('/decision-tree')}
-          className="flex flex-col items-center gap-0.5 text-gray-400 hover:text-teal-700"
-          style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-          <GuideIcon />
-          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{t.guide}</span>
-        </button>
-
-        <button onClick={() => setLang(lang === 'EN' ? 'FR' : 'EN')}
-          className="flex flex-col items-center gap-0.5"
-          style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-          <LangIcon lang={lang} />
-        </button>
-
-        <button onClick={() => { setShowRepo(true); fetchKits() }}
-          className="flex flex-col items-center gap-0.5 text-gray-400 hover:text-teal-700"
-          style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
-          <RepoIcon />
-          <span style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>{t.reports}</span>
-        </button>
-
-      </div>
+      {/* ── BottomBar (shared, single source of truth) ── */}
+      <BottomBar />
 
       {/* ── Announcement modal ── */}
       {showAnnounce && (
@@ -440,32 +391,6 @@ export default function HomePage() {
             </button>
           </div>
         </div>
-      )}
-
-      {/* ── Repo drawer ── */}
-      {showRepo && (
-        <>
-          <div onClick={() => setShowRepo(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 998 }} />
-          <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: '80%', maxWidth: 320, background: 'var(--bg-card)', zIndex: 999, padding: '24px 16px', overflowY: 'auto' }}>
-            <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 16 }}>{t.myRepo}</h2>
-            {kits.length === 0 ? (
-              <p style={{ fontSize: 13, color: 'var(--text-muted)' }}>{t.noReports}</p>
-            ) : (
-              kits.map(kit => (
-                <div key={kit.id}
-                  onClick={() => { setShowRepo(false); navigate('/kit/' + kit.id) }}
-                  style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, border: '1px solid var(--border-light)', marginBottom: 8, background: 'var(--bg-card)' }}>
-                  <div>
-                    <p style={{ fontSize: 14, fontWeight: 600 }}>{kit.title}</p>
-                    <p style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                      #CP{kit.id} · {kit.createdAt?.slice(0, 10)}
-                    </p>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </>
       )}
 
     </div>

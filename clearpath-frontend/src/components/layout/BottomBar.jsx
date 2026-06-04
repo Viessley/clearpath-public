@@ -1,15 +1,54 @@
-import { CameraIcon, RepoIcon, QuizIcon } from '../../icons/System'
+import { RepoIcon } from '../../icons/System'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+
+// ── Guide icon (chevrons) ─────────────────────────────────
+function GuideIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#5B9D93" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="5 14 12 7 19 14" />
+      <polyline points="5 19 12 12 19 19" />
+    </svg>
+  )
+}
+
+// ── Lang toggle icon (EN | FR) ────────────────────────────
+function LangIcon({ lang }) {
+  const active = '#0f766e'
+  const muted = '#9CA3AF'
+  const divider = '#A8D5CF'
+  return (
+    <svg viewBox="0 0 52 18" width="52" height="18" xmlns="http://www.w3.org/2000/svg">
+      <text x="0" y="14" fontSize="13" fontWeight="700" fill={lang === 'EN' ? active : muted} fontFamily="-apple-system,BlinkMacSystemFont,sans-serif">EN</text>
+      <text x="22" y="14" fontSize="13" fill={divider} fontFamily="-apple-system,BlinkMacSystemFont,sans-serif">|</text>
+      <text x="30" y="14" fontSize="13" fontWeight="700" fill={lang === 'FR' ? active : muted} fontFamily="-apple-system,BlinkMacSystemFont,sans-serif">FR</text>
+    </svg>
+  )
+}
 
 export default function BottomBar() {
 
   const navigate = useNavigate()
 
+  const [lang, setLang] = useState(() => localStorage.getItem('lang') || 'EN')
   const [showRepo, setShowRepo] = useState(false)
   const [kits, setKits] = useState([])
-  const [selected, setSeleted] = useState([])
+  const [selected, setSelected] = useState([])
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+
+  // Keep lang in sync if another mounted bar (or HomePage) changes it
+  useEffect(() => {
+    const sync = () => setLang(localStorage.getItem('lang') || 'EN')
+    window.addEventListener('cp-lang-change', sync)
+    return () => window.removeEventListener('cp-lang-change', sync)
+  }, [])
+
+  function toggleLang() {
+    const next = lang === 'EN' ? 'FR' : 'EN'
+    setLang(next)
+    localStorage.setItem('lang', next)
+    window.dispatchEvent(new Event('cp-lang-change'))
+  }
 
   async function fetchKits() {
     const userId = localStorage.getItem('userId')
@@ -42,21 +81,21 @@ export default function BottomBar() {
       <div className="fixed bottom-0 left-0 right-0 flex justify-around items-center max-w-[480px] mx-auto px-10"
         style={{ height: "60px", backgroundColor: "var(--bg-card)", borderTop: "1px solid var(--border-light)" }}>
 
-        {/* Quiz */}
+        {/* Guide */}
         <button
-          onClick={() => navigate('/study-mode')}
+          onClick={() => navigate('/decision-tree')}
           className="flex flex-col items-center gap-0.5"
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
-          <QuizIcon size={22} />
-          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Quiz</span>
+          <GuideIcon />
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Guide</span>
         </button>
 
-        {/* Camera */}
+        {/* Lang */}
         <button
+          onClick={toggleLang}
           className="flex flex-col items-center gap-0.5"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
-          <CameraIcon size={22} />
-          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Camera</span>
+          style={{ background: 'none', border: 'none', cursor: 'pointer' }}>
+          <LangIcon lang={lang} />
         </button>
 
         {/* Repo */}
@@ -65,7 +104,7 @@ export default function BottomBar() {
           className="flex flex-col items-center gap-0.5"
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
           <RepoIcon size={22} />
-          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Reports</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>Reports</span>
         </button>
 
       </div>
