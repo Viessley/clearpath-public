@@ -108,6 +108,35 @@ const CATEGORIES = [
     ],
   },
   {
+    id: 'signs',
+    label: 'Road Signs',
+    color: '#CA8A04',
+    colorBg: 'rgba(202,138,4,0.10)',
+    catIcon: <Ic size={15}><path d="M12 13v9" /><rect x="4" y="3" width="16" height="7" rx="1.5" /><path d="M7.5 6.5h.01M11 6.5h3" /></Ic>,
+    topics: [
+      {
+        tag: 'sign_regulatory', title: 'Regulatory Signs', sub: 'Must / must not', type: 'road_sign',
+        icon: <Ic><polygon points="8,2 16,2 22,8 22,16 16,22 8,22 2,16 2,8" /><line x1="8" y1="12" x2="16" y2="12" /></Ic>,
+      },
+      {
+        tag: 'sign_warning', title: 'Warning Signs', sub: 'Hazard ahead', type: 'road_sign',
+        icon: <Ic><path d="M12 3L2.5 20.5h19L12 3z" /><line x1="12" y1="9" x2="12" y2="14" /><circle cx="12" cy="17.5" r="0.8" fill="currentColor" stroke="none" /></Ic>,
+      },
+      {
+        tag: 'sign_information', title: 'Info & Direction', sub: 'Where things are', type: 'road_sign',
+        icon: <Ic><circle cx="12" cy="12" r="9" /><line x1="12" y1="11" x2="12" y2="16" /><circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none" /></Ic>,
+      },
+      {
+        tag: 'sign_temporary', title: 'Construction Signs', sub: 'Temporary & orange', type: 'road_sign',
+        icon: <Ic><path d="M9.5 4h5l3.5 16H6z" /><line x1="4" y1="20" x2="20" y2="20" /><line x1="8.7" y1="10" x2="15.3" y2="10" /></Ic>,
+      },
+      {
+        tag: 'sign_school_pedestrian', title: 'School & Pedestrian', sub: 'Slow down for people', type: 'road_sign',
+        icon: <Ic><circle cx="12" cy="4.5" r="2" /><path d="M12 7v6M9 9.5l3-1 3 1M10 21l2-8 2 8" /></Ic>,
+      },
+    ],
+  },
+  {
     id: 'road',
     label: 'On the Road',
     color: '#7C6ECA',
@@ -240,8 +269,9 @@ export default function StudyModePage() {
     })
   }
 
-  function go(tag) {
-    navigate(`/quiz?mode=normal&type=road_rule&topicTag=${tag}&limit=${countFor(tag) || 20}`)
+  function go(topic) {
+    const type = topic.type || 'road_rule'
+    navigate(`/quiz?mode=normal&type=${type}&topicTag=${topic.tag}&limit=${countFor(topic.tag) || 20}`)
   }
 
   const doneTopics = CATEGORIES.flatMap(c => c.topics)
@@ -347,7 +377,7 @@ export default function StudyModePage() {
                     return (
                       <button
                         key={t.tag}
-                        onClick={() => go(t.tag)}
+                        onClick={() => go(t)}
                         style={{
                           textAlign: 'left', cursor: 'pointer',
                           borderRadius: 14,
