@@ -2,12 +2,13 @@ import { RepoIcon } from '../../icons/System'
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 
-// ── Guide icon (chevrons) ─────────────────────────────────
-function GuideIcon() {
+// ── Home icon (house) ─────────────────────────────────────
+function HomeIcon() {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#5B9D93" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <polyline points="5 14 12 7 19 14" />
-      <polyline points="5 19 12 12 19 19" />
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+      <path d="M9.5 21v-6h5v6" />
     </svg>
   )
 }
@@ -81,13 +82,13 @@ export default function BottomBar() {
       <div className="fixed bottom-0 left-0 right-0 flex justify-around items-center max-w-[480px] mx-auto px-10"
         style={{ height: "60px", backgroundColor: "var(--bg-card)", borderTop: "1px solid var(--border-light)" }}>
 
-        {/* Guide */}
+        {/* Home */}
         <button
-          onClick={() => navigate('/decision-tree')}
+          onClick={() => navigate('/')}
           className="flex flex-col items-center gap-0.5"
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
-          <GuideIcon />
-          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Guide</span>
+          <HomeIcon />
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Home</span>
         </button>
 
         {/* Lang */}
