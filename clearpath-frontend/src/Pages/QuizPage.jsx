@@ -110,6 +110,18 @@ export default function QuizPage() {
 
   useEffect(() => { fetchQuestions() }, [])
 
+  // ── Preload all sign images up front so they're cached before the user
+  //    reaches each question (sign images were loading cold, one at a time) ──
+  useEffect(() => {
+    questions.forEach(q => {
+      if (q.imageUrl) {
+        const img = new Image()
+        img.decoding = 'async'
+        img.src = q.imageUrl
+      }
+    })
+  }, [questions])
+
   // ── Start timer on new question ──
   useEffect(() => {
     if (!isQuickFire || loading || finished || questions.length === 0) return
@@ -561,6 +573,7 @@ export default function QuizPage() {
         {q.imageUrl && (
           <div className="flex justify-center py-2">
             <img src={q.imageUrl} alt="road sign" className="rounded-xl object-contain"
+              decoding="async"
               style={{ maxHeight: 160, maxWidth: 160, border: "2px solid var(--border-light)", padding: 8, backgroundColor: "var(--bg-card)" }} />
           </div>
         )}
