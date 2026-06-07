@@ -6,6 +6,7 @@ import com.clearpath.backend.dto.phase1.RegisterRequest;
 import com.clearpath.backend.entity.User;
 import com.clearpath.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,7 +26,10 @@ public class AuthController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
-    private final String SECRET_KEY = "clearpath-secret-key-must-be-at-least-32-characters-long";
+    // JWT signing key — read from the JWT_SECRET env var. The fallback only
+    // exists so local dev runs without config; production MUST set JWT_SECRET.
+    @Value("${jwt.secret:clearpath-local-dev-only-secret-min-32-characters-long}")
+    private String SECRET_KEY;
 
     @PostMapping("/register")
     public AuthResponse register(@RequestBody RegisterRequest request) {
