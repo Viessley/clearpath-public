@@ -1,5 +1,6 @@
 package com.clearpath.backend.service.quiz;
 
+import com.clearpath.backend.dto.quiz.TopicProgressResponse;
 import com.clearpath.backend.entity.quiz.QuizQuestion;
 import com.clearpath.backend.entity.quiz.TopicSession;
 import com.clearpath.backend.entity.quiz.UserQuizRecord;
@@ -155,7 +156,7 @@ public class QuizService {
 
     // Returns per-topic progress for a user:
     // { topicTag, totalQuestions, maxSeen, completedRuns, bestAccuracy }
-    public List<Map<String, Object>> getTopicProgress(Long userId) {
+    public List<TopicProgressResponse> getTopicProgress(Long userId) {
         List<TopicSession> sessions = topicSessionRepository.findByUserId(userId);
 
         // Group by topicTag
@@ -171,7 +172,7 @@ public class QuizService {
             totalMap.put((String) row[0], ((Number) row[1]).intValue());
         }
 
-        List<Map<String, Object>> result = new ArrayList<>();
+        List<TopicProgressResponse> result = new ArrayList<>();
         for (Map.Entry<String, List<TopicSession>> entry : byTopic.entrySet()) {
             String tag = entry.getKey();
             List<TopicSession> tagSessions = entry.getValue();
@@ -186,13 +187,9 @@ public class QuizService {
                     .mapToDouble(s -> (double) s.getCorrectCount() / s.getQuestionsSeen() * 100)
                     .max().orElse(-1);
 
-            Map<String, Object> row = new HashMap<>();
-            row.put("topicTag", tag);
-            row.put("totalQuestions", total);
-            row.put("maxSeen", maxSeen);
-            row.put("completedRuns", completedRuns);
-            row.put("bestAccuracy", bestAccuracy >= 0 ? (int) Math.round(bestAccuracy) : -1);
-            result.add(row);
+            result.add(new TopicProgressResponse(
+                    tag, total, maxSeen, completedRuns,
+                    bestAccuracy >= 0 ? (int) Math.round(bestAccuracy) : -1));
         }
         return result;
     }

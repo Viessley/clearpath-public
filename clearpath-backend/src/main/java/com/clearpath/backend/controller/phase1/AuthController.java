@@ -1,8 +1,8 @@
 package com.clearpath.backend.controller.phase1;
 
-import java.util.Map;
-import java.util.HashMap;
-
+import com.clearpath.backend.dto.phase1.AuthResponse;
+import com.clearpath.backend.dto.phase1.LoginRequest;
+import com.clearpath.backend.dto.phase1.RegisterRequest;
 import com.clearpath.backend.entity.User;
 import com.clearpath.backend.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,44 +28,32 @@ public class AuthController {
     private final String SECRET_KEY = "clearpath-secret-key-must-be-at-least-32-characters-long";
 
     @PostMapping("/register")
-    public Map<String, Object> register(@RequestBody Map<String, String> request) {
-        String email = request.get("email");
-        String password = request.get("password");
-        String nickname = request.get("nickname");
+    public AuthResponse register(@RequestBody RegisterRequest request) {
+        String email = request.getEmail();
 
         //Check the email already exists
         if (userRepository.findByEmail(email) != null) {
-            Map<String, Object> error = new HashMap<>();
-            error.put("error", "Email already exists");
-            return error;
+            return AuthResponse.error("Email already exists");
         }
 
         //Create a new User
         User user = new User();
         user.setEmail(email);
-        user.setPasswordHash(passwordEncoder.encode(password));
-        user.setNickname(nickname);
+        user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        user.setNickname(request.getNickname());
         user.setCreatedAt(java.time.LocalDateTime.now());
 
         userRepository.save(user);
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", "Registration successful");
-        response.put("email", email);
-        return response;
+        return AuthResponse.registered("Registration successful", email);
     }
 
     @PostMapping("/login")
-    public Map<String, Object> login(@RequestBody Map<String, String> request){
-        String email = request.get("email");
-        String password = request.get("password");
+    public AuthResponse login(@RequestBody LoginRequest request){
+        User user = userRepository.findByEmail(request.getEmail());
 
-        User user = userRepository.findByEmail(email);
-
-        if (user == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
-            Map<String, Object> error = new HashMap<>();
-            error.put("error", "Invalid email or password");
-            return error;
+        if (user == null || !passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            return AuthResponse.error("Invalid email or password");
         }
 
         user.setLastLogin(java.time.LocalDateTime.now());
@@ -79,12 +67,6 @@ public class AuthController {
                 .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()))
                 .compact();
 
-        Map<String, Object> response = new HashMap<>();
-        response.put("message", "Login successful");
-        response.put("token", token);
-        response.put("email", user.getEmail());
-        response.put("nickname", user.getNickname());
-        response.put("userId", user.getId());
-        return response;
+        return AuthResponse.loggedIn("Login successful", token, user.getEmail(), user.getNickname(), user.getId());
     }
 }
