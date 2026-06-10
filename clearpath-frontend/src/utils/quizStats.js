@@ -47,6 +47,10 @@ function snapQ(q) {
     optionA: q.optionA, optionB: q.optionB, optionC: q.optionC, optionD: q.optionD,
     handbookChapter: q.handbookChapter || null,
     plainExplanation: q.plainExplanation || null,
+    topicTag: q.topicTag || null,
+    officialRule: q.officialRule || null,
+    mtoQuote: q.mtoQuote || null,
+    mtoPage: q.mtoPage || null,
   }
 }
 

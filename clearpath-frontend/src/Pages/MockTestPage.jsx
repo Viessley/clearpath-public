@@ -3,6 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
 import { saveQuizReport, buildChapterBreakdown, buildSummary, getQuizReports } from '../utils/quizReports'
+import DebriefCard from '../components/quiz/DebriefCard'
+
+// "b" -> "B. <full option text>"; null letter -> null
+function optionText(q, letter) {
+  if (!letter) return null
+  const L = letter.toUpperCase()
+  return `${L}. ${q[`option${L}`]}`
+}
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
 const TEST_SECONDS = 30 * 60   // 30-minute overall countdown
@@ -370,19 +378,19 @@ export default function MockTestPage() {
         accuracy: pct,
         durationSec,
         sections: sectionResults.map(s => ({ name: s.name, score: s.score, total: s.total, passed: s.passed })),
-        wrongQuestions: reviewQs.map(wq => {
-          const corr = wq.correctOption ? wq.correctOption.toUpperCase() : null
-          const sel  = wq.selected ? wq.selected.toUpperCase() : null
-          return {
-            id: wq.id,
-            question: wq.question,
-            selected: sel ? `${sel}. ${wq[`option${sel}`]}` : null,
-            correct: corr ? `${corr}. ${wq[`option${corr}`]}` : null,
-            handbookChapter: wq.handbookChapter,
-            topicTag: null,
-            imageUrl: wq.imageUrl,
-          }
-        }),
+        wrongQuestions: reviewQs.map(wq => ({
+          id: wq.id,
+          question: wq.question,
+          selected: optionText(wq, wq.selected),
+          correct: optionText(wq, wq.correctOption),
+          handbookChapter: wq.handbookChapter,
+          topicTag: null,
+          imageUrl: wq.imageUrl,
+          mtoQuote: wq.mtoQuote || null,
+          mtoPage: wq.mtoPage || null,
+          officialRule: wq.officialRule || null,
+          plainExplanation: wq.plainExplanation || null,
+        })),
         chapterBreakdown: reportBreakdown,
         summary: reportSummary,
       })
@@ -482,53 +490,20 @@ export default function MockTestPage() {
               <p className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
                 📋 To review · {reviewQs.length}
               </p>
-              {reviewQs.map((wq, i) => {
-                const corr = wq.correctOption ? wq.correctOption.toUpperCase() : null
-                const sel  = wq.selected ? wq.selected.toUpperCase() : null
-                return (
-                  <div key={wq.id} className="rounded-2xl p-4 flex flex-col gap-2"
-                    style={{ backgroundColor: '#fff7ed', border: '2px solid #f59e0b' }}>
-
-                    {wq.imageUrl && (
-                      <div className="flex justify-center mb-1">
-                        <img src={wq.imageUrl} alt="sign" className="rounded-xl object-contain"
-                          style={{ maxHeight: 88, maxWidth: 88, border: '1px solid #f59e0b', padding: 4, backgroundColor: '#fff' }} />
-                      </div>
-                    )}
-
-                    <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                      {i + 1}. {wq.question}
-                    </p>
-
-                    <div className="rounded-xl px-3 py-2" style={{ backgroundColor: '#fee2e2' }}>
-                      <p className="text-xs font-bold" style={{ color: '#991b1b' }}>
-                        ✗ Your answer: {sel ? `${sel}. ${wq[`option${sel}`]}` : '(no answer)'}
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl px-3 py-2" style={{ backgroundColor: '#d1fae5' }}>
-                      <p className="text-xs font-bold" style={{ color: '#065f46' }}>
-                        ✓ {corr}. {wq[`option${corr}`]}
-                      </p>
-                    </div>
-
-                    {wq.plainExplanation && (
-                      <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                        {wq.plainExplanation}
-                      </p>
-                    )}
-
-                    {wq.handbookChapter && (
-                      <div className="flex items-center mt-1">
-                        <span className="text-xs font-semibold px-2.5 py-1 rounded-full"
-                          style={{ backgroundColor: 'rgba(255,255,255,0.7)', color: '#92400e', border: '1px solid #f59e0b' }}>
-                          📖 {wq.handbookChapter}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
+              {reviewQs.map((wq, i) => (
+                <DebriefCard key={wq.id}
+                  index={i + 1}
+                  question={wq.question}
+                  imageUrl={wq.imageUrl}
+                  quote={wq.mtoQuote}
+                  page={wq.mtoPage}
+                  officialRule={wq.officialRule}
+                  correctText={optionText(wq, wq.correctOption)}
+                  pickedText={optionText(wq, wq.selected)}
+                  why={wq.plainExplanation}
+                  chapter={wq.handbookChapter}
+                />
+              ))}
             </div>
           )}
 

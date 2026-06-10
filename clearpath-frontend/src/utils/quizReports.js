@@ -8,7 +8,10 @@
  * Report shape:
  * { id, kind: 'G1_QUIZ', date (ISO), runOfDay, mode, type, topicTag,
  *   score, total, accuracy, durationSec,
- *   wrongQuestions: [{ id, question, selected, correct, handbookChapter, topicTag, imageUrl }],
+ *   wrongQuestions: [{ id, question, selected, correct, handbookChapter, topicTag, imageUrl,
+ *                      mtoQuote, mtoPage, officialRule, plainExplanation }],
+ *     — selected/correct are full option TEXT ("B. Stop fully"); selected null ⇒ skipped/timeout/see-answer.
+ *     Older saved reports may lack the quote/explanation fields; renderers must treat them as optional.
  *   chapterBreakdown: [{ chapter, total, wrong }],
  *   summary: string }
  */

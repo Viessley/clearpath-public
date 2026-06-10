@@ -2,30 +2,13 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import TopBar from "../components/layout/TopBar"
 import BottomBar from '../components/layout/BottomBar'
-import { recordAttempt, getFocusQuestions, focusTierStyle, getQStats } from '../utils/quizStats'
+import { recordAttempt, getFocusQuestions } from '../utils/quizStats'
 import { saveSession, TOPIC_TOTALS } from '../utils/studyProgress'
 import { saveQuizReport, buildChapterBreakdown, buildSummary } from '../utils/quizReports'
+import DebriefCard from '../components/quiz/DebriefCard'
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
 const QUICKFIRE_SECONDS = 5
-
-// ── Badge definitions ──────────────────────────────────────────────────────
-function computeBadges({ score, total, mode, avgTime, streak }) {
-  const badges = []
-  const pct = total > 0 ? score / total : 0
-  if (pct === 1)                             badges.push({ icon: '🎯', title: 'Perfect Round',  desc: 'Every answer correct' })
-  if (pct >= 0.8)                            badges.push({ icon: '⭐', title: 'Star Performer', desc: '80%+ accuracy' })
-  if (mode === 'quickfire' && streak >= 5)   badges.push({ icon: '🔥', title: 'Speed Demon',    desc: '5+ correct in a row' })
-  if (mode === 'quickfire' && avgTime <= 2)  badges.push({ icon: '⚡', title: 'Lightning',      desc: 'Avg reaction under 2s' })
-  if (mode === 'quickfire' && pct >= 0.7)    badges.push({ icon: '🚗', title: 'Road Ready',     desc: 'Quick & accurate' })
-  if (pct < 0.5)                             badges.push({ icon: '📚', title: 'Keep Studying',  desc: 'Practice makes perfect' })
-  return badges
-}
-
-function beatPercent(score, total) {
-  if (total === 0) return 0
-  return Math.min(97, Math.max(5, Math.round((score / total) * 72 + 20)))
-}
 
 function snapQ(q) {
   return {
@@ -36,7 +19,15 @@ function snapQ(q) {
     plainExplanation: q.plainExplanation || null,
     mtoPage: q.mtoPage || null,
     mtoQuote: q.mtoQuote || null,
+    officialRule: q.officialRule || null,
   }
+}
+
+// "b" -> "B. <full option text>" for a snapped question; null letter -> null
+function optionText(wq, letter) {
+  if (!letter) return null
+  const L = letter.toUpperCase()
+  return `${L}. ${wq[`option${L}`]}`
 }
 
 export default function QuizPage() {
@@ -61,7 +52,6 @@ export default function QuizPage() {
   const [finished, setFinished]             = useState(false)
   const [loading, setLoading]               = useState(true)
   const [flashBg, setFlashBg]               = useState(null)
-  const [showReview, setShowReview]         = useState(false)
 
   // ── Session report panel state: 'offer' | 'saved' | 'dismissed' ──
   const [reportState, setReportState]       = useState('offer')
@@ -315,7 +305,7 @@ export default function QuizPage() {
   function handleExit() { navigate(-1) }
 
   function restart() {
-    setFinished(false); setShowReview(false)
+    setFinished(false)
     setCurrentIndex(0); setScore(0)
     setSelectedOption(null); setIsAnswered(false); setIsCorrect(null)
     setFlashBg(null); setStreak(0); setMaxStreak(0)
@@ -339,13 +329,6 @@ export default function QuizPage() {
     if (timeLeft >= 4) return '#10b981'
     if (timeLeft >= 2) return '#f59e0b'
     return '#ef4444'
-  }
-
-  // Colour tier for in-session wrong review — uses running stats for this question
-  function wrongCardStyle(wq) {
-    const stats = getQStats()
-    const s = stats[wq.id]
-    return s ? focusTierStyle(s) : { bg: '#f0fdf4', border: '#22c55e', text: '#14532d', label: 'First time' }
   }
 
   const modeLabel = isQuickFire ? '⚡ QuickFire' : '👁 Study Mode'
@@ -379,72 +362,15 @@ export default function QuizPage() {
   // ── Results ───────────────────────────────────────────────────────────
   if (finished) {
     const avgTime = timings.length ? timings.reduce((a, b) => a + b, 0) / timings.length : 0
-    const badges  = computeBadges({ score, total: questions.length, mode, avgTime, streak: maxStreak })
-    const beat    = beatPercent(score, questions.length)
     const pct     = Math.round((score / questions.length) * 100)
-    const emoji   = pct === 100 ? '🏆' : pct >= 80 ? '🎯' : pct >= 60 ? '👍' : pct >= 40 ? '📚' : '💪'
 
-    // Wrong answer review panel
-    if (showReview) {
-      return (
-        <Shell>
-          <div className="flex-1 flex flex-col px-4 pt-20 pb-32 gap-4">
-            <div className="flex items-center justify-between">
-              <p className="text-base font-bold" style={{ color: "var(--text-primary)" }}>
-                This round · {wrongQuestions.length} to review
-              </p>
-              <button onClick={() => setShowReview(false)}
-                className="text-sm font-medium px-3 py-1 rounded-full"
-                style={{ color: "var(--accent)", backgroundColor: "var(--bg-accent)" }}>
-                ← Back
-              </button>
-            </div>
-
-            {wrongQuestions.map((wq, i) => {
-              const { bg, border, text, label } = wrongCardStyle(wq)
-              return (
-                <div key={wq.id} className="rounded-2xl p-4 flex flex-col gap-2"
-                  style={{ backgroundColor: bg, border: `2px solid ${border}` }}>
-
-                  {wq.imageUrl && (
-                    <div className="flex justify-center mb-1">
-                      <img src={wq.imageUrl} alt="sign" className="rounded-xl object-contain"
-                        style={{ maxHeight: 88, maxWidth: 88, border: `1px solid ${border}`, padding: 4, backgroundColor: "#fff" }} />
-                    </div>
-                  )}
-
-                  <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-                    {i + 1}. {wq.question}
-                  </p>
-
-                  <div className="rounded-xl px-3 py-2" style={{ backgroundColor: "#d1fae5" }}>
-                    <p className="text-xs font-bold" style={{ color: "#065f46" }}>
-                      ✓ {wq.correctOption.toUpperCase()}. {wq[`option${wq.correctOption.toUpperCase()}`]}
-                    </p>
-                  </div>
-
-                  {wq.plainExplanation && (
-                    <p className="text-xs leading-relaxed" style={{ color: "var(--text-muted)" }}>
-                      {wq.plainExplanation}
-                    </p>
-                  )}
-
-                  <div className="flex items-center justify-between mt-1">
-                    {wq.handbookChapter && (
-                      <span className="text-xs font-semibold px-2.5 py-1 rounded-full"
-                        style={{ backgroundColor: "rgba(255,255,255,0.7)", color: text, border: `1px solid ${border}` }}>
-                        📖 {wq.handbookChapter}
-                      </span>
-                    )}
-                    <span className="text-xs ml-auto" style={{ color: text, opacity: 0.8 }}>{label}</span>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </Shell>
-      )
-    }
+    // Debrief list: wrong (incl. timeouts / See Answer) + skipped, no dupes
+    const debriefList = [
+      ...wrongQuestions,
+      ...skippedQuestions
+        .filter(s => !wrongQuestions.some(w => w.id === s.id))
+        .map(s => ({ ...s, selected: null })),
+    ]
 
     // Learning report data
     const coveredChapters = [...new Set(questions.map(q => q.handbookChapter).filter(Boolean))]
@@ -465,19 +391,19 @@ export default function QuizPage() {
         total: questions.length,
         accuracy: pct,
         durationSec,
-        wrongQuestions: wrongQuestions.map(wq => {
-          const corr = wq.correctOption ? wq.correctOption.toUpperCase() : null
-          const sel  = wq.selected ? wq.selected.toUpperCase() : null
-          return {
-            id: wq.id,
-            question: wq.question,
-            selected: sel ? `${sel}. ${wq[`option${sel}`]}` : null,
-            correct: corr ? `${corr}. ${wq[`option${corr}`]}` : null,
-            handbookChapter: wq.handbookChapter,
-            topicTag,
-            imageUrl: wq.imageUrl,
-          }
-        }),
+        wrongQuestions: wrongQuestions.map(wq => ({
+          id: wq.id,
+          question: wq.question,
+          selected: optionText(wq, wq.selected),
+          correct: optionText(wq, wq.correctOption),
+          handbookChapter: wq.handbookChapter,
+          topicTag,
+          imageUrl: wq.imageUrl,
+          mtoQuote: wq.mtoQuote || null,
+          mtoPage: wq.mtoPage || null,
+          officialRule: wq.officialRule || null,
+          plainExplanation: wq.plainExplanation || null,
+        })),
         chapterBreakdown: reportBreakdown,
         summary: reportSummary,
       })
@@ -486,20 +412,44 @@ export default function QuizPage() {
 
     return (
       <Shell>
-        <div className="flex-1 flex flex-col px-4 pt-20 pb-32 gap-5">
+        <div className="flex-1 flex flex-col px-4 pt-20 pb-32 gap-4">
 
-          <div className="rounded-2xl p-6 text-center"
-            style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)" }}>
-            <div style={{ fontSize: 52 }}>{emoji}</div>
-            <p className="text-4xl font-bold mt-2" style={{ color: "var(--accent)" }}>{score} / {questions.length}</p>
-            <p className="text-sm mt-1 font-medium" style={{ color: "var(--text-muted)" }}>{pct}% correct</p>
-            {skippedQuestions.length > 0 && (
-              <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>{skippedQuestions.length} skipped</p>
-            )}
-            {isQuickFire && avgTime > 0 && (
-              <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>Avg reaction: {avgTime.toFixed(1)}s</p>
-            )}
-          </div>
+          {/* ── Compact score line ── */}
+          <p className="text-center" style={{ color: "var(--text-muted)", fontSize: 13, fontWeight: 500 }}>
+            Session complete · {score}/{questions.length} correct ({pct}%)
+            {skippedQuestions.length > 0 ? ` · ${skippedQuestions.length} skipped` : ''}
+            {isQuickFire && avgTime > 0 ? ` · avg ${avgTime.toFixed(1)}s` : ''}
+          </p>
+
+          {/* ── Debrief: every question to review ── */}
+          {debriefList.length > 0 ? (
+            <div className="flex flex-col gap-3">
+              <p className="text-base font-bold" style={{ color: "var(--text-primary)" }}>
+                To review · {debriefList.length}
+              </p>
+              {debriefList.map((wq, i) => (
+                <DebriefCard key={wq.id}
+                  index={i + 1}
+                  question={wq.question}
+                  imageUrl={wq.imageUrl}
+                  quote={wq.mtoQuote}
+                  page={wq.mtoPage}
+                  officialRule={wq.officialRule}
+                  correctText={optionText(wq, wq.correctOption)}
+                  pickedText={optionText(wq, wq.selected)}
+                  why={wq.plainExplanation}
+                  chapter={wq.handbookChapter}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl px-4 py-3 text-center"
+              style={{ backgroundColor: "var(--bg-card)", border: "1.5px solid var(--border-light)" }}>
+              <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+                Nothing to review — every answer was correct.
+              </p>
+            </div>
+          )}
 
           {/* ── Save session report panel ── */}
           {canSaveReport && reportState !== 'dismissed' && (
@@ -556,53 +506,6 @@ export default function QuizPage() {
                 ))}
               </div>
             </div>
-          )}
-
-          {/* Skipped stats */}
-          {skippedQuestions.length > 0 && (
-            <div className="rounded-2xl px-4 py-3 text-center"
-              style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border-light)' }}>
-              <p className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>{skippedQuestions.length}</p>
-              <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Skipped this session</p>
-            </div>
-          )}
-
-          {score > 0 && (
-            <div className="rounded-2xl px-5 py-4 text-center"
-              style={{ backgroundColor: "var(--bg-accent)", border: "2px solid var(--accent)" }}>
-              <p className="text-sm font-bold" style={{ color: "var(--accent)" }}>
-                You outperformed <span style={{ fontSize: 20 }}>{beat}%</span> of users
-              </p>
-            </div>
-          )}
-
-          {badges.length > 0 && (
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "var(--text-muted)" }}>Badges earned</p>
-              <div className="flex flex-col gap-2">
-                {badges.map((b, i) => (
-                  <div key={i} className="rounded-xl px-4 py-3 flex items-center gap-3"
-                    style={{ backgroundColor: "var(--bg-card)", border: "1px solid var(--border-light)" }}>
-                    <span style={{ fontSize: 28 }}>{b.icon}</span>
-                    <div>
-                      <p className="font-bold text-sm" style={{ color: "var(--text-primary)" }}>{b.title}</p>
-                      <p className="text-xs" style={{ color: "var(--text-muted)" }}>{b.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {wrongQuestions.length > 0 && (
-            <button onClick={() => setShowReview(true)}
-              className="w-full py-3 rounded-xl font-semibold text-sm flex items-center justify-between px-5"
-              style={{ backgroundColor: "#eef2ff", border: "2px solid #818cf8", color: "#3730a3" }}>
-              <span>📋 Review This Round</span>
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full" style={{ backgroundColor: "#818cf8", color: "#fff" }}>
-                {wrongQuestions.length}
-              </span>
-            </button>
           )}
 
           <button onClick={restart} className="w-full py-3 rounded-xl font-semibold text-sm"
