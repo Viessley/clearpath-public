@@ -1,0 +1,194 @@
+[
+  {
+    "file": "school-area.svg",
+    "signName": "School Area",
+    "topicTag": "sign_school_pedestrian",
+    "meaning": "You are entering a school area. Watch for children crossing or walking near the road, and obey the lower speed limit when school zone lights are flashing.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A playground is located on the right side",
+      "b": "You are entering a school area with children nearby",
+      "c": "A pedestrian crosswalk is painted on the road ahead",
+      "d": "A community centre or daycare is located ahead",
+      "correct": "b",
+      "explanation": "The fluorescent yellow-green pentagon with two children marks a school area. Slow down, watch for children, and obey the lower speed limit when the school zone lights are flashing."
+    },
+    "q2": {
+      "question": "You see this sign on your way through a neighbourhood on a weekday morning. What should you do?",
+      "a": "Honk briefly to warn any children near the road",
+      "b": "Keep your normal speed unless you see a crossing guard",
+      "c": "Slow down, watch for children and obey the school zone speed limit",
+      "d": "Change lanes to move away from the sidewalk side",
+      "correct": "c",
+      "explanation": "In a school area you must drive cautiously, watch for children entering the road, and obey the reduced school zone speed limit, especially when the yellow lights are flashing."
+    }
+  },
+  {
+    "file": "pedestrian-crossing-ahead.svg",
+    "signName": "Pedestrian Crossing Ahead",
+    "topicTag": "sign_school_pedestrian",
+    "meaning": "Warns that a pedestrian crossing (crossover or crosswalk) is ahead. Be prepared to slow down and yield to pedestrians crossing the road.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A pedestrian crossing is ahead",
+      "b": "A school crossing guard is on duty ahead",
+      "c": "Pedestrians are not allowed to cross here",
+      "d": "A sidewalk begins on this side of the road",
+      "correct": "a",
+      "explanation": "The walking figure over crosswalk lines warns of a pedestrian crossing ahead. Slow down and be ready to stop and yield to people crossing."
+    },
+    "q2": {
+      "question": "You see this sign and a person is waiting at the marked crossing ahead. What must you do?",
+      "a": "Wave the pedestrian across while keeping your speed",
+      "b": "Pass quickly before the pedestrian steps onto the road",
+      "c": "Sound your horn so the pedestrian waits for you",
+      "d": "Slow down and be prepared to stop and yield",
+      "correct": "d",
+      "explanation": "This sign warns of a pedestrian crossing ahead. You must approach with caution and yield the right-of-way to pedestrians who are crossing or waiting to cross."
+    }
+  },
+  {
+    "file": "playground-area.svg",
+    "signName": "Playground Area",
+    "topicTag": "sign_school_pedestrian",
+    "meaning": "Warns of a playground zone ahead. Children may run onto the road suddenly, so slow down and drive with extra caution.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A park entrance with vehicle parking is ahead",
+      "b": "A sports field crossing for adults is ahead",
+      "c": "There is a playground ahead, watch for children",
+      "d": "Children are not permitted to play near this road",
+      "correct": "c",
+      "explanation": "The running child with a ball warns of a playground area ahead. Children can dart onto the road without looking, so slow down and be ready to stop."
+    },
+    "q2": {
+      "question": "You are driving past this sign in the late afternoon. What is the safest action?",
+      "a": "Maintain your speed but flash your headlights",
+      "b": "Reduce speed and watch carefully for children near the road",
+      "c": "Move to the centre of the road away from the curb",
+      "d": "Stop completely before passing the playground",
+      "correct": "b",
+      "explanation": "A playground area sign means children may chase a ball or run into the street suddenly. Slow down and scan both sides of the road; you do not need to stop unless a child is on or near the roadway."
+    }
+  },
+  {
+    "file": "railway-advance-warning.svg",
+    "signName": "Railway Crossing Ahead (Advance Warning)",
+    "topicTag": "sign_warning",
+    "meaning": "Warns that a railway crossing is ahead. Slow down, look both ways along the tracks, and be prepared to stop for a train.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A restricted road for railway workers is ahead",
+      "b": "An abandoned rail line crosses the road ahead",
+      "c": "A railway station with parking is nearby",
+      "d": "A railway crossing is ahead, be ready to stop",
+      "correct": "d",
+      "explanation": "The yellow circle with an X and two Rs is the advance warning for a railway crossing. Slow down, look both ways for trains, and be prepared to stop."
+    },
+    "q2": {
+      "question": "After passing this sign, what should you do as you approach the tracks?",
+      "a": "Slow down, look both ways and listen for trains",
+      "b": "Speed up to clear the tracks as fast as possible",
+      "c": "Stop on the tracks and check both directions",
+      "d": "Rely on the gates, no other checks are needed",
+      "correct": "a",
+      "explanation": "The advance warning sign tells you a railway crossing is coming. Slow down, look both ways along the tracks, listen, and be prepared to stop; never stop on the tracks themselves."
+    }
+  },
+  {
+    "file": "slow-moving-vehicle.svg",
+    "signName": "Slow-Moving Vehicle",
+    "topicTag": "sign_warning",
+    "meaning": "An orange and red triangle mounted on the rear of a vehicle that travels at 40 km/h or less, such as farm equipment. Slow down early and pass only when it is safe and legal.",
+    "q1": {
+      "question": "What does this marking on the back of a vehicle mean?",
+      "a": "The vehicle travels at 40 km/h or less",
+      "b": "The vehicle is carrying dangerous goods",
+      "c": "The vehicle is wider than a normal traffic lane",
+      "d": "The vehicle is part of a construction convoy",
+      "correct": "a",
+      "explanation": "The orange triangle with a red border is the slow-moving vehicle sign, required on vehicles such as farm tractors that travel at 40 km/h or less. Slow down early when you see one."
+    },
+    "q2": {
+      "question": "You come up behind a tractor displaying this triangle on a rural road. What should you do?",
+      "a": "Follow very closely so other cars cannot cut in",
+      "b": "Flash your high beams until the tractor pulls over",
+      "c": "Slow down early and pass only when it is safe and legal",
+      "d": "Use the gravel shoulder to drive around it",
+      "correct": "c",
+      "explanation": "The slow-moving vehicle sign means the vehicle ahead travels at 40 km/h or less, so you close the gap quickly. Reduce speed well in advance and pass only where passing is permitted and the way is clear."
+    }
+  },
+  {
+    "file": "soft-shoulder.svg",
+    "signName": "Soft Shoulder",
+    "topicTag": "sign_warning",
+    "meaning": "Warns that the shoulder of the road ahead is soft (gravel or earth). Stay on the paved surface; drifting onto the soft shoulder can cause loss of control.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "The pavement ahead is freshly painted",
+      "b": "The shoulder of the road ahead is soft",
+      "c": "A gravel road branches off to the right",
+      "d": "The right lane ahead is closed for repairs",
+      "correct": "b",
+      "explanation": "This sign warns that the area beyond the pavement edge is soft gravel or earth. Keep your wheels on the paved surface, because a soft shoulder can pull the vehicle and cause loss of control."
+    },
+    "q2": {
+      "question": "You see this sign and your right wheels drift onto the gravel edge. What should you do?",
+      "a": "Brake hard and steer sharply back onto the pavement",
+      "b": "Accelerate to power back up onto the paved lane",
+      "c": "Stop immediately on the shoulder and wait",
+      "d": "Ease off the gas and steer gently back onto the pavement",
+      "correct": "d",
+      "explanation": "On a soft shoulder, sudden braking or sharp steering can make you lose control. Slow down gradually, keep a firm grip, and steer smoothly back onto the paved surface when it is safe."
+    }
+  },
+  {
+    "file": "t-intersection-ahead.svg",
+    "signName": "T-Intersection Ahead",
+    "topicTag": "sign_warning",
+    "meaning": "Warns that the road you are on ends ahead at a T-intersection. You must turn left or right onto the crossing road.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A four-way intersection is ahead",
+      "b": "A side road joins from the right ahead",
+      "c": "An overpass crosses the road ahead",
+      "d": "The road you are on ends ahead, turn left or right",
+      "correct": "d",
+      "explanation": "The T symbol warns that your road ends at a T-intersection ahead. Slow down and prepare to turn left or right onto the crossing road, yielding as required."
+    },
+    "q2": {
+      "question": "You pass this sign on an unfamiliar road. How should you prepare?",
+      "a": "Slow down and get ready to turn left or right",
+      "b": "Continue straight through the intersection ahead",
+      "c": "Stop beside the sign and check your map first",
+      "d": "Speed up to merge with the cross traffic ahead",
+      "correct": "a",
+      "explanation": "A T-intersection sign means you cannot continue straight, the road ends ahead. Reduce speed, signal your chosen direction, and yield to traffic on the through road before turning."
+    }
+  },
+  {
+    "file": "dead-end.svg",
+    "signName": "Dead End",
+    "topicTag": "sign_warning",
+    "meaning": "Warns that the road ahead is a dead end with no exit. Through traffic should not enter; vehicles must turn around to leave.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "The road ahead is closed for construction",
+      "b": "The road ahead becomes a one-way street",
+      "c": "The road ahead has no exit",
+      "d": "The road ahead narrows to a single lane",
+      "correct": "c",
+      "explanation": "The dead end sign warns that the road ahead does not connect through to another road. If you are not going to a destination on that street, do not enter, since you will have to turn around."
+    },
+    "q2": {
+      "question": "You are looking for a through route and see this sign at a street entrance. What should you do?",
+      "a": "Enter and look for a shortcut at the far end",
+      "b": "Avoid entering unless your destination is on that street",
+      "c": "Enter only if other vehicles are already on the street",
+      "d": "Reverse out of the street after checking it",
+      "correct": "b",
+      "explanation": "A dead end sign means the street has no exit at the other end. Through traffic should choose another route, because anyone entering must turn around to leave."
+    }
+  }
+]

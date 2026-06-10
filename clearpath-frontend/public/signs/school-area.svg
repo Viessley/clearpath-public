@@ -1,0 +1,21 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ontario school area sign: fluorescent yellow-green pentagon, pointed top -->
+  <path d="M120 18 L218 92 L218 214 L22 214 L22 92 Z" fill="#C5E84A" stroke="#C5E84A" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M120 32 L206 97 L206 202 L34 202 L34 97 Z" fill="none" stroke="#1A1A1A" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Two walking children, walking left; taller in front -->
+  <g fill="#1A1A1A" stroke="#1A1A1A" stroke-linecap="round">
+    <!-- Taller child -->
+    <circle cx="92" cy="92" r="13" stroke="none"/>
+    <line x1="95" y1="108" x2="99" y2="148" stroke-width="17"/>
+    <line x1="99" y1="148" x2="76" y2="184" stroke-width="11"/>
+    <line x1="99" y1="148" x2="115" y2="183" stroke-width="11"/>
+    <line x1="96" y1="116" x2="76" y2="138" stroke-width="9"/>
+    <line x1="96" y1="116" x2="116" y2="134" stroke-width="9"/>
+    <!-- Shorter child -->
+    <circle cx="152" cy="112" r="11" stroke="none"/>
+    <line x1="154" y1="126" x2="157" y2="156" stroke-width="14"/>
+    <line x1="157" y1="156" x2="138" y2="185" stroke-width="10"/>
+    <line x1="157" y1="156" x2="170" y2="184" stroke-width="10"/>
+    <line x1="155" y1="132" x2="139" y2="148" stroke-width="8"/>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Yellow warning diamond -->
+  <g transform="rotate(45 120 120)">
+    <rect x="42" y="42" width="156" height="156" rx="20" fill="#FFCC00"/>
+    <rect x="53" y="53" width="134" height="134" rx="13" fill="none" stroke="#1A1A1A" stroke-width="7"/>
+  </g>
+  <!-- Solid pavement edge line -->
+  <rect x="100" y="62" width="11" height="116" rx="4" fill="#1A1A1A"/>
+  <!-- Soft shoulder hatch marks to the right of the edge line -->
+  <g stroke="#1A1A1A" stroke-width="10" stroke-linecap="round">
+    <line x1="124" y1="74" x2="152" y2="94"/>
+    <line x1="124" y1="106" x2="156" y2="128"/>
+    <line x1="124" y1="138" x2="150" y2="158"/>
+  </g>
+</svg>

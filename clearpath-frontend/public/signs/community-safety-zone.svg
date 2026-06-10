@@ -1,0 +1,8 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Community Safety Zone sign -->
+  <rect x="45" y="25" width="150" height="190" rx="12" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="6"/>
+  <text x="120" y="92" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="22" text-anchor="middle" fill="#1A1A1A">COMMUNITY</text>
+  <text x="120" y="126" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="26" text-anchor="middle" fill="#1A1A1A">SAFETY</text>
+  <text x="120" y="160" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="26" text-anchor="middle" fill="#1A1A1A">ZONE</text>
+  <line x1="70" y1="178" x2="170" y2="178" stroke="#1A1A1A" stroke-width="4"/>
+</svg>

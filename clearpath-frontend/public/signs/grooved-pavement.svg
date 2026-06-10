@@ -1,0 +1,29 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Orange diamond -->
+  <rect x="45" y="45" width="150" height="150" rx="14" fill="#FF8200" transform="rotate(45 120 120)"/>
+  <rect x="54" y="54" width="132" height="132" rx="9" fill="none" stroke="#1A1A1A" stroke-width="6" transform="rotate(45 120 120)"/>
+  <!-- Side-view motorcycle -->
+  <g>
+    <!-- wheels: open rings read clearly as wheels -->
+    <circle cx="91" cy="124" r="15" fill="none" stroke="#1A1A1A" stroke-width="8"/>
+    <circle cx="151" cy="124" r="15" fill="none" stroke="#1A1A1A" stroke-width="8"/>
+    <g fill="#1A1A1A">
+      <!-- frame between wheels -->
+      <path d="M 91 120 L 110 112 L 136 112 L 151 120 L 148 128 L 94 128 Z"/>
+      <!-- tank + seat -->
+      <path d="M 100 112 L 96 102 L 116 100 L 128 102 L 134 112 Z"/>
+      <!-- front fork -->
+      <rect x="146" y="98" width="7" height="28" transform="rotate(15 149 112)"/>
+      <!-- handlebar -->
+      <path d="M 138 96 L 160 90 L 162 97 L 142 102 Z"/>
+      <!-- rear fender hint -->
+      <path d="M 84 108 L 98 104 L 100 111 L 87 114 Z"/>
+    </g>
+  </g>
+  <!-- Grooves in the pavement -->
+  <g fill="none" stroke="#1A1A1A" stroke-width="5" stroke-linecap="round">
+    <path d="M 98 148 q 6 7 0 14 q -6 7 0 14"/>
+    <path d="M 120 148 q 6 7 0 14 q -6 7 0 14"/>
+    <path d="M 142 148 q 6 7 0 14 q -6 7 0 14"/>
+  </g>
+</svg>

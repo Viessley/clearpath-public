@@ -1,0 +1,6 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Right lane must turn right: black arrow with 90-degree bend to the right -->
+  <rect x="45" y="25" width="150" height="190" rx="12" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="6"/>
+  <path d="M 95 192 L 95 110 Q 95 80 125 80 L 142 80" fill="none" stroke="#1A1A1A" stroke-width="22"/>
+  <polygon points="138,54 184,80 138,106" fill="#1A1A1A"/>
+</svg>

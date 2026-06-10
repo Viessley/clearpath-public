@@ -1,0 +1,5 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Yield sign: downward equilateral triangle, wide red band, white center -->
+  <polygon points="12,27 228,27 120,214" fill="#D2232A"/>
+  <polygon points="64,57 176,57 120,154" fill="#FFFFFF"/>
+</svg>

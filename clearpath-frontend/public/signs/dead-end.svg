@@ -1,0 +1,11 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ontario dead end sign (OTM Book 6): yellow diamond with DEAD END text -->
+  <g transform="rotate(45 120 120)">
+    <rect x="42" y="42" width="156" height="156" rx="20" fill="#FFCC00"/>
+    <rect x="53" y="53" width="134" height="134" rx="13" fill="none" stroke="#1A1A1A" stroke-width="7"/>
+  </g>
+  <g fill="#1A1A1A" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="36" text-anchor="middle">
+    <text x="120" y="115">DEAD</text>
+    <text x="120" y="153">END</text>
+  </g>
+</svg>

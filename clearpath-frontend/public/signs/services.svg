@@ -1,0 +1,39 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Blue services square split into quadrants -->
+  <rect x="22" y="22" width="196" height="196" rx="16" fill="#0072CE"/>
+  <g stroke="#FFFFFF" stroke-width="4">
+    <line x1="120" y1="26" x2="120" y2="214"/>
+    <line x1="26" y1="120" x2="214" y2="120"/>
+  </g>
+  <!-- Top-left: gas pump -->
+  <g fill="#FFFFFF">
+    <rect x="52" y="48" width="32" height="46" rx="4"/>
+    <rect x="48" y="92" width="40" height="8" rx="2"/>
+    <rect x="58" y="55" width="20" height="13" rx="2" fill="#0072CE"/>
+    <path d="M88 56 L96 64 L96 84 a5 5 0 0 1 -10 0 L86 74 Z" fill="none" stroke="#FFFFFF" stroke-width="5"/>
+  </g>
+  <!-- Top-right: fork + knife -->
+  <g fill="#FFFFFF">
+    <!-- fork -->
+    <path d="M150 46 L150 64 a8 8 0 0 0 16 0 L166 46 L162 46 L162 62 L160 62 L160 46 L156 46 L156 62 L154 62 L154 46 Z"/>
+    <rect x="155" y="70" width="6" height="30" rx="3"/>
+    <!-- knife -->
+    <path d="M180 46 q8 14 4 30 L180 78 L180 100 L174 100 L174 46 Z"/>
+  </g>
+  <!-- Bottom-left: bed -->
+  <g fill="#FFFFFF">
+    <rect x="42" y="158" width="6" height="34" rx="2"/>
+    <circle cx="58" cy="166" r="7"/>
+    <path d="M48 172 L66 172 q10 0 10 8 L98 180 L98 174 L104 174 L104 192 L98 192 L98 186 L48 186 Z"/>
+  </g>
+  <!-- Bottom-right: coffee cup -->
+  <g fill="#FFFFFF">
+    <path d="M146 158 L194 158 L190 192 q-1 6 -8 6 L154 198 q-7 0 -8 -6 Z"/>
+    <path d="M194 162 q12 2 10 12 q-2 10 -14 8 l1 -6 q7 1 8 -4 q1 -5 -6 -5 Z"/>
+    <!-- steam -->
+    <g fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round">
+      <path d="M160 138 q4 6 0 12"/>
+      <path d="M172 134 q4 7 0 16"/>
+    </g>
+  </g>
+</svg>

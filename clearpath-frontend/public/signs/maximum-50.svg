@@ -1,0 +1,6 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Ontario speed limit sign: MAXIMUM 50 -->
+  <rect x="45" y="25" width="150" height="190" rx="12" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="6"/>
+  <text x="120" y="72" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="26" text-anchor="middle" fill="#1A1A1A">MAXIMUM</text>
+  <text x="120" y="182" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="100" text-anchor="middle" fill="#1A1A1A">50</text>
+</svg>

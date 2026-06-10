@@ -1,0 +1,5 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Blue information square -->
+  <rect x="22" y="22" width="196" height="196" rx="16" fill="#0072CE"/>
+  <text x="120" y="172" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="150" fill="#FFFFFF" text-anchor="middle">H</text>
+</svg>

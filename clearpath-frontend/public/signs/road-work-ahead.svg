@@ -1,0 +1,26 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Orange diamond -->
+  <rect x="45" y="45" width="150" height="150" rx="14" fill="#FF8200" transform="rotate(45 120 120)"/>
+  <rect x="54" y="54" width="132" height="132" rx="9" fill="none" stroke="#1A1A1A" stroke-width="6" transform="rotate(45 120 120)"/>
+  <!-- Worker digging with shovel -->
+  <g fill="#1A1A1A">
+    <!-- head -->
+    <circle cx="103" cy="80" r="10"/>
+    <!-- torso leaning toward shovel -->
+    <path d="M 95 92 L 113 94 L 122 104 L 113 113 L 99 104 L 96 130 L 84 128 L 88 98 Z"/>
+    <!-- back leg -->
+    <path d="M 86 126 L 80 154 L 90 156 L 96 132 Z"/>
+    <!-- front leg -->
+    <path d="M 94 128 L 106 152 L 116 148 L 102 126 Z"/>
+    <!-- arms gripping handle -->
+    <path d="M 112 96 L 136 118 L 130 125 L 108 105 Z"/>
+    <!-- shovel handle -->
+    <rect x="129" y="106" width="7" height="50" rx="3" transform="rotate(-40 132 131)"/>
+    <!-- shovel blade -->
+    <path d="M 156 138 q 16 2 14 19 q -15 5 -24 -8 Z"/>
+    <!-- dirt mound -->
+    <path d="M 80 160 Q 104 142 128 160 Z"/>
+    <!-- ground line -->
+    <rect x="70" y="158" width="100" height="5" rx="2.5"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Orange square -->
+  <rect x="22" y="22" width="196" height="196" rx="12" fill="#FF8200"/>
+  <rect x="30" y="30" width="180" height="180" rx="8" fill="none" stroke="#1A1A1A" stroke-width="6"/>
+  <!-- Arrow: shaft rises, bends 90 degrees, points LEFT -->
+  <path fill="#1A1A1A" d="M130 140 L130 90 L96 90 L96 105 L62 81 L96 57 L96 72 L148 72 L148 140 Z"/>
+  <text x="120" y="186" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="34" fill="#1A1A1A" text-anchor="middle">DETOUR</text>
+</svg>

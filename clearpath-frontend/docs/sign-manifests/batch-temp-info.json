@@ -1,0 +1,194 @@
+[
+  {
+    "file": "road-work-ahead.svg",
+    "signName": "Road Work Ahead",
+    "topicTag": "sign_temporary",
+    "meaning": "Workers are on or near the road ahead. Slow down, obey reduced speed limits and be ready to follow directions from traffic-control people or signs.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Construction workers are on or near the road ahead",
+      "b": "A pedestrian school crossing is located just ahead of you",
+      "c": "A farm vehicle entrance is on the road ahead",
+      "d": "A snow-clearing operation is in progress ahead",
+      "correct": "a",
+      "explanation": "The orange diamond with a worker symbol warns of construction or maintenance work ahead. Orange signs always mark temporary conditions, so slow down and watch for workers and equipment."
+    },
+    "q2": {
+      "question": "What should you do when you see this sign?",
+      "a": "Speed up to clear the work area as quickly as possible",
+      "b": "Stop completely and wait for a worker to wave you on",
+      "c": "Slow down, obey posted speeds and watch for workers",
+      "d": "Change lanes immediately, since your lane is closed",
+      "correct": "c",
+      "explanation": "Slow down and obey the reduced speed limit in the work zone. Fines for speeding can be doubled in a construction zone when workers are present, and you must be ready to follow directions from traffic-control people."
+    }
+  },
+  {
+    "file": "construction-zone-begins.svg",
+    "signName": "Construction Zone Begins",
+    "topicTag": "sign_temporary",
+    "meaning": "Marks the start of a construction zone. Reduced speed limits apply, and speeding fines may be doubled when workers are present.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A commercial truck inspection station begins at this point",
+      "b": "You are entering a construction zone with special rules",
+      "c": "Road construction has just been completed here",
+      "d": "Heavy trucks must leave the highway at this point",
+      "correct": "b",
+      "explanation": "This orange sign marks the beginning of a construction zone. Drive with extra caution, obey the posted lower speed limits, and remember that speeding fines can double when workers are present."
+    },
+    "q2": {
+      "question": "Why is it especially important to obey the speed limit after this sign?",
+      "a": "Photo radar cameras are always installed in every work zone",
+      "b": "Your insurance is automatically void in work zones",
+      "c": "Police must charge you with stunt driving there",
+      "d": "Speeding fines may be doubled when workers are present",
+      "correct": "d",
+      "explanation": "In Ontario, fines for speeding are doubled in construction zones when workers are present (and in community safety zones). Slowing down also protects the workers on the road."
+    }
+  },
+  {
+    "file": "temporary-detour.svg",
+    "signName": "Temporary Detour",
+    "topicTag": "sign_temporary",
+    "meaning": "The road ahead is closed or obstructed; traffic must temporarily follow the route shown by the arrow (to the left).",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Left turns are not allowed at the next light",
+      "b": "A passing lane for slower traffic starts on the left",
+      "c": "Traffic must follow a temporary detour to the left",
+      "d": "The road permanently turns into a one-way street",
+      "correct": "c",
+      "explanation": "An orange detour sign shows that the normal route is temporarily closed and traffic is being redirected in the direction of the arrow. Orange means a temporary condition, not a permanent change."
+    },
+    "q2": {
+      "question": "When are you most likely to see this sign?",
+      "a": "Where a road is temporarily closed by construction work",
+      "b": "At every signalized intersection in a busy urban area",
+      "c": "On highways where a brand-new permanent exit ramp has opened",
+      "d": "At school crossings during morning arrival times",
+      "correct": "a",
+      "explanation": "Detour signs are posted when construction, maintenance or a collision temporarily closes the normal route. Follow the arrows until you rejoin your original road."
+    }
+  },
+  {
+    "file": "grooved-pavement.svg",
+    "signName": "Grooved Pavement Ahead",
+    "topicTag": "sign_temporary",
+    "meaning": "The pavement ahead has been grooved for resurfacing. The surface can affect steering and traction, especially for motorcycles and bicycles.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Motorcycles are not permitted on this section of road",
+      "b": "A designated motorcycle parking area is just ahead",
+      "c": "The road ahead crosses an open steel-grate bridge deck surface",
+      "d": "The pavement ahead is grooved and may affect handling",
+      "correct": "d",
+      "explanation": "This orange temporary-condition sign warns that the road surface has been grooved during resurfacing work. The grooves can make steering feel unstable, which is a particular hazard for motorcyclists."
+    },
+    "q2": {
+      "question": "As a motorcyclist, what should you do when you see this sign?",
+      "a": "Pull over and wait until the grooved section is fully repaved",
+      "b": "Slow down and keep a firm, steady grip on the handlebars",
+      "c": "Accelerate so the tires skim over the grooves smoothly",
+      "d": "Ride on the gravel shoulder until the grooves end",
+      "correct": "b",
+      "explanation": "Grooved pavement can make a motorcycle weave or feel unstable. Reduce speed, avoid sudden steering or braking, and ride through smoothly — the movement is normal and the tires will keep their grip."
+    }
+  },
+  {
+    "file": "emergency-detour-route.svg",
+    "signName": "Emergency Detour Route (EDR)",
+    "topicTag": "sign_temporary",
+    "meaning": "Marks the Emergency Detour Route to follow when the nearby highway is closed by a collision or other emergency. Follow EDR markers back to the highway.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "It marks the route to follow when the highway is closed",
+      "b": "It shows the way to the nearest emergency room",
+      "c": "It marks a designated stopping area for emergency vehicles",
+      "d": "It indicates an emergency telephone is located ahead",
+      "correct": "a",
+      "explanation": "EDR stands for Emergency Detour Route. These markers are posted along alternate roads near Ontario highways; when the highway is closed by a collision or emergency, follow the EDR signs until you can rejoin the highway."
+    },
+    "q2": {
+      "question": "When should you follow the route marked by this sign?",
+      "a": "Whenever you want a more scenic alternative to the highway",
+      "b": "Only when you are driving an emergency vehicle",
+      "c": "When the highway is closed and traffic is being detoured",
+      "d": "Any time traffic on the highway is moving slowly",
+      "correct": "c",
+      "explanation": "Emergency Detour Route markers guide traffic around an unplanned highway closure, such as a serious collision. Follow the EDR signs for your direction of travel until they return you to the highway."
+    }
+  },
+  {
+    "file": "hospital.svg",
+    "signName": "Hospital",
+    "topicTag": "sign_information",
+    "meaning": "A hospital is located nearby; follow the signs to reach it. Blue signs give information about services for travellers.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A helicopter landing pad is directly ahead",
+      "b": "A hospital is located near this route",
+      "c": "Hotel accommodation is available nearby",
+      "d": "This lane is for high-occupancy vehicles only",
+      "correct": "b",
+      "explanation": "The white \"H\" on a blue background is an information sign telling drivers that a hospital is nearby. Blue signs provide information about services for travellers."
+    },
+    "q2": {
+      "question": "What does the blue background of this sign tell you?",
+      "a": "It warns of a permanent physical hazard on the road ahead",
+      "b": "It marks a temporary condition such as construction",
+      "c": "It gives a regulation you are required to obey",
+      "d": "It provides information about services for travellers",
+      "correct": "d",
+      "explanation": "In Ontario, blue signs are information and direction signs that point out services for travellers, such as hospitals, gas, food and lodging. They do not warn of hazards or set rules."
+    }
+  },
+  {
+    "file": "services.svg",
+    "signName": "Services Available",
+    "topicTag": "sign_information",
+    "meaning": "Traveller services — fuel, food, accommodation and refreshments — are available off the next exit or along this route.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Commercial vehicles must exit for an inspection",
+      "b": "A rest area with picnic tables only is ahead",
+      "c": "Services such as gas, food and lodging are available ahead",
+      "d": "A tourist attraction of special provincial interest is just ahead",
+      "correct": "c",
+      "explanation": "Blue signs showing symbols like a gas pump, food, a bed and a cup tell travellers which services — fuel, restaurants, accommodation and refreshments — are available off the highway ahead."
+    },
+    "q2": {
+      "question": "Where are you most likely to see this sign?",
+      "a": "On a highway before an exit with traveller services",
+      "b": "In a school zone during regular class hours",
+      "c": "At the entrance to a private shopping mall parking lot",
+      "d": "On residential streets near apartment buildings",
+      "correct": "a",
+      "explanation": "Service signs are posted on highways in advance of exits so drivers know what fuel, food and lodging is available, giving them time to decide and exit safely."
+    }
+  },
+  {
+    "file": "exit-sign.svg",
+    "signName": "Exit Sign (Exit Number)",
+    "topicTag": "sign_information",
+    "meaning": "A green direction sign showing a numbered exit from the freeway; the arrow indicates where the exit lane leaves the highway.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "The freeway you are driving on ends completely in 25 kilometres",
+      "b": "The maximum speed on the exit ramp is 25 km/h",
+      "c": "You must exit the freeway at this location",
+      "d": "Exit number 25 leaves the freeway in the direction shown",
+      "correct": "d",
+      "explanation": "Green signs give direction information. This one identifies numbered exit 25 and uses the arrow to show where the exit lane leaves the freeway. Exiting is optional — the sign informs, it does not command."
+    },
+    "q2": {
+      "question": "What should you do if you plan to take the exit shown by this sign?",
+      "a": "Stop on the travelled lane and wait for a gap to exit",
+      "b": "Move into the exit lane early and slow down on the ramp",
+      "c": "Slow to ramp speed on the freeway before changing lanes",
+      "d": "Cut across from the left lane at the last possible moment",
+      "correct": "b",
+      "explanation": "Plan ahead: move into the lane closest to the exit well in advance, signal, keep freeway speed until you are in the exit lane, then slow to the ramp's advisory speed. Never stop or slow sharply on the freeway itself."
+    }
+  }
+]

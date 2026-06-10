@@ -1,0 +1,5 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Slow-moving vehicle: orange triangle, red reflective border band -->
+  <path d="M120 32 L216 198 L24 198 Z" fill="#D2232A" stroke="#D2232A" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M120 76 L180 180 L60 180 Z" fill="#F07800" stroke="#FF8200" stroke-width="10" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,218 @@
+[
+  {
+    "file": "merge.svg",
+    "signName": "Merge",
+    "topicTag": "sign_warning",
+    "meaning": "Traffic from another road or ramp will be merging into your lane ahead.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A lane ends and you must exit the highway",
+      "b": "Traffic merges with yours ahead",
+      "c": "A divided highway begins ahead",
+      "d": "Two-way traffic begins ahead",
+      "correct": "b",
+      "explanation": "This warning sign tells you that traffic from another road or ramp will be merging into your roadway ahead, so be ready to adjust speed or position."
+    },
+    "q2": {
+      "question": "What should you do when you see this sign?",
+      "a": "Speed up so merging vehicles cannot get in front of you",
+      "b": "Stop and wait for merging traffic to clear",
+      "c": "Adjust your speed or change lanes to let traffic merge safely",
+      "d": "Sound your horn to warn merging drivers",
+      "correct": "c",
+      "explanation": "When traffic is entering ahead, help merging vehicles blend in smoothly: check your mirrors, and adjust your speed or move over if it is safe to do so."
+    }
+  },
+  {
+    "file": "divided-highway-begins.svg",
+    "signName": "Divided Highway Begins",
+    "topicTag": "sign_warning",
+    "meaning": "The road ahead divides into two separate roadways with a median or barrier between them; keep to the right.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Divided highway begins ahead",
+      "b": "Divided highway ends ahead",
+      "c": "Roundabout ahead",
+      "d": "Two roads merge into one ahead",
+      "correct": "a",
+      "explanation": "The two arrows separating around a central island show that the highway divides ahead: traffic travels in both directions on separated roads."
+    },
+    "q2": {
+      "question": "What should you do when you see this sign?",
+      "a": "Move into the left lane before the road divides",
+      "b": "Stop before entering the divided section",
+      "c": "Prepare to turn around at the median",
+      "d": "Keep to the right of the median or island",
+      "correct": "d",
+      "explanation": "When a divided highway begins, oncoming traffic is separated by a median. Stay on the right-hand roadway and do not cross the median."
+    }
+  },
+  {
+    "file": "divided-highway-ends.svg",
+    "signName": "Divided Highway Ends",
+    "topicTag": "sign_warning",
+    "meaning": "The divided highway ends ahead; traffic travels in both directions on the same roadway.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A passing lane begins ahead",
+      "b": "The right lane ends ahead",
+      "c": "The divided highway ends ahead",
+      "d": "A new divided highway begins ahead",
+      "correct": "c",
+      "explanation": "The two arrows coming back together show that the separated roadways rejoin: ahead, traffic in both directions shares the same road."
+    },
+    "q2": {
+      "question": "What should you do when you see this sign?",
+      "a": "Pull over and wait for oncoming traffic to pass",
+      "b": "Keep right and watch for oncoming traffic sharing the road",
+      "c": "Use either side of the road since the median is gone",
+      "d": "Speed up to pass before the highway ends",
+      "correct": "b",
+      "explanation": "Once the divided highway ends you will face oncoming traffic on the same roadway, so keep to the right and stay alert."
+    }
+  },
+  {
+    "file": "winding-road.svg",
+    "signName": "Winding Road",
+    "topicTag": "sign_warning",
+    "meaning": "The road ahead has a series of curves or bends winding in alternating directions.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Slippery road when wet ahead",
+      "b": "A single sharp curve to the right ahead",
+      "c": "A roundabout with several exits ahead",
+      "d": "Winding road with a series of curves ahead",
+      "correct": "d",
+      "explanation": "The serpentine arrow warns of a winding stretch with several curves in alternating directions, not just one turn."
+    },
+    "q2": {
+      "question": "What should you do when you see this sign?",
+      "a": "Slow down and be prepared to steer through several curves",
+      "b": "Stop before entering the curves",
+      "c": "Maintain highway speed but stay in the left lane",
+      "d": "Pass slower vehicles before the curves begin",
+      "correct": "a",
+      "explanation": "A winding road requires reduced speed and steady steering; passing in a series of curves is dangerous because sightlines are short."
+    }
+  },
+  {
+    "file": "chevron-marker.svg",
+    "signName": "Chevron (Sharp Curve Marker)",
+    "topicTag": "sign_warning",
+    "meaning": "There is a sharp change of direction in the road, bending in the direction the chevron points; slow down.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "One-way traffic travels to the right",
+      "b": "Sharp bend or change of direction in the road",
+      "c": "A passing zone begins to the right",
+      "d": "Keep right of the traffic island ahead",
+      "correct": "b",
+      "explanation": "Chevron markers are posted at sharp curves; they point in the direction the road bends and warn you to slow down."
+    },
+    "q2": {
+      "question": "What should you do when you see this sign?",
+      "a": "Stop, then proceed through the curve",
+      "b": "Change lanes to the right immediately",
+      "c": "Slow down and follow the curve in the direction shown",
+      "d": "Maintain your speed since the road is one-way",
+      "correct": "c",
+      "explanation": "Chevrons mark a sharp change of direction; reduce speed before the curve and steer in the direction the chevrons point."
+    }
+  },
+  {
+    "file": "hidden-intersection.svg",
+    "signName": "Hidden Intersection",
+    "topicTag": "sign_warning",
+    "meaning": "An intersection that is hard to see (often hidden by a hill or curve) is ahead; cross traffic may enter.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A hidden intersection is ahead",
+      "b": "A railway crossing is ahead",
+      "c": "A four-way stop is ahead",
+      "d": "The pavement narrows at a bridge ahead",
+      "correct": "a",
+      "explanation": "The cross with short side arms warns of an intersection you may not see in time, often concealed by a hill, curve or trees."
+    },
+    "q2": {
+      "question": "What should you do when you see this sign?",
+      "a": "Speed up to clear the intersection quickly",
+      "b": "Stop at the intersection even if no traffic is present",
+      "c": "Sound your horn while passing through",
+      "d": "Slow down and watch for vehicles entering from side roads",
+      "correct": "d",
+      "explanation": "Because the side roads are hard to see, reduce speed and be ready for cross traffic that may not see you either."
+    }
+  },
+  {
+    "file": "bump.svg",
+    "signName": "Bump",
+    "topicTag": "sign_warning",
+    "meaning": "There is a bump or uneven section in the road ahead; slow down.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A steep hill is ahead",
+      "b": "The road is slippery when wet",
+      "c": "A bump or uneven surface is ahead",
+      "d": "A bridge rises ahead of you",
+      "correct": "c",
+      "explanation": "The hump in the road profile warns of a bump or rough section ahead that could jolt your vehicle at speed."
+    },
+    "q2": {
+      "question": "What should you do when you see this sign?",
+      "a": "Slow down and keep firm control of the steering wheel",
+      "b": "Stop before driving over the bump",
+      "c": "Swerve around the bump into the other lane",
+      "d": "Shift into neutral as you cross the bump",
+      "correct": "a",
+      "explanation": "Reduce speed before the bump so you do not lose control or damage your vehicle; do not swerve into oncoming traffic to avoid it."
+    }
+  },
+  {
+    "file": "school-bus-stop-ahead.svg",
+    "signName": "School Bus Stop Ahead",
+    "topicTag": "sign_warning",
+    "meaning": "School buses stop ahead to pick up or drop off children; watch for stopped buses with flashing red lights.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A school zone speed limit is in effect",
+      "b": "Buses have a reserved lane ahead",
+      "c": "A bus station or terminal is ahead",
+      "d": "School buses stop on the road ahead",
+      "correct": "d",
+      "explanation": "This sign warns that school buses stop ahead to load or unload children, usually where drivers cannot see a stopped bus in time."
+    },
+    "q2": {
+      "question": "What should you do if a school bus ahead has its red lights flashing?",
+      "a": "Pass slowly on the left if no children are visible",
+      "b": "Stop and wait until the lights stop flashing",
+      "c": "Slow to 40 km/h and proceed with caution",
+      "d": "Stop only if you are behind the bus, not meeting it",
+      "correct": "b",
+      "explanation": "On an undivided road you must stop whether you are behind or meeting a stopped school bus with flashing red lights, and wait until the lights stop and the bus moves on."
+    }
+  },
+  {
+    "file": "truck-entrance.svg",
+    "signName": "Truck Entrance",
+    "topicTag": "sign_warning",
+    "meaning": "Trucks enter the road ahead from a side entrance; watch for slow-moving trucks crossing or turning onto the road.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Trucks enter the road ahead from the right",
+      "b": "Trucks must use the right lane ahead",
+      "c": "A truck inspection station is ahead",
+      "d": "Trucks are not permitted on this road",
+      "correct": "a",
+      "explanation": "This sign warns of a truck entrance on the right side of the road ahead, such as at a quarry, plant or yard, where slow trucks may pull out."
+    },
+    "q2": {
+      "question": "What should you do when you see this sign?",
+      "a": "Move to the left lane and maintain your speed",
+      "b": "Stop before the truck entrance",
+      "c": "Flash your headlights to warn trucks",
+      "d": "Slow down and watch for slow-moving trucks entering the road",
+      "correct": "d",
+      "explanation": "Trucks entering from a side entrance accelerate slowly; be ready to reduce speed and give them room to enter safely."
+    }
+  }
+]

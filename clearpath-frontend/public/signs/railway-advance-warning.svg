@@ -1,0 +1,13 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Railway crossing advance warning: yellow circle, black X with R R -->
+  <circle cx="120" cy="120" r="104" fill="#FFCC00"/>
+  <circle cx="120" cy="120" r="100" fill="none" stroke="#1A1A1A" stroke-width="5"/>
+  <g stroke="#1A1A1A" stroke-width="24" stroke-linecap="round">
+    <line x1="62" y1="62" x2="178" y2="178"/>
+    <line x1="178" y1="62" x2="62" y2="178"/>
+  </g>
+  <g fill="#1A1A1A" font-family="Arial, Helvetica, sans-serif" font-weight="bold" font-size="46" text-anchor="middle">
+    <text x="73" y="137">R</text>
+    <text x="167" y="137">R</text>
+  </g>
+</svg>

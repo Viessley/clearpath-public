@@ -1,0 +1,218 @@
+[
+  {
+    "file": "stop.svg",
+    "signName": "Stop sign",
+    "topicTag": "sign_regulatory",
+    "meaning": "You must come to a complete stop at the stop line, or before the crosswalk or intersection if there is no line, and proceed only when it is safe.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Slow down and proceed if the way is clear",
+      "b": "Stop only when other traffic is approaching",
+      "c": "Come to a complete stop and go when safe",
+      "d": "Stop ahead at the upcoming intersection",
+      "correct": "c",
+      "explanation": "A stop sign always requires a complete stop, not just a slow-down. You may proceed only when the intersection is clear and it is safe."
+    },
+    "q2": {
+      "question": "Where must you stop when you see this sign and there is no stop line or crosswalk?",
+      "a": "At the edge of the intersection",
+      "b": "About 10 metres before the corner",
+      "c": "Wherever you can see oncoming cars",
+      "d": "Beside the sign post itself",
+      "correct": "a",
+      "explanation": "If there is no stop line or crosswalk, stop at the edge of the intersection where you can see crossing traffic without entering it."
+    }
+  },
+  {
+    "file": "yield.svg",
+    "signName": "Yield sign",
+    "topicTag": "sign_regulatory",
+    "meaning": "You must let traffic in the intersection or on the road you are entering go first, slowing or stopping if necessary.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Come to a complete stop before entering the road",
+      "b": "Let traffic on the road ahead go first",
+      "c": "A narrow bridge is ahead, slow down",
+      "d": "Merge ahead, speed up to match traffic",
+      "correct": "b",
+      "explanation": "A yield sign means you must let traffic in the intersection or close to it go first. You only stop if it is necessary to let them pass."
+    },
+    "q2": {
+      "question": "What must you do when you approach this sign and another vehicle is close on the cross road?",
+      "a": "Honk to claim the right-of-way",
+      "b": "Speed up to clear the intersection first",
+      "c": "Continue at the same speed carefully",
+      "d": "Slow down or stop and let it go first",
+      "correct": "d",
+      "explanation": "When yielding, you slow down or stop if necessary so that traffic already on the through road can pass safely before you enter."
+    }
+  },
+  {
+    "file": "maximum-50.svg",
+    "signName": "Maximum speed 50 km/h",
+    "topicTag": "sign_regulatory",
+    "meaning": "The maximum legal speed on this road is 50 km/h under ideal driving conditions.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Do not drive faster than 50 km/h here",
+      "b": "Drive at exactly 50 km/h at all times of day",
+      "c": "The minimum speed allowed is 50 km/h",
+      "d": "A 50 km/h zone begins in 50 metres",
+      "correct": "a",
+      "explanation": "MAXIMUM signs show the highest legal speed for that road. You may drive slower, and you should in poor weather or heavy traffic."
+    },
+    "q2": {
+      "question": "When is it legal to drive at the speed shown on this sign?",
+      "a": "Whenever you are running late or in a hurry",
+      "b": "Only between sunrise and sunset",
+      "c": "When road and weather conditions are ideal",
+      "d": "Only when passing slower vehicles",
+      "correct": "c",
+      "explanation": "Posted maximum speeds apply to ideal conditions. In rain, snow, fog or heavy traffic you must slow down to a safe speed below the maximum."
+    }
+  },
+  {
+    "file": "no-parking.svg",
+    "signName": "No parking",
+    "topicTag": "sign_regulatory",
+    "meaning": "You may not park in the area between the signs, but you may stop briefly to load or unload passengers or merchandise.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "No stopping here at any time, even briefly",
+      "b": "Parking is allowed for 15 minutes only",
+      "c": "Parking is reserved for permit holders",
+      "d": "No parking, except to load or unload",
+      "correct": "d",
+      "explanation": "A no parking sign still lets you stop briefly while actually loading or unloading passengers or merchandise, but you may not leave your vehicle parked."
+    },
+    "q2": {
+      "question": "When may you stop your vehicle in a zone marked by this sign?",
+      "a": "To wait while a friend shops in a nearby store",
+      "b": "While loading or unloading people or goods",
+      "c": "Any time you stay inside the vehicle",
+      "d": "Never, for any reason or length of time",
+      "correct": "b",
+      "explanation": "In a no parking zone you may stop only while actively loading or unloading passengers or merchandise; waiting or leaving the car there is parking."
+    }
+  },
+  {
+    "file": "no-stopping.svg",
+    "signName": "No stopping",
+    "topicTag": "sign_regulatory",
+    "meaning": "You may not stop your vehicle in the area between the signs, even for a moment.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "No parking except to load or unload goods",
+      "b": "Do not stop here, even for a moment",
+      "c": "Stop only to pick up or drop off passengers",
+      "d": "Stopping allowed outside posted hours only",
+      "correct": "b",
+      "explanation": "No stopping is the strictest of the three zone signs: your vehicle may not come to a stop in this area at all, even momentarily."
+    },
+    "q2": {
+      "question": "A passenger asks you to drop them off in a zone marked by this sign. What should you do?",
+      "a": "Stop quickly and let them out in under a minute",
+      "b": "Pull over with your hazard lights flashing",
+      "c": "Keep driving and stop beyond the zone",
+      "d": "Stop only if no other traffic is around",
+      "correct": "c",
+      "explanation": "Unlike no standing or no parking zones, a no stopping zone does not allow even a brief passenger drop-off. Continue past the zone before stopping."
+    }
+  },
+  {
+    "file": "no-standing.svg",
+    "signName": "No standing",
+    "topicTag": "sign_regulatory",
+    "meaning": "You may not stop your vehicle in the area between the signs except while loading or unloading passengers.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "No stopping here at any time, even briefly",
+      "b": "Pedestrians may not stand or wait here",
+      "c": "No parking except to load or unload goods",
+      "d": "Stop only while passengers get in or out",
+      "correct": "d",
+      "explanation": "No standing means your vehicle may stop only while passengers are actually getting in or out. It does not allow waiting or loading merchandise."
+    },
+    "q2": {
+      "question": "In a zone marked by this sign, which action is allowed?",
+      "a": "Dropping off a passenger and driving on",
+      "b": "Unloading boxes of merchandise at a store",
+      "c": "Waiting in the car for someone to arrive",
+      "d": "Parking briefly with hazard lights on",
+      "correct": "a",
+      "explanation": "A no standing zone permits stopping only while passengers board or exit. Loading goods or waiting is not allowed; that is the key difference from no parking."
+    }
+  },
+  {
+    "file": "two-way-left-turn-lane.svg",
+    "signName": "Two-way left-turn lane",
+    "topicTag": "sign_regulatory",
+    "meaning": "The centre lane is shared by vehicles travelling in both directions and may be used only for making left turns.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "Centre lane is for left turns from both directions",
+      "b": "Two-way traffic begins ahead, keep to the right",
+      "c": "You may pass slower vehicles by using the centre lane",
+      "d": "Left turns are not permitted from the centre lane",
+      "correct": "a",
+      "explanation": "This sign marks a shared centre lane that vehicles travelling in either direction may enter, but only to make a left turn."
+    },
+    "q2": {
+      "question": "How should you use the lane this sign describes?",
+      "a": "Use it to overtake slow traffic ahead",
+      "b": "Drive in it whenever your own lane is busy",
+      "c": "Treat it as a merging lane when entering the road",
+      "d": "Enter it only just before making your left turn",
+      "correct": "d",
+      "explanation": "Enter the two-way left-turn lane shortly before your turn and watch for oncoming vehicles using the same lane. It is not for through travel or passing."
+    }
+  },
+  {
+    "file": "right-lane-must-turn-right.svg",
+    "signName": "This lane must turn right",
+    "topicTag": "sign_regulatory",
+    "meaning": "Traffic in the lane where this sign is posted must turn in the direction of the arrow at the intersection ahead.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A sharp curve to the right is ahead",
+      "b": "Right turns are not allowed at the corner",
+      "c": "Vehicles in this lane must turn right",
+      "d": "Keep right of the traffic island ahead",
+      "correct": "c",
+      "explanation": "This regulatory arrow tells drivers the lane it applies to is a mandatory right-turn lane; you cannot continue straight from it."
+    },
+    "q2": {
+      "question": "You are in the lane below this sign but want to go straight. What should you do?",
+      "a": "Go straight anyway if the way is clear",
+      "b": "Change safely into a through lane in advance",
+      "c": "Stop in the lane and wait for a gap",
+      "d": "Turn right, then make a U-turn immediately after",
+      "correct": "b",
+      "explanation": "If you do not intend to turn, change lanes safely well before the intersection. Once at the corner in this lane, you are required to turn right."
+    }
+  },
+  {
+    "file": "community-safety-zone.svg",
+    "signName": "Community safety zone",
+    "topicTag": "sign_regulatory",
+    "meaning": "This section of road is a designated community safety zone where traffic fines for offences such as speeding are increased.",
+    "q1": {
+      "question": "What does this road sign mean?",
+      "a": "A neighbourhood watch program operates here",
+      "b": "Traffic fines are increased in this zone",
+      "c": "Only local residents may drive on this road",
+      "d": "A school crossing guard is on duty ahead",
+      "correct": "b",
+      "explanation": "Community safety zones mark stretches of road the community considers high-risk, such as near schools, and fines for traffic offences there are increased."
+    },
+    "q2": {
+      "question": "What should you do when driving through the zone marked by this sign?",
+      "a": "Obey the speed limit and drive with extra care",
+      "b": "Stop before entering and yield to all traffic",
+      "c": "Turn on your headlights and hazard lights",
+      "d": "Avoid driving in the zone unless you live there",
+      "correct": "a",
+      "explanation": "The zone signals an area with vulnerable road users, often near schools or parks. Obey the speed limit carefully since penalties are doubled there."
+    }
+  }
+]
