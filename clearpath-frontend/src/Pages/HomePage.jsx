@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { MoonIcon, SunIcon, AnnouncementIcon } from '../icons/System'
 import { GetLicensedIcon, SwitchLicensesIcon, FixTicketsIcon } from '../icons/Service'
 import BottomBar from '../components/layout/BottomBar'
+import DailyPracticeCard from '../components/quiz/DailyPracticeCard'
+import { getDrillCount } from '../utils/drillSet'
 import logo from '../assets/clearpath-logo.png'
 
 // ── Inline SVG icons ──────────────────────────────────────
@@ -32,13 +34,11 @@ function MockG1Icon({ stroke = '#5B9D93' }) {
   )
 }
 
-function MillionaireIcon() {
+function SecondLookIcon({ stroke = '#7C6ECA' }) {
   return (
-    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#8B6914" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <line x1="8" y1="21" x2="16" y2="21"/>
-      <line x1="12" y1="21" x2="12" y2="17"/>
-      <path d="M5 4l-1 5h16l-1-5H5z"/>
-      <path d="M4 9c0 4.4 3.6 8 8 8s8-3.6 8-8"/>
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+      <polyline points="21 3 21 9 15 9"/>
     </svg>
   )
 }
@@ -71,9 +71,9 @@ const PROVINCES = [
 
 // ── Quiz route map ────────────────────────────────────────
 const QUIZ_ROUTES = {
-  millionaire: '/coming-soon',
-  study:       '/study-mode',
-  mock:        '/mock-test',
+  study:  '/study-mode',
+  mock:   '/mock-test',
+  second: '/quiz?mode=normal&drill=mistakes',
 }
 
 // ── CP service route map ──────────────────────────────────
@@ -91,12 +91,12 @@ const T = {
     selectProv:  'Select Province / Territory',
     quizTitle:   'G1 Practice',
     quizSub:     'Practice at your own pace',
-    millionaire: 'Millionaire Mode',
-    millSub:     'Think you know the road? Find out.',
     study:       'Study Mode',
     studySub:    'Learn as you go. No pressure.',
     mock:        'Mock G1 Test',
     mockSub:     "Ten full practice sets. Work through them whenever you're ready.",
+    second:      'Worth a second look',
+    secondSub:   'Questions that keep coming back.',
     cpTitle:     'ClearPath Services',
     cpSub:       'Ontario driver\'s licence guidance',
     getG1:       'Get my G1',
@@ -119,12 +119,12 @@ const T = {
     selectProv:  'Choisir une province / territoire',
     quizTitle:   'Pratique G1',
     quizSub:     'À votre rythme, sans pression',
-    millionaire: 'Mode Millionnaire',
-    millSub:     'Tu connais vraiment le code ? Prouve-le.',
     study:       'Mode Étude',
     studySub:    'Apprends en pratiquant. Aucune pression.',
     mock:        'Examen G1 Simulé',
     mockSub:     'Dix séries complètes. Quand vous vous sentez prêt.',
+    second:      'À revoir',
+    secondSub:   'Quelques questions reviennent souvent.',
     cpTitle:     'Services ClearPath',
     cpSub:       'Permis de conduire Ontario',
     getG1:       'Obtenir mon G1',
@@ -231,6 +231,7 @@ export default function HomePage() {
   const [showMatrix,   setShowMatrix]   = useState(false)
   const [darkMode,     setDarkMode]     = useState(() => localStorage.getItem('darkMode') === 'true')
   const [quizSel,      setQuizSel]      = useState(null)
+  const [drillCount]                    = useState(() => getDrillCount())
   const [cpSel,        setCpSel]        = useState(null)
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [showAnnounce, setShowAnnounce] = useState(false)
@@ -342,9 +343,19 @@ export default function HomePage() {
 
         {/* G1 Practice */}
         <Section title={t.quizTitle} sub={t.quizSub} defaultOpen={true} bg="var(--bg-accent-blue)" accent="#5B8EA8">
-          <SelectItem icon={<MillionaireIcon />}         title={t.millionaire} subtitle={t.millSub}   checked={quizSel === 'millionaire'} onToggle={() => setQuizSel(quizSel === 'millionaire' ? null : 'millionaire')} theme="blue" />
+          {/* One-tap daily practice — no select + continue, straight into the quiz */}
+          <div style={{ padding: '2px 10px 10px' }}>
+            <DailyPracticeCard />
+          </div>
           <SelectItem icon={<StudyModeIcon stroke="#5B8EA8" />} title={t.study}  subtitle={t.studySub} checked={quizSel === 'study'}       onToggle={() => setQuizSel(quizSel === 'study'       ? null : 'study')}       theme="blue" />
           <SelectItem icon={<MockG1Icon    stroke="#5B8EA8" />} title={t.mock}   subtitle={t.mockSub}  checked={quizSel === 'mock'}        onToggle={() => setQuizSel(quizSel === 'mock'        ? null : 'mock')}        theme="blue" />
+          {drillCount > 0 && (
+            <SelectItem icon={<SecondLookIcon />} title={<>{t.second}{' '}
+              <span style={{ fontSize: 10, fontWeight: 600, color: '#5E548E', background: '#F0EDFA', padding: '1px 7px', borderRadius: 99, verticalAlign: 'middle' }}>
+                {drillCount}q
+              </span></>}
+              subtitle={t.secondSub} checked={quizSel === 'second'} onToggle={() => setQuizSel(quizSel === 'second' ? null : 'second')} theme="blue" />
+          )}
           <ContinueBtn active={!!quizSel} label={t.continue} color="#5B8EA8" onClick={handleQuizContinue} />
         </Section>
 
