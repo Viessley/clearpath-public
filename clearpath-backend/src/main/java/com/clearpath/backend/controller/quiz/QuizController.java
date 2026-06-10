@@ -48,6 +48,16 @@ public class QuizController {
         return quizService.getMockSetCounts();
     }
 
+    // User flags a question as possibly wrong — body: { questionId, userId?, note? }
+    @PostMapping("/report-error")
+    public MessageResponse reportError(@RequestBody Map<String, Object> body) {
+        Long questionId = body.get("questionId") == null ? null : Long.valueOf(body.get("questionId").toString());
+        Long userId = body.get("userId") == null ? null : Long.valueOf(body.get("userId").toString());
+        String note = body.get("note") == null ? null : body.get("note").toString();
+        quizService.reportQuestionError(questionId, userId, note);
+        return new MessageResponse("reported");
+    }
+
     // Submit answer
     @PostMapping("/answer")
     public AnswerResponse submitAnswer(@RequestBody SubmitAnswerRequest request) {

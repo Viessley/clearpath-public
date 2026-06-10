@@ -63,6 +63,9 @@ export default function QuizPage() {
   // ── Skip ──
   const [skippedQuestions, setSkippedQuestions] = useState([])
 
+  // ── "Report an issue" — ids already flagged this session ──
+  const [reportedIds, setReportedIds] = useState(new Set())
+
   // ── Wrong-answer reinforcement (max 3 injected per session) ──
   const injectedCountRef = useRef(0)
 
@@ -189,6 +192,17 @@ export default function QuizPage() {
     } catch (_) {}
   }
 
+  // Fire-and-forget question issue report; swallow errors
+  function reportIssue(questionId) {
+    if (reportedIds.has(questionId)) return
+    setReportedIds(prev => new Set(prev).add(questionId))
+    fetch(`${API_BASE}/report-error`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ questionId, userId }),
+    }).catch(() => {})
+  }
+
   async function postAnswer(questionId, option) {
     try {
       await fetch(`${API_BASE}/answer`, {
@@ -311,6 +325,7 @@ export default function QuizPage() {
     setFlashBg(null); setStreak(0); setMaxStreak(0)
     setTimings([]); setWrongQuestions([])
     setSkippedQuestions([])
+    setReportedIds(new Set())
     setReportState('offer')
     injectedCountRef.current = 0
     fetchQuestions()
@@ -439,6 +454,7 @@ export default function QuizPage() {
                   pickedText={optionText(wq, wq.selected)}
                   why={wq.plainExplanation}
                   chapter={wq.handbookChapter}
+                  questionId={wq.id}
                 />
               ))}
             </div>
@@ -519,6 +535,13 @@ export default function QuizPage() {
           <button onClick={() => navigate(-1)} className="w-full py-3 rounded-xl font-semibold text-sm"
             style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)", color: "var(--text-primary)" }}>
             ← Back
+          </button>
+
+          {/* ── ClearPath funnel link ── */}
+          <button onClick={() => navigate('/decision-tree')}
+            className="text-xs text-center underline"
+            style={{ color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer' }}>
+            Getting your licence? See your full G1 roadmap →
           </button>
 
         </div>
@@ -697,6 +720,21 @@ export default function QuizPage() {
                 )}
               </div>
             )}
+
+            {/* One-tap "report an issue" link */}
+            <div className="mt-1">
+              {reportedIds.has(q.id) ? (
+                <span className="text-xs" style={{ color: isCorrect ? "#065f46" : "#92400e", opacity: 0.75 }}>
+                  Thanks — we'll review it.
+                </span>
+              ) : (
+                <button onClick={() => reportIssue(q.id)}
+                  className="text-xs underline"
+                  style={{ color: isCorrect ? "#065f46" : "#92400e", opacity: 0.65, background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+                  ⚑ Something wrong with this question?
+                </button>
+              )}
+            </div>
 
           </div>
         )}

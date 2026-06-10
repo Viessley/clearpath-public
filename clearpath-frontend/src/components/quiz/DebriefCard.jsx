@@ -1,3 +1,7 @@
+import { useState } from 'react'
+
+const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
+
 /**
  * DebriefCard — review-first wrong-question card used on quiz/mock results
  * screens and the saved-reports page. All props are pre-normalized text:
@@ -12,13 +16,30 @@
  *   pickedText  full text of the user's pick; null/undefined ⇒ "— (skipped)"
  *   why         plainExplanation (optional)
  *   chapter     handbookChapter chip (optional)
+ *   questionId  question id — enables the one-tap "report an issue" link (optional)
  */
 export default function DebriefCard({
   index, question, imageUrl,
   quote, page, officialRule,
   correctText, pickedText, why, chapter,
+  questionId,
 }) {
   const handbook = quote || officialRule || null
+  const [reported, setReported] = useState(false)
+
+  function reportIssue() {
+    if (reported) return
+    setReported(true)
+    const userId = localStorage.getItem('userId')
+      ? parseInt(localStorage.getItem('userId'))
+      : null
+    fetch(`${API_BASE}/report-error`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ questionId, userId }),
+    }).catch(() => {})
+  }
+
   return (
     <div className="rounded-2xl p-4 flex flex-col gap-2"
       style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-color)' }}>
@@ -67,6 +88,23 @@ export default function DebriefCard({
             style={{ backgroundColor: 'var(--bg-accent)', color: 'var(--accent)' }}>
             {chapter}
           </span>
+        </div>
+      )}
+
+      {/* One-tap "report an issue" link */}
+      {questionId != null && (
+        <div className="mt-1">
+          {reported ? (
+            <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              Thanks — we'll review it.
+            </span>
+          ) : (
+            <button onClick={reportIssue}
+              className="text-xs underline"
+              style={{ color: 'var(--text-muted)', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+              ⚑ Something wrong with this question?
+            </button>
+          )}
         </div>
       )}
     </div>

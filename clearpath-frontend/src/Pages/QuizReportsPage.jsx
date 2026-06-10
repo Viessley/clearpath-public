@@ -362,6 +362,7 @@ export default function QuizReportsPage() {
                                   pickedText={wq.selected}
                                   why={wq.plainExplanation}
                                   chapter={wq.handbookChapter}
+                                  questionId={wq.id ?? null}
                                 />
                               ))}
                             </div>

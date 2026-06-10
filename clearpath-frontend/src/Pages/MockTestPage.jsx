@@ -445,6 +445,24 @@ export default function MockTestPage() {
             ))}
           </div>
 
+          {/* ── ClearPath funnel card (on FAIL) ── */}
+          {!passed && (
+            <div className="rounded-2xl p-4 flex flex-col gap-2"
+              style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--accent)' }}>
+              <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                Not sure where you stand?
+              </p>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                ClearPath can map your exact path to a G1 — eligibility, documents, and what to study next.
+              </p>
+              <button onClick={() => navigate('/decision-tree')}
+                className="w-full py-2.5 rounded-xl text-sm font-semibold mt-1"
+                style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
+                Plan my path →
+              </button>
+            </div>
+          )}
+
           {/* ── Save report panel (same pattern as QuizPage) ── */}
           {reportState !== 'dismissed' && (
             <div className="rounded-2xl p-4 flex flex-col gap-3"
@@ -502,6 +520,7 @@ export default function MockTestPage() {
                   pickedText={optionText(wq, wq.selected)}
                   why={wq.plainExplanation}
                   chapter={wq.handbookChapter}
+                  questionId={wq.id}
                 />
               ))}
             </div>

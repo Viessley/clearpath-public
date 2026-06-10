@@ -29,6 +29,9 @@ public class QuizService {
     @Autowired
     private TopicSessionRepository topicSessionRepository;
 
+    @Autowired
+    private com.clearpath.backend.repository.quiz.QuestionErrorReportRepository errorReportRepository;
+
     // Fetch questions — spaced repetition for logged-in users, random for guests
     public List<QuizQuestion> getQuestions(Long userId, String type, String topicTag, int limit) {
         if (userId == null) {
@@ -134,6 +137,19 @@ public class QuizService {
 
     public long getTotalCount() {
         return questionRepository.count();
+    }
+
+    // ── Error reports ─────────────────────────────────────────────────────────
+
+    // User flagged a question as possibly wrong; reviewed manually.
+    public void reportQuestionError(Long questionId, Long userId, String note) {
+        if (questionId == null || !questionRepository.existsById(questionId)) return;
+        com.clearpath.backend.entity.quiz.QuestionErrorReport report =
+                new com.clearpath.backend.entity.quiz.QuestionErrorReport();
+        report.setQuestionId(questionId);
+        report.setUserId(userId);
+        report.setNote(note != null && note.length() > 500 ? note.substring(0, 500) : note);
+        errorReportRepository.save(report);
     }
 
     // ── Mock test sets ────────────────────────────────────────────────────────
