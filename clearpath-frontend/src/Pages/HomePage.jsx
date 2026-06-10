@@ -170,15 +170,19 @@ function SelectItem({ icon, title, subtitle, checked, onToggle, theme = 'teal' }
 }
 
 // ── Section accordion ─────────────────────────────────────
-function Section({ title, sub, defaultOpen = true, children, bg, accent }) {
+function Section({ title, sub, defaultOpen = true, children, bg, accent, border, titleColor, subColor }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <div style={{ background: bg || 'var(--bg-accent)', borderRadius: 5, overflow: 'hidden', boxShadow: '0px 4px 4px rgba(0,0,0,0.25)' }}>
+    <div style={{
+      background: bg || 'var(--bg-accent)',
+      border: border ? `1.5px solid ${border}` : 'none',
+      borderRadius: 10, overflow: 'hidden', boxShadow: '0px 4px 4px rgba(0,0,0,0.25)',
+    }}>
       <button className="w-full flex items-center justify-between px-4 py-4"
         style={{ textAlign: 'left' }} onClick={() => setOpen(!open)}>
         <div style={{ textAlign: 'left' }}>
-          <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>{title}</div>
-          <div className="mt-0.5" style={{ fontSize: 14, color: 'var(--text-primary)' }}>{sub}</div>
+          <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-0.02em', color: titleColor || 'var(--text-primary)' }}>{title}</div>
+          <div className="mt-0.5" style={{ fontSize: 14, color: subColor || 'var(--text-primary)' }}>{sub}</div>
         </div>
         <span style={{ color: accent || 'var(--accent)', flexShrink: 0 }}>{open ? '▲' : '▼'}</span>
       </button>
@@ -342,7 +346,9 @@ export default function HomePage() {
       <div className="flex-1 px-4 pt-20 pb-32 flex flex-col gap-3">
 
         {/* G1 Practice */}
-        <Section title={t.quizTitle} sub={t.quizSub} defaultOpen={true} bg="var(--bg-accent-blue)" accent="#5B8EA8">
+        <Section title={t.quizTitle} sub={t.quizSub} defaultOpen={true}
+          bg="var(--section-blue-bg)" border="var(--section-blue-border)"
+          titleColor="var(--section-blue-title)" subColor="var(--section-blue-sub)" accent="#5B8EA8">
           {/* One-tap daily practice — no select + continue, straight into the quiz */}
           <div style={{ padding: '2px 10px 10px' }}>
             <DailyPracticeCard />
@@ -360,7 +366,9 @@ export default function HomePage() {
         </Section>
 
         {/* ClearPath Services */}
-        <Section title={t.cpTitle} sub={t.cpSub} defaultOpen={false} bg="var(--bg-accent)" accent="var(--accent)">
+        <Section title={t.cpTitle} sub={t.cpSub} defaultOpen={false}
+          bg="var(--section-green-bg)" border="var(--section-green-border)"
+          titleColor="var(--section-green-title)" subColor="var(--section-green-sub)" accent="var(--accent)">
           <SelectItem icon={<GetLicensedIcon />}    title={t.getG1}    subtitle={t.getG1Sub}    checked={cpSel === 'g1'}       onToggle={() => setCpSel(cpSel === 'g1'       ? null : 'g1')}       />
           <SelectItem icon={<GetLicensedIcon />}    title={t.roadTest} subtitle={t.roadTestSub} checked={cpSel === 'road'}     onToggle={() => setCpSel(cpSel === 'road'     ? null : 'road')}     />
           <SelectItem icon={<SwitchLicensesIcon />} title={t.exchange} subtitle={t.exchangeSub} checked={cpSel === 'exchange'} onToggle={() => setCpSel(cpSel === 'exchange' ? null : 'exchange')} />

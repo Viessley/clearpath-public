@@ -16,6 +16,15 @@
   --tip-text: #B45309;
   --bg-accent-blue: #E3F2FD;
   --bg-accent-light: #F0FAF8;
+  /* Home section identities: G1 practice = blue, ClearPath services = green */
+  --section-blue-bg: #D9EAF7;
+  --section-blue-border: #5B8EA8;
+  --section-blue-title: #1D5A7A;
+  --section-blue-sub: #3D6F8C;
+  --section-green-bg: #CBEAE3;
+  --section-green-border: #5B9D93;
+  --section-green-title: #0f766e;
+  --section-green-sub: #2E7D72;
 }
 
 html.dark {
@@ -34,6 +43,14 @@ html.dark {
   --tip-text: #fbbf24;
   --bg-accent-blue: #1a2a3a;
   --bg-accent-light: #1a2e2c;
+  --section-blue-bg: #1d3140;
+  --section-blue-border: #4A7B90;
+  --section-blue-title: #A9CDE3;
+  --section-blue-sub: #7FA6BF;
+  --section-green-bg: #1c3733;
+  --section-green-border: #4E867D;
+  --section-green-title: #8FD0C5;
+  --section-green-sub: #6FB0A4;
 }
 
 html.dark body {
