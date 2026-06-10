@@ -71,9 +71,9 @@ const PROVINCES = [
 
 // ── Quiz route map ────────────────────────────────────────
 const QUIZ_ROUTES = {
-  millionaire: '/millionaire',
+  millionaire: '/coming-soon',
   study:       '/study-mode',
-  mock:        '/coming-soon',
+  mock:        '/mock-test',
 }
 
 // ── CP service route map ──────────────────────────────────
@@ -96,7 +96,7 @@ const T = {
     study:       'Study Mode',
     studySub:    'Learn as you go. No pressure.',
     mock:        'Mock G1 Test',
-    mockSub:     "Six full practice sets. Work through them whenever you're ready.",
+    mockSub:     "Ten full practice sets. Work through them whenever you're ready.",
     cpTitle:     'ClearPath Services',
     cpSub:       'Ontario driver\'s licence guidance',
     getG1:       'Get my G1',
@@ -124,7 +124,7 @@ const T = {
     study:       'Mode Étude',
     studySub:    'Apprends en pratiquant. Aucune pression.',
     mock:        'Examen G1 Simulé',
-    mockSub:     'Six séries complètes. Quand vous vous sentez prêt.',
+    mockSub:     'Dix séries complètes. Quand vous vous sentez prêt.',
     cpTitle:     'Services ClearPath',
     cpSub:       'Permis de conduire Ontario',
     getG1:       'Obtenir mon G1',
