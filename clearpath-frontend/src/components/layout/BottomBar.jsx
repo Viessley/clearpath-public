@@ -108,7 +108,7 @@ export default function BottomBar() {
           className="flex flex-col items-center gap-0.5"
           style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}>
           <RepoIcon size={22} />
-          <span style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>Reports</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 3 }}>My Repo</span>
         </button>
 
       </div>

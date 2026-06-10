@@ -7,7 +7,7 @@ import AuthPage from './Pages/AuthPage'
 import AuthCallbackPage from './Pages/AuthCallbackPage'
 import KitViewPage from './Pages/KitViewPage'
 import QuizPage from './Pages/QuizPage'
-import QuizReportsPage from './Pages/QuizReportsPage'
+import FeedbackPage from './Pages/FeedbackPage'
 
 import GamePlanPage from './Pages/GamePlanPage'
 import ComingSoonPage from './Pages/ComingSoonPage'
@@ -25,7 +25,9 @@ function App() {
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/kit/:id" element={<KitViewPage />} />
         <Route path="/quiz" element={<QuizPage />} />
-        <Route path="/quiz-reports" element={<QuizReportsPage />} />
+        <Route path="/feedback" element={<FeedbackPage />} />
+        {/* Old reports deep links (PWA caches, saved bookmarks) land on Feedback */}
+        <Route path="/quiz-reports" element={<FeedbackPage />} />
         <Route path="/mock-test" element={<MockTestPage />} />
 
         <Route path="/study-mode" element={<StudyModePage />} />

@@ -7,7 +7,6 @@ import { appendAttempt } from '../utils/attemptLog'
 import { getDailyQueue, markDailyDone } from '../utils/dailySession'
 import { getDrillSet } from '../utils/drillSet'
 import { saveSession, TOPIC_TOTALS } from '../utils/studyProgress'
-import { saveQuizReport, buildChapterBreakdown, buildSummary } from '../utils/quizReports'
 import DebriefCard from '../components/quiz/DebriefCard'
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
@@ -60,10 +59,6 @@ export default function QuizPage() {
   const [loading, setLoading]               = useState(true)
   const [flashBg, setFlashBg]               = useState(null)
 
-  // ── Session report panel state: 'offer' | 'saved' | 'dismissed' ──
-  const [reportState, setReportState]       = useState('offer')
-  const sessionStartRef                     = useRef(null)
-
   // In-session wrong list (for review screen only — not persisted)
   const [wrongQuestions, setWrongQuestions] = useState([])
 
@@ -106,14 +101,12 @@ export default function QuizPage() {
         // Today's practice — queue composed and stored before navigating here
         setQuestions(getDailyQueue(dailyGroup))
         setLoading(false)
-        sessionStartRef.current = Date.now()
         return
       }
       if (drillMistakes) {
         // "Worth a second look" — questions that keep coming back, from qStats
         setQuestions(getDrillSet())
         setLoading(false)
-        sessionStartRef.current = Date.now()
         return
       }
       let url = `${API_BASE}/questions?limit=${limit}`
@@ -127,7 +120,6 @@ export default function QuizPage() {
       console.error(e)
     } finally {
       setLoading(false)
-      sessionStartRef.current = Date.now()
     }
   }
 
@@ -360,7 +352,6 @@ export default function QuizPage() {
     setTimings([]); setWrongQuestions([])
     setSkippedQuestions([])
     setReportedIds(new Set())
-    setReportState('offer')
     injectedCountRef.current = 0
     fetchQuestions()
   }
@@ -428,41 +419,6 @@ export default function QuizPage() {
     // Learning report data
     const coveredChapters = [...new Set(questions.map(q => q.handbookChapter).filter(Boolean))]
 
-    // ── G1 session report (cp_g1_quiz_reports store) ──
-    const answeredQs    = questions.filter(q => !skippedQuestions.some(s => s.id === q.id))
-    const canSaveReport = answeredQs.length > 0
-    const reportBreakdown = buildChapterBreakdown(answeredQs, wrongQuestions)
-    const reportSummary   = buildSummary({ score, total: questions.length, chapterBreakdown: reportBreakdown })
-
-    function handleSaveReport() {
-      const durationSec = sessionStartRef.current
-        ? Math.round((Date.now() - sessionStartRef.current) / 1000)
-        : null
-      saveQuizReport({
-        mode, type, topicTag,
-        score,
-        total: questions.length,
-        accuracy: pct,
-        durationSec,
-        wrongQuestions: wrongQuestions.map(wq => ({
-          id: wq.id,
-          question: wq.question,
-          selected: optionText(wq, wq.selected),
-          correct: optionText(wq, wq.correctOption),
-          handbookChapter: wq.handbookChapter,
-          topicTag,
-          imageUrl: wq.imageUrl,
-          mtoQuote: wq.mtoQuote || null,
-          mtoPage: wq.mtoPage || null,
-          officialRule: wq.officialRule || null,
-          plainExplanation: wq.plainExplanation || null,
-        })),
-        chapterBreakdown: reportBreakdown,
-        summary: reportSummary,
-      })
-      setReportState('saved')
-    }
-
     return (
       <Shell>
         <div className="flex-1 flex flex-col px-4 pt-20 pb-32 gap-4">
@@ -505,45 +461,6 @@ export default function QuizPage() {
             </div>
           )}
 
-          {/* ── Save session report panel ── */}
-          {canSaveReport && reportState !== 'dismissed' && (
-            <div className="rounded-2xl p-4 flex flex-col gap-3"
-              style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--accent)' }}>
-              {reportState === 'saved' ? (
-                <>
-                  <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>✅ Report saved</p>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                    Find it any time under G1 Practice Reports.
-                  </p>
-                  <button onClick={() => navigate('/quiz-reports')}
-                    className="w-full py-2.5 rounded-xl text-sm font-semibold"
-                    style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
-                    View my reports →
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>📊 Save session report</p>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                    {reportSummary}
-                  </p>
-                  <div className="flex gap-2">
-                    <button onClick={handleSaveReport}
-                      className="flex-1 py-2.5 rounded-xl text-sm font-semibold"
-                      style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
-                      Save report
-                    </button>
-                    <button onClick={() => setReportState('dismissed')}
-                      className="px-4 py-2.5 rounded-xl text-sm font-medium"
-                      style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-color)', color: 'var(--text-muted)' }}>
-                      Dismiss
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
-
           {/* ── Learning Report ── */}
           {coveredChapters.length > 0 && (
             <div className="rounded-2xl p-4 flex flex-col gap-2"
@@ -566,9 +483,9 @@ export default function QuizPage() {
             style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
             Try Again
           </button>
-          <button onClick={() => navigate('/quiz-reports')} className="w-full py-3 rounded-xl font-semibold text-sm"
+          <button onClick={() => navigate('/feedback')} className="w-full py-3 rounded-xl font-semibold text-sm"
             style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)", color: "var(--text-primary)" }}>
-            📊 My reports
+            See my feedback →
           </button>
           <button onClick={goBack} className="w-full py-3 rounded-xl font-semibold text-sm"
             style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)", color: "var(--text-primary)" }}>

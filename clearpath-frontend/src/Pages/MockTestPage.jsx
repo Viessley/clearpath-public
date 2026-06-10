@@ -46,9 +46,8 @@ export default function MockTestPage() {
   const [secondsLeft, setSecondsLeft] = useState(TEST_SECONDS)
   const [timerOn, setTimerOn]         = useState(false)
 
-  // ── Report panel state: 'offer' | 'saved' | 'dismissed' ──
-  const [reportState, setReportState] = useState('offer')
-  const testStartRef                   = useRef(null)
+  const testStartRef = useRef(null)
+  const savedRef     = useRef(false)
 
   const userId = localStorage.getItem('userId')
     ? parseInt(localStorage.getItem('userId'))
@@ -114,7 +113,7 @@ export default function MockTestPage() {
     setSelected(null); setAnswers({})
     setTimedOut(false)
     setSecondsLeft(TEST_SECONDS); setTimerOn(false)
-    setReportState('offer')
+    savedRef.current = false
     testStartRef.current = null
   }
 
@@ -156,6 +155,53 @@ export default function MockTestPage() {
       }
     }))
   }, [sections])
+
+  // ── Auto-keep results (no save/dismiss ceremony) — the set picker reads
+  //    best scores from this store; the user-facing summary lives at /feedback ──
+  useEffect(() => {
+    if (phase !== 'results' || savedRef.current || sections.length === 0) return
+    savedRef.current = true
+    const sectionResults = sections.map(sec => {
+      const score = sectionScore(sec)
+      return { name: sec.name, short: sec.short, score, total: sec.questions.length, passed: score >= passMarkFor(sec) }
+    })
+    const passed     = sectionResults.every(s => s.passed)
+    const allQs      = sections.flatMap(s => s.questions)
+    const totalScore = sectionResults.reduce((a, s) => a + s.score, 0)
+    const total      = allQs.length
+    const reviewQs   = allQs
+      .filter(q => answers[q.id] !== q.correctOption)
+      .map(q => ({ ...q, selected: answers[q.id] || null }))
+    const reportBreakdown = buildChapterBreakdown(allQs, reviewQs)
+    const baseSummary     = buildSummary({ score: totalScore, total, chapterBreakdown: reportBreakdown })
+    const sectionLine     = 'Mock G1 sections: ' + sectionResults
+      .map(s => `${s.short} ${s.score}/${s.total} (${s.passed ? 'pass' : 'fail'})`)
+      .join(', ') + ` — overall ${passed ? 'PASS' : 'FAIL'}.`
+    saveQuizReport({
+      mode: 'mock', type: 'mock_g1', topicTag: null,
+      setNo: setNo != null ? setNo : undefined,
+      score: totalScore,
+      total,
+      accuracy: total > 0 ? Math.round((totalScore / total) * 100) : 0,
+      durationSec: testStartRef.current ? Math.round((Date.now() - testStartRef.current) / 1000) : null,
+      sections: sectionResults.map(s => ({ name: s.name, score: s.score, total: s.total, passed: s.passed })),
+      wrongQuestions: reviewQs.map(wq => ({
+        id: wq.id,
+        question: wq.question,
+        selected: optionText(wq, wq.selected),
+        correct: optionText(wq, wq.correctOption),
+        handbookChapter: wq.handbookChapter,
+        topicTag: null,
+        imageUrl: wq.imageUrl,
+        mtoQuote: wq.mtoQuote || null,
+        mtoPage: wq.mtoPage || null,
+        officialRule: wq.officialRule || null,
+        plainExplanation: wq.plainExplanation || null,
+      })),
+      chapterBreakdown: reportBreakdown,
+      summary: setNo != null ? `Mock Test · Set ${setNo} · ${sectionLine} ${baseSummary}` : `${sectionLine} ${baseSummary}`,
+    })
+  }, [phase])
 
   // ── Countdown: runs once started, stops at results; 0 ⇒ auto-submit ──
   useEffect(() => {
@@ -358,47 +404,6 @@ export default function MockTestPage() {
       .filter(q => answers[q.id] !== q.correctOption)
       .map(q => ({ ...q, selected: answers[q.id] || null }))
 
-    // ── Report data ──
-    const reportBreakdown = buildChapterBreakdown(allQs, reviewQs)
-    const baseSummary     = buildSummary({ score: totalScore, total, chapterBreakdown: reportBreakdown })
-    const sectionLine     = 'Mock G1 sections: ' + sectionResults
-      .map(s => `${s.short} ${s.score}/${s.total} (${s.passed ? 'pass' : 'fail'})`)
-      .join(', ') + ` — overall ${passed ? 'PASS' : 'FAIL'}.`
-    const reportSummary   = setNo != null
-      ? `Mock Test · Set ${setNo} · ${sectionLine} ${baseSummary}`
-      : `${sectionLine} ${baseSummary}`
-
-    function handleSaveReport() {
-      const durationSec = testStartRef.current
-        ? Math.round((Date.now() - testStartRef.current) / 1000)
-        : null
-      saveQuizReport({
-        mode: 'mock', type: 'mock_g1', topicTag: null,
-        setNo: setNo != null ? setNo : undefined,
-        score: totalScore,
-        total,
-        accuracy: pct,
-        durationSec,
-        sections: sectionResults.map(s => ({ name: s.name, score: s.score, total: s.total, passed: s.passed })),
-        wrongQuestions: reviewQs.map(wq => ({
-          id: wq.id,
-          question: wq.question,
-          selected: optionText(wq, wq.selected),
-          correct: optionText(wq, wq.correctOption),
-          handbookChapter: wq.handbookChapter,
-          topicTag: null,
-          imageUrl: wq.imageUrl,
-          mtoQuote: wq.mtoQuote || null,
-          mtoPage: wq.mtoPage || null,
-          officialRule: wq.officialRule || null,
-          plainExplanation: wq.plainExplanation || null,
-        })),
-        chapterBreakdown: reportBreakdown,
-        summary: reportSummary,
-      })
-      setReportState('saved')
-    }
-
     return (
       <Shell>
         <div className="flex-1 flex flex-col px-4 pt-20 pb-32 gap-5">
@@ -465,44 +470,12 @@ export default function MockTestPage() {
             </div>
           )}
 
-          {/* ── Save report panel (same pattern as QuizPage) ── */}
-          {reportState !== 'dismissed' && (
-            <div className="rounded-2xl p-4 flex flex-col gap-3"
-              style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--accent)' }}>
-              {reportState === 'saved' ? (
-                <>
-                  <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>✅ Report saved</p>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                    Find it any time under G1 Practice Reports.
-                  </p>
-                  <button onClick={() => navigate('/quiz-reports')}
-                    className="w-full py-2.5 rounded-xl text-sm font-semibold"
-                    style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
-                    View my reports →
-                  </button>
-                </>
-              ) : (
-                <>
-                  <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>📊 Save mock test report</p>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                    {reportSummary}
-                  </p>
-                  <div className="flex gap-2">
-                    <button onClick={handleSaveReport}
-                      className="flex-1 py-2.5 rounded-xl text-sm font-semibold"
-                      style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
-                      Save report
-                    </button>
-                    <button onClick={() => setReportState('dismissed')}
-                      className="px-4 py-2.5 rounded-xl text-sm font-medium"
-                      style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-color)', color: 'var(--text-muted)' }}>
-                      Dismiss
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
+          {/* ── Coach feedback entry — results are kept automatically ── */}
+          <button onClick={() => navigate('/feedback')}
+            className="w-full py-3 rounded-xl font-semibold text-sm"
+            style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--accent)', color: 'var(--accent-dark)' }}>
+            See my feedback →
+          </button>
 
           {/* ── Review wrong / unanswered ── */}
           {reviewQs.length > 0 && (
