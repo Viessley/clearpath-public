@@ -124,6 +124,7 @@ public class QuizService {
             });
         } else {
             // Wrong — review again in 1 hour
+            record.setWrongCount((record.getWrongCount() == null ? 0 : record.getWrongCount()) + 1);
             record.setNextReviewAt(LocalDateTime.now().plusHours(1));
         }
 

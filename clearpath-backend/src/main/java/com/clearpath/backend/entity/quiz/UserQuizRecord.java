@@ -23,6 +23,9 @@ public class UserQuizRecord {
     @Column(name = "seen_answer_count")
     private Integer seenAnswerCount = 0;
 
+    @Column(name = "wrong_count")
+    private Integer wrongCount = 0;
+
     @Column(name = "last_seen_at")
     private LocalDateTime lastSeenAt;
 
@@ -40,6 +43,8 @@ public class UserQuizRecord {
     public void setCorrectCount(Integer correctCount) { this.correctCount = correctCount; }
     public Integer getSeenAnswerCount() { return seenAnswerCount; }
     public void setSeenAnswerCount(Integer seenAnswerCount) { this.seenAnswerCount = seenAnswerCount; }
+    public Integer getWrongCount() { return wrongCount; }
+    public void setWrongCount(Integer wrongCount) { this.wrongCount = wrongCount; }
     public LocalDateTime getLastSeenAt() { return lastSeenAt; }
     public void setLastSeenAt(LocalDateTime lastSeenAt) { this.lastSeenAt = lastSeenAt; }
     public LocalDateTime getNextReviewAt() { return nextReviewAt; }

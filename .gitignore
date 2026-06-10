@@ -1,2 +1,5 @@
 # Local-only learning notes (personal, not part of the project)
 docs/learning/
+
+# Local cache of official handbook text (quote backfill working data)
+docs-cache/
