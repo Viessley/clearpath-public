@@ -4,6 +4,7 @@ import {
   getDailySession, composeDailyQueue, dailyTagline, getDailyBadge,
   DAILY_GROUP_SIZE,
 } from '../../utils/dailySession'
+import { getAttemptLog } from '../../utils/attemptLog'
 
 // ── Thin SVG icons (match the app's stroke icon language) ────────────────
 function MedalIc({ size = 12 }) {
@@ -45,6 +46,7 @@ export default function DailyPracticeCard() {
   const [badge]   = useState(() => getDailyBadge())
   const [busy, setBusy]   = useState(null)
   const [error, setError] = useState(false)
+  const [hasHistory]      = useState(() => getAttemptLog().length > 0)
 
   async function start(group) {
     if (busy) return
@@ -123,6 +125,17 @@ export default function DailyPracticeCard() {
         <p style={{ margin: '7px 0 0', fontSize: 10, color: 'var(--text-muted)', textAlign: 'center' }}>
           Couldn't load questions — check your connection and tap again.
         </p>
+      )}
+      {hasHistory && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+          <button onClick={() => navigate('/feedback')}
+            style={{
+              background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+              fontSize: 10.5, fontWeight: 700, color: '#5B8EA8',
+            }}>
+            Coach's feedback →
+          </button>
+        </div>
       )}
     </div>
   )

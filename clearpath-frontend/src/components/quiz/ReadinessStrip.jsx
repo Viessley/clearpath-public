@@ -117,6 +117,24 @@ export default function ReadinessStrip() {
               Nothing stands out yet — keep practising and patterns will show here.
             </p>
           )}
+          <button
+            onClick={() => navigate('/feedback')}
+            style={{
+              marginTop: 9, width: '100%',
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              background: 'var(--bg-page)', border: 'none', borderRadius: 10,
+              padding: '8px 11px', cursor: 'pointer',
+            }}>
+            <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-primary)' }}>
+              Read my coach's feedback
+            </span>
+            <span style={{ color: 'var(--text-muted)' }}>
+              <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="9,6 15,12 9,18" />
+              </svg>
+            </span>
+          </button>
           {drillCount > 0 && (
             <button
               onClick={goSecondLook}
