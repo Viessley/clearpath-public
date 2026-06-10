@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react'
 import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
+import ReadinessStrip from '../components/quiz/ReadinessStrip'
 import { getAllProgress, normalizeBackendProgress, TOPIC_TOTALS } from '../utils/studyProgress'
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
@@ -369,44 +370,8 @@ export default function StudyModePage() {
           <ProgressRing done={doneTopics} total={TOTAL_TOPICS} />
         </div>
 
-        {/* ── Mock G1 Test entry ── */}
-        <button
-          onClick={() => navigate('/mock-test')}
-          style={{
-            width: '100%', textAlign: 'left', cursor: 'pointer',
-            borderRadius: 16,
-            border: '1.5px solid var(--accent)',
-            backgroundColor: 'var(--bg-card)',
-            padding: '12px 14px',
-            display: 'flex', alignItems: 'center', gap: 10,
-          }}>
-          <div style={{
-            width: 38, height: 38, borderRadius: 12, flexShrink: 0,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            background: 'var(--bg-accent)', color: 'var(--accent)',
-          }}>
-            <Ic size={20}><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5" /><path d="M9 2h6" /></Ic>
-          </div>
-          <div style={{ flex: 1 }}>
-            <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.3 }}>
-              Mock G1 Test
-              <span style={{
-                marginLeft: 7, fontSize: 9, fontWeight: 700,
-                color: '#fff', background: 'var(--accent)',
-                padding: '2px 7px', borderRadius: 99,
-                verticalAlign: 'middle',
-              }}>
-                30 min
-              </span>
-            </p>
-            <p style={{ margin: 0, fontSize: 10.5, color: 'var(--text-muted)', lineHeight: 1.4 }}>
-              40 questions · 20 signs + 20 rules · 80% per section to pass
-            </p>
-          </div>
-          <span style={{ color: 'var(--accent)', flexShrink: 0 }}>
-            <Ic size={15}><polyline points="9,6 15,12 9,18" /></Ic>
-          </span>
-        </button>
+        {/* ── Readiness strip: how far am I from passing? ── */}
+        <ReadinessStrip />
 
         {CATEGORIES.map(cat => {
           const isOpen  = openIds.has(cat.id)
