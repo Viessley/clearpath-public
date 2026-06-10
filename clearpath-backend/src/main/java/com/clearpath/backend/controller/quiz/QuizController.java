@@ -34,6 +34,20 @@ public class QuizController {
                 .toList();
     }
 
+    // Curated mock G1 set — 40 questions, signs first (positions 1-20), rules after
+    @GetMapping("/mock-set/{setNo}")
+    public List<QuizQuestionResponse> getMockSet(@PathVariable int setNo) {
+        return quizService.getMockSet(setNo).stream()
+                .map(QuizQuestionResponse::from)
+                .toList();
+    }
+
+    // Available mock sets — { setNo: questionCount }
+    @GetMapping("/mock-sets")
+    public Map<Integer, Integer> getMockSets() {
+        return quizService.getMockSetCounts();
+    }
+
     // Submit answer
     @PostMapping("/answer")
     public AnswerResponse submitAnswer(@RequestBody SubmitAnswerRequest request) {

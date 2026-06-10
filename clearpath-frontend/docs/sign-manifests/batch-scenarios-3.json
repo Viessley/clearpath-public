@@ -1,0 +1,152 @@
+[
+  {
+    "file": "acceleration-lane.svg",
+    "title": "Merging from an Acceleration Lane",
+    "topicTag": "scenario_freeway",
+    "handbookChapter": "Freeway Driving",
+    "q1": {
+      "question": "In the image, car A is on a freeway entrance ramp with traffic in the nearest lane. What should the driver of car A do?",
+      "a": "Stop at the end of the ramp and wait for the freeway lane to be completely empty",
+      "b": "Use the acceleration lane to match freeway speed and merge into the gap",
+      "c": "Merge at a slow, careful speed so freeway drivers have more time to react to car A",
+      "d": "Sound the horn and enter the freeway, since merging traffic always has the right-of-way",
+      "correct": "b",
+      "explanation": "The acceleration lane lets you speed up to match freeway traffic and blend smoothly into a gap. Stopping or merging slowly is dangerous because it forces a large speed difference, and merging traffic must yield to vehicles already on the freeway."
+    }
+  },
+  {
+    "file": "deceleration-lane.svg",
+    "title": "Exiting Using the Deceleration Lane",
+    "topicTag": "scenario_freeway",
+    "handbookChapter": "Freeway Driving",
+    "q1": {
+      "question": "Car A in the image plans to take the exit ahead. When should the driver begin slowing down?",
+      "a": "While still in the freeway lane, well before reaching the deceleration lane",
+      "b": "Right away, by braking firmly in the freeway lane so the exit speed is reached early",
+      "c": "Only after moving fully into the deceleration lane, then slow down on the ramp",
+      "d": "There is no need to slow down, since exit ramps are posted at freeway speed",
+      "correct": "c",
+      "explanation": "Keep up with freeway traffic until you are in the deceleration lane, then slow to the ramp's advisory speed. Braking on the freeway itself creates a dangerous speed difference with traffic behind you."
+    }
+  },
+  {
+    "file": "blind-spot-lane-change.svg",
+    "title": "Blind Spot Before a Lane Change",
+    "topicTag": "scenario_lane_change",
+    "handbookChapter": "Changing Positions",
+    "q1": {
+      "question": "In the image, car A wants to move into the right lane, but car B is in A's right-rear blind spot. What should the driver of car A do?",
+      "a": "Check mirrors, do a shoulder check, and wait until B is clear before moving over",
+      "b": "Rely on the side mirror alone, since a properly adjusted mirror shows every vehicle",
+      "c": "Signal and change lanes immediately, because the signal requires car B to slow down",
+      "d": "Speed up sharply and cut in front of B before it can move into the open space ahead",
+      "correct": "a",
+      "explanation": "Mirrors leave blind spots over your shoulders. Before any lane change you must check your mirrors, signal, and do a shoulder check to the side you are moving toward. Since B is in the blind spot, A must wait until it is clear."
+    }
+  },
+  {
+    "file": "passing-solid-line.svg",
+    "title": "No Passing on a Solid Line",
+    "topicTag": "scenario_passing",
+    "handbookChapter": "Changing Positions",
+    "q1": {
+      "question": "In the image, car A is behind slow truck B on a road with a solid yellow centre line, and car C is coming the other way. May car A pass the truck?",
+      "a": "Yes, as long as A finishes the pass before oncoming car C gets dangerously close",
+      "b": "Yes, because slow-moving trucks are required by law to let faster traffic pass them",
+      "c": "Yes, but only if A flashes its headlights to warn the truck driver before pulling out",
+      "d": "No — the solid line shows passing is unsafe here, and car C is oncoming as well",
+      "correct": "d",
+      "explanation": "A solid line at the left of your lane means it is unsafe to pass there. With car C oncoming, crossing the centre line to pass would be both prohibited and dangerous. A should stay behind the truck until a safe, legal passing zone appears."
+    }
+  },
+  {
+    "file": "passing-cyclist.svg",
+    "title": "Passing a Cyclist Safely",
+    "topicTag": "scenario_passing",
+    "handbookChapter": "Sharing the Road",
+    "q1": {
+      "question": "Car A in the image is about to pass cyclist B. How much space must the driver leave between the vehicle and the cyclist?",
+      "a": "At least one metre, moving left in or out of the lane when safe to do so",
+      "b": "About half a metre, which is enough room as long as A passes the cyclist quickly",
+      "c": "No set distance, as long as the driver honks first so the cyclist can move right",
+      "d": "At least three metres at all times, even if that forces A fully off the roadway",
+      "correct": "a",
+      "explanation": "Ontario law requires drivers to keep a distance of at least one metre when passing a cyclist, where practical. Slow down, leave the metre of space, and only return to your normal position once well past the cyclist. Honking is not a substitute for space."
+    }
+  },
+  {
+    "file": "move-over-law.svg",
+    "title": "Move Over for Stopped Emergency Vehicles",
+    "topicTag": "scenario_emergency",
+    "handbookChapter": "Dealing With Emergencies",
+    "q1": {
+      "question": "In the image, emergency vehicle E is stopped on the right shoulder with its lights flashing. What must the driver of car A do?",
+      "a": "Maintain speed but steer slightly left within the lane to give the workers room",
+      "b": "Come to a complete stop beside the emergency vehicle until it leaves the shoulder",
+      "c": "Slow down, and move over into the left lane if it can be done safely",
+      "d": "Change lanes only if workers are visible outside of the stopped emergency vehicle",
+      "correct": "c",
+      "explanation": "Ontario's move-over law requires you to slow down and pass with caution when approaching a stopped emergency or tow vehicle with flashing lights. On a multi-lane road you must also move into another lane if it can be done safely."
+    }
+  },
+  {
+    "file": "siren-behind.svg",
+    "title": "Emergency Vehicle Approaching with Siren",
+    "topicTag": "scenario_emergency",
+    "handbookChapter": "Dealing With Emergencies",
+    "q1": {
+      "question": "In the image, emergency vehicle E is approaching car A from behind with its siren and lights on. What should the driver of car A do?",
+      "a": "Speed up and stay ahead of the emergency vehicle until the next intersection",
+      "b": "Pull as close as possible to the right edge of the road and stop",
+      "c": "Stop immediately in the travel lane so the emergency vehicle can drive around",
+      "d": "Continue at the same speed, since only oncoming traffic is required to pull over",
+      "correct": "b",
+      "explanation": "When an emergency vehicle approaches with lights or siren on, traffic in both directions must pull as close as possible to the right edge of the roadway, clear of intersections, and stop until it has passed. Stopping in the middle of the lane blocks its path."
+    }
+  },
+  {
+    "file": "parking-uphill-curb.svg",
+    "title": "Parking Uphill with a Curb",
+    "topicTag": "scenario_parking",
+    "handbookChapter": "Parking Along Roadways",
+    "q1": {
+      "question": "Car A in the image is parked facing uphill next to a curb. Which way should the front wheels be turned, as shown?",
+      "a": "Toward the curb, so the curb can stop the car if it starts rolling backwards",
+      "b": "Kept perfectly straight, with the parking brake doing all of the holding work",
+      "c": "It does not matter which way, as long as the transmission is left in gear",
+      "d": "Away from the curb, so a rolling car would catch against the curb",
+      "correct": "d",
+      "explanation": "Facing uphill with a curb, turn your front wheels away from the curb (toward the road). If the car rolls back, the front wheel catches on the curb and stops it. Always set the parking brake as well, but wheel position is your backup."
+    }
+  },
+  {
+    "file": "parking-downhill-curb.svg",
+    "title": "Parking Downhill with a Curb",
+    "topicTag": "scenario_parking",
+    "handbookChapter": "Parking Along Roadways",
+    "q1": {
+      "question": "Car A in the image is parked facing downhill next to a curb. Which way should the front wheels be turned, as shown?",
+      "a": "Away from the curb, pointing out toward the middle of the road it is parked on",
+      "b": "Straight ahead, because the parking brake alone is enough on any downhill slope",
+      "c": "Toward the curb, so the curb blocks the front wheel if the car rolls",
+      "d": "Either way is fine downhill, since gravity pulls the car away from the roadway",
+      "correct": "c",
+      "explanation": "Facing downhill, turn your front wheels toward the curb. If the brakes fail or the car rolls, the front wheel rests against the curb and keeps the car from rolling into traffic. Set the parking brake as well."
+    }
+  },
+  {
+    "file": "fire-hydrant-parking.svg",
+    "title": "Parking Near a Fire Hydrant",
+    "topicTag": "scenario_parking",
+    "handbookChapter": "Parking Along Roadways",
+    "q1": {
+      "question": "In the image, car A wants to park just short of a fire hydrant. How far from the hydrant must a parked vehicle stay?",
+      "a": "At least three metres — parking closer to a hydrant is prohibited",
+      "b": "At least one metre, so firefighters can still reach over the parked vehicle",
+      "c": "There is no rule about hydrants, as long as the car is touching the curb",
+      "d": "At least ten metres on either side, the same distance required at corners",
+      "correct": "a",
+      "explanation": "You must not park within three metres of a fire hydrant. Firefighters need clear space to connect hoses quickly. If A cannot leave at least three metres, the driver must find another spot."
+    }
+  }
+]

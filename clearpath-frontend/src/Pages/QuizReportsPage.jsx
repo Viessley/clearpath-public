@@ -103,7 +103,7 @@ export default function QuizReportsPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-sm" style={{ color: 'var(--text-primary)' }}>
-                          G1 Quiz · {formatDate(r.date)} · Run #{r.runOfDay} · {reportArea(r)} · {r.score}/{r.total} ({pct}%)
+                          G1 Quiz · {formatDate(r.date)} · Run #{r.runOfDay} · {reportArea(r)}{r.mode === 'mock' && r.setNo != null ? ` · Set ${r.setNo}` : ''} · {r.score}/{r.total} ({pct}%)
                         </p>
                         <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
                           {r.mode === 'mock' ? '🏆 Mock Test' : r.mode === 'quickfire' ? '⚡ QuickFire' : '👁 Study Mode'}

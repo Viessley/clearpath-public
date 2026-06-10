@@ -1,0 +1,152 @@
+[
+  {
+    "file": "uncontrolled-t-intersection.svg",
+    "title": "Uncontrolled T-Intersection",
+    "topicTag": "scenario_intersection",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "In this situation, who must yield the right-of-way?",
+      "a": "B must yield, because A is approaching from B's right",
+      "b": "A must yield to all traffic on the through road",
+      "c": "Whoever arrives at the intersection second must yield",
+      "d": "Neither; both may continue through with normal caution",
+      "correct": "b",
+      "explanation": "At an uncontrolled T-intersection, the driver on the road that ends must yield to all traffic on the through road."
+    }
+  },
+  {
+    "file": "left-turn-oncoming.svg",
+    "title": "Left Turn With Oncoming Traffic",
+    "topicTag": "scenario_intersection",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "A wants to turn left at this intersection. What must A do?",
+      "a": "Turn quickly before B reaches the intersection",
+      "b": "Proceed first, since left-turning vehicles have priority",
+      "c": "Yield to B and turn only when the way is clear",
+      "d": "Stop and wait for B to wave A through the turn",
+      "correct": "c",
+      "explanation": "A driver turning left must yield to oncoming traffic and complete the turn only when it can be made safely."
+    }
+  },
+  {
+    "file": "green-light-blocked.svg",
+    "title": "Green Light but Intersection Blocked",
+    "topicTag": "scenario_intersection",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "The light is green for A, but traffic is stopped ahead. What should A do?",
+      "a": "Wait, and enter only when A can fully clear it",
+      "b": "Enter slowly, since a green light means A may proceed",
+      "c": "Enter and stop in the intersection until traffic moves",
+      "d": "Sound the horn and edge forward to move the queue along",
+      "correct": "a",
+      "explanation": "Even on a green light, you must not enter an intersection unless you can clear it completely. Blocking an intersection is illegal and dangerous."
+    }
+  },
+  {
+    "file": "emergency-vehicle-intersection.svg",
+    "title": "Emergency Vehicle Approaching From Behind",
+    "topicTag": "scenario_emergency",
+    "handbookChapter": "Dealing With Emergencies",
+    "q1": {
+      "question": "An emergency vehicle with flashing lights is approaching A from behind. What must A do?",
+      "a": "Speed up to stay well ahead of the emergency vehicle",
+      "b": "Stop immediately in the lane, right where A is now",
+      "c": "Stop inside the next intersection to leave the lane open",
+      "d": "Pull to the right, clear of the intersection, and stop",
+      "correct": "d",
+      "explanation": "You must pull as close as possible to the right side of the road and stop, but never stop within an intersection — clear it first."
+    }
+  },
+  {
+    "file": "pedestrian-crossover.svg",
+    "title": "Pedestrian Crossover (PXO)",
+    "topicTag": "scenario_pedestrian",
+    "handbookChapter": "Sharing the Road",
+    "q1": {
+      "question": "A pedestrian is partway across the crossover. When may A drive through?",
+      "a": "As soon as the pedestrian has cleared the half of the road A is driving on",
+      "b": "Only after the pedestrian has completely crossed the road",
+      "c": "Once A has slowed down and the pedestrian has made eye contact",
+      "d": "Right away, if A steers carefully behind the pedestrian",
+      "correct": "b",
+      "explanation": "At pedestrian crossovers, drivers must yield the whole roadway and wait until pedestrians have completely crossed before proceeding."
+    }
+  },
+  {
+    "file": "four-way-stop-three-cars.svg",
+    "title": "All-Way Stop With Three Vehicles",
+    "topicTag": "scenario_intersection",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "B stopped first, then A, then C. Who goes through first?",
+      "a": "B, the first vehicle to come to a complete stop",
+      "b": "A, because A is on the busier of the two roads",
+      "c": "C, because C is approaching from the opposite side",
+      "d": "A and C should go through together, then B follows",
+      "correct": "a",
+      "explanation": "At an all-way stop, the first vehicle to come to a complete stop should be the first to go. B stopped first, so B goes first."
+    }
+  },
+  {
+    "file": "traffic-lights-out.svg",
+    "title": "Traffic Lights Not Working",
+    "topicTag": "scenario_intersection",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "The traffic lights are completely dark. How should A and B proceed?",
+      "a": "The vehicle on the wider main road may go through first",
+      "b": "Both should continue through slowly without stopping",
+      "c": "Treat the intersection as an all-way stop",
+      "d": "Wait for a police officer to arrive and direct traffic",
+      "correct": "c",
+      "explanation": "When traffic signals are not working at all, treat the intersection as an all-way stop: stop fully, then proceed in order of arrival."
+    }
+  },
+  {
+    "file": "yellow-light-decision.svg",
+    "title": "Yellow Light Decision",
+    "topicTag": "scenario_intersection",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "The light turns yellow as A approaches with room to stop. What should A do?",
+      "a": "Speed up to get through before the light turns red",
+      "b": "Continue at the same speed through the intersection",
+      "c": "Stop only if other vehicles are already waiting there",
+      "d": "Stop at the stop line, since A can do so safely",
+      "correct": "d",
+      "explanation": "A yellow light means stop if you can do so safely. With room to stop, A must stop at the stop line rather than drive through."
+    }
+  },
+  {
+    "file": "school-crossing-guard.svg",
+    "title": "School Crossing Guard",
+    "topicTag": "scenario_pedestrian",
+    "handbookChapter": "Sharing the Road",
+    "q1": {
+      "question": "A crossing guard is displaying a stop paddle. When may A proceed?",
+      "a": "When the children and guard have all left the road",
+      "b": "As soon as the children reach the middle of the road",
+      "c": "Once the guard's half of the roadway looks clear to A",
+      "d": "After slowing down and checking both ways for children",
+      "correct": "a",
+      "explanation": "You must stop for a crossing guard's stop sign and remain stopped until all pedestrians, including the guard, have completely cleared the road."
+    }
+  },
+  {
+    "file": "right-on-red-pedestrian.svg",
+    "title": "Right Turn on Red With Pedestrian",
+    "topicTag": "scenario_pedestrian",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "A wants to turn right at the red light. What must A do?",
+      "a": "Wait for the green, since right turns on red are never allowed",
+      "b": "Slow down, then turn if the pedestrian is walking away",
+      "c": "Stop fully, yield to the pedestrian, then turn when clear",
+      "d": "Turn behind the pedestrian after sounding the horn",
+      "correct": "c",
+      "explanation": "Unless a sign prohibits it, you may turn right on red only after a complete stop and after yielding to pedestrians and traffic."
+    }
+  }
+]

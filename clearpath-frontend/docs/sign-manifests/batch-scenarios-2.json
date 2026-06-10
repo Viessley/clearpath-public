@@ -1,0 +1,161 @@
+[
+  {
+    "file": "roundabout-entry.svg",
+    "title": "Entering a roundabout",
+    "topicTag": "scenario_roundabout",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "You are car A at the yield line and car B is already driving around the roundabout. What should you do?",
+      "a": "Enter quickly so B can adjust speed behind you",
+      "b": "Yield to B and enter only when there is a safe gap",
+      "c": "Stop completely and wait for the roundabout to be empty",
+      "d": "Sound your horn and proceed because entering traffic has priority",
+      "correct": "b",
+      "explanation": "Traffic already circulating in a roundabout has the right-of-way. Slow or stop at the yield line and enter to the right only when there is a safe gap in the circulating traffic."
+    }
+  },
+  {
+    "file": "roundabout-exit.svg",
+    "title": "Exiting a roundabout",
+    "topicTag": "scenario_roundabout",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "You are car A and want to leave the roundabout at the next exit. When should you signal right?",
+      "a": "Before you enter the roundabout, then leave the signal on",
+      "b": "Only after your front wheels are in the exit lane",
+      "c": "There is no need to signal when leaving a roundabout",
+      "d": "As you pass the exit just before yours",
+      "correct": "d",
+      "explanation": "Signal right as you pass the exit before the one you intend to use. This tells drivers waiting to enter that you are leaving the roundabout."
+    }
+  },
+  {
+    "file": "roundabout-lane-choice.svg",
+    "title": "Choosing a lane in a two-lane roundabout",
+    "topicTag": "scenario_roundabout",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "You are car A approaching a two-lane roundabout and you plan to turn left. Which lane should you use?",
+      "a": "The left lane, as the painted arrows show",
+      "b": "The right lane, because all traffic keeps right",
+      "c": "Either lane, since both circle the same island",
+      "d": "Straddle both lanes so no one can pass you",
+      "correct": "a",
+      "explanation": "Choose your lane before entering a multi-lane roundabout just as at any intersection: use the left lane to turn left or go straight where marked, and the right lane to turn right or go straight."
+    }
+  },
+  {
+    "file": "right-turn-bike-lane.svg",
+    "title": "Right turn across a bike lane",
+    "topicTag": "scenario_right_turn",
+    "handbookChapter": "Sharing the Road",
+    "q1": {
+      "question": "You are car A turning right and cyclist B is coming up beside you in the bike lane. What should you do?",
+      "a": "Speed up and complete the turn before the cyclist arrives",
+      "b": "Honk so the cyclist knows to stop and let you turn",
+      "c": "Shoulder check, yield to the cyclist, then turn",
+      "d": "Move into the bike lane early and block it while you wait",
+      "correct": "c",
+      "explanation": "Before turning right, check your mirrors and blind spot for cyclists. Yield to a cyclist going straight in the bike lane — never cut them off by racing or blocking them."
+    }
+  },
+  {
+    "file": "left-turn-correct-lane.svg",
+    "title": "Left turn into the correct lane",
+    "topicTag": "scenario_left_turn",
+    "handbookChapter": "Changing Directions",
+    "q1": {
+      "question": "You are car A turning left onto a street with two lanes in each direction. Which lane should you finish your turn in?",
+      "a": "The curb lane, so you are out of the way of faster traffic",
+      "b": "The lane just to the right of the centre line",
+      "c": "Whichever lane has the least traffic at that moment",
+      "d": "Either lane, as long as you signal while turning",
+      "correct": "b",
+      "explanation": "Complete a left turn in the lane immediately to the right of the centre line — the nearest legal lane. Once in that lane you may signal and move over when it is safe."
+    }
+  },
+  {
+    "file": "right-turn-correct-lane.svg",
+    "title": "Right turn into the correct lane",
+    "topicTag": "scenario_right_turn",
+    "handbookChapter": "Changing Directions",
+    "q1": {
+      "question": "You are car A turning right onto a street with two lanes in each direction. Which lane should you turn into?",
+      "a": "The lane beside the centre line to avoid parked cars",
+      "b": "Whichever lane lines up with where you exit later",
+      "c": "Either lane, because both go in your direction",
+      "d": "The right-hand lane closest to the curb",
+      "correct": "d",
+      "explanation": "A right turn should begin and end close to the right side of the road: turn into the right-hand lane nearest the curb, then change lanes later if you need to."
+    }
+  },
+  {
+    "file": "school-bus-undivided.svg",
+    "title": "School bus stopped on an undivided road",
+    "topicTag": "scenario_school_bus",
+    "handbookChapter": "Sharing the Road",
+    "q1": {
+      "question": "The school bus has its upper red lights flashing on this undivided road. Who must stop?",
+      "a": "Both car A behind the bus and oncoming car C",
+      "b": "Only car A, because it is travelling behind the bus",
+      "c": "Only car C, because it faces the bus's front door",
+      "d": "Neither car, if no children are visible on the road",
+      "correct": "a",
+      "explanation": "On a road without a median, traffic in BOTH directions must stop for a school bus with its upper red lights flashing, and wait until the lights stop flashing before moving."
+    },
+    "q2": {
+      "question": "You are car A approaching this stopped school bus from behind. How far back must you stop?",
+      "a": "At least 5 metres behind the bus",
+      "b": "At least 10 metres behind the bus",
+      "c": "At least 20 metres behind the bus",
+      "d": "Close enough to see the rear bumper",
+      "correct": "c",
+      "explanation": "When you approach a stopped school bus with red lights flashing from behind, you must stop at least 20 metres back. The fine for failing to stop is severe and includes demerit points."
+    }
+  },
+  {
+    "file": "school-bus-divided.svg",
+    "title": "School bus stopped on a divided road",
+    "topicTag": "scenario_school_bus",
+    "handbookChapter": "Sharing the Road",
+    "q1": {
+      "question": "The school bus is flashing its red lights on a road divided by a raised median. What must each driver do?",
+      "a": "Both A and C must stop until the lights stop flashing",
+      "b": "C must stop, but A may pass the bus on the left",
+      "c": "A must stop behind the bus; C may keep going",
+      "d": "Neither must stop because the bus is off to the side",
+      "correct": "c",
+      "explanation": "Traffic behind the bus must always stop. On a road divided by a median, oncoming traffic on the other side of the median is not required to stop, though drivers should still watch for children."
+    }
+  },
+  {
+    "file": "u-turn-visibility.svg",
+    "title": "U-turn near a hill crest",
+    "topicTag": "scenario_left_turn",
+    "handbookChapter": "Changing Directions",
+    "q1": {
+      "question": "You are car A and want to make a U-turn just below a hill crest. Is this a legal place to turn around?",
+      "a": "No — you must be able to see 150 m in both directions",
+      "b": "Yes, if you complete the turn in one smooth motion",
+      "c": "Yes, as long as you signal and check your mirrors first",
+      "d": "No — U-turns are never allowed outside intersections",
+      "correct": "a",
+      "explanation": "Never make a U-turn on a curve, near a hill crest, or anywhere you cannot see at least 150 metres in both directions. The hill hides oncoming traffic, so this U-turn is illegal and dangerous."
+    }
+  },
+  {
+    "file": "advance-green-left.svg",
+    "title": "Left turn on an advance green arrow",
+    "topicTag": "scenario_left_turn",
+    "handbookChapter": "Driving Through Intersections",
+    "q1": {
+      "question": "You are car A facing a green left-turn arrow, and oncoming car C is stopped. What should you do?",
+      "a": "Wait for the solid green light before starting your turn",
+      "b": "Turn left, still checking the intersection is clear",
+      "c": "Yield to C, since oncoming traffic always has priority",
+      "d": "Turn only if a police officer is directing traffic",
+      "correct": "b",
+      "explanation": "An advance green arrow gives you a protected left turn while oncoming traffic is held by a red light. Proceed with the turn, but still scan for pedestrians and any vehicle that might run the light."
+    }
+  }
+]

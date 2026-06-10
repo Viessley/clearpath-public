@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
-import { saveQuizReport, buildChapterBreakdown, buildSummary } from '../utils/quizReports'
+import { saveQuizReport, buildChapterBreakdown, buildSummary, getQuizReports } from '../utils/quizReports'
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
 const TEST_SECONDS = 30 * 60   // 30-minute overall countdown
@@ -21,8 +21,12 @@ export default function MockTestPage() {
   const [sections, setSections] = useState([])   // [{ key, name, short, questions }]
   const [loading, setLoading]   = useState(true)
 
-  // ── Flow: 'intro' (section intro screen) → 'test' … → 'results' ──
-  const [phase, setPhase]           = useState('intro')
+  // ── Curated sets: { "1": 40, ... } from /mock-sets, or null ⇒ fallback (random questions) ──
+  const [setCounts, setSetCounts] = useState(null)
+  const [setNo, setSetNo]         = useState(null)   // currently selected set number
+
+  // ── Flow: 'picker' (set picker) → 'intro' (section intro screen) → 'test' … → 'results' ──
+  const [phase, setPhase]           = useState('picker')
   const [secIndex, setSecIndex]     = useState(0)
   const [qIndex, setQIndex]         = useState(0)
   const [selected, setSelected]     = useState(null)
@@ -41,7 +45,7 @@ export default function MockTestPage() {
     ? parseInt(localStorage.getItem('userId'))
     : null
 
-  // ── Fetch both sections ──────────────────────────────────────────────
+  // ── Fallback: random 20+20 (used when /mock-sets is unavailable) ──────
   async function fetchSections() {
     setLoading(true)
     try {
@@ -69,7 +73,69 @@ export default function MockTestPage() {
     }
   }
 
-  useEffect(() => { fetchSections() }, [])
+  // ── Discover available curated sets; fall back to random mode on failure ──
+  useEffect(() => {
+    let cancelled = false
+    async function init() {
+      try {
+        const res = await fetch(`${API_BASE}/mock-sets`)
+        if (!res.ok) throw new Error(`mock-sets ${res.status}`)
+        const data = await res.json()
+        const keys = data && typeof data === 'object' ? Object.keys(data) : []
+        if (keys.length === 0) throw new Error('no sets')
+        if (cancelled) return
+        setSetCounts(data)
+        setPhase('picker')
+        setLoading(false)
+      } catch (e) {
+        // Backend without set endpoints → old behaviour: random 20+20, no picker
+        if (cancelled) return
+        setSetCounts(null)
+        setPhase('intro')
+        fetchSections()
+      }
+    }
+    init()
+    return () => { cancelled = true }
+  }, [])
+
+  // ── Reset all per-attempt test state ──────────────────────────────────
+  function resetTestState() {
+    setSecIndex(0); setQIndex(0)
+    setSelected(null); setAnswers({})
+    setTimedOut(false)
+    setSecondsLeft(TEST_SECONDS); setTimerOn(false)
+    setReportState('offer')
+    testStartRef.current = null
+  }
+
+  // ── Load one curated set and enter the Section A intro flow ──────────
+  async function loadSet(n) {
+    setLoading(true)
+    resetTestState()
+    try {
+      const res = await fetch(`${API_BASE}/mock-set/${n}`)
+      if (!res.ok) throw new Error(`mock-set ${res.status}`)
+      const qs = await res.json()
+      const list  = Array.isArray(qs) ? qs : []
+      const signs = list.filter(q => q.type === 'road_sign')
+      const rules = list.filter(q => q.type !== 'road_sign')   // road_rule + scenario
+      const next = [
+        { key: 'signs', name: 'Section A: Road Signs',        short: 'Signs', questions: signs },
+        { key: 'rules', name: 'Section B: Rules of the Road', short: 'Rules', questions: rules },
+      ].filter(s => s.questions.length > 0)
+      setSections(next)
+      setSetNo(n)
+      setPhase(next.length > 0 ? 'intro' : 'picker')
+    } catch (e) {
+      console.error(e)
+      setSections([])
+      setSetNo(n)
+      setPhase('intro')   // shows the "no questions" screen with a way back
+    } finally {
+      setLoading(false)
+    }
+  }
 
   // ── Preload sign images up front (same approach as QuizPage) ──
   useEffect(() => {
@@ -149,15 +215,24 @@ export default function MockTestPage() {
     }
   }
 
+  // "Try again": curated mode → back to the set picker; fallback mode → refetch random questions
   function restart() {
-    setSections([]); setPhase('intro')
-    setSecIndex(0); setQIndex(0)
-    setSelected(null); setAnswers({})
-    setTimedOut(false)
-    setSecondsLeft(TEST_SECONDS); setTimerOn(false)
-    setReportState('offer')
-    testStartRef.current = null
-    fetchSections()
+    resetTestState()
+    if (setCounts) {
+      setSections([])
+      setSetNo(null)
+      setPhase('picker')
+    } else {
+      setSections([])
+      setPhase('intro')
+      fetchSections()
+    }
+  }
+
+  // "Retry this set": rerun the same curated set (questions already in state)
+  function retrySameSet() {
+    resetTestState()
+    setPhase('intro')
   }
 
   // ── Screens ───────────────────────────────────────────────────────────
@@ -169,11 +244,78 @@ export default function MockTestPage() {
     </Shell>
   )
 
+  // ── Set picker (curated mode only) ────────────────────────────────────
+  if (phase === 'picker' && setCounts) {
+    const setNos = Object.keys(setCounts).map(Number).filter(n => !Number.isNaN(n)).sort((a, b) => a - b)
+    const mockReports = getQuizReports().filter(r => r.mode === 'mock' && r.setNo != null)
+
+    function setStatus(n) {
+      const attempts = mockReports.filter(r => Number(r.setNo) === n)
+      if (attempts.length === 0) return { attempted: false }
+      const best = attempts.reduce((b, r) => (r.score > b.score ? r : b), attempts[0])
+      const reportPassed = (r) => Array.isArray(r.sections) && r.sections.length > 0
+        ? r.sections.every(s => s.passed)
+        : (r.accuracy != null ? r.accuracy >= 80 : (r.total > 0 && (r.score / r.total) * 100 >= 80))
+      return { attempted: true, bestScore: best.score, bestTotal: best.total, passed: attempts.some(reportPassed) }
+    }
+
+    return (
+      <Shell>
+        <div className="flex-1 flex flex-col px-4 pt-20 pb-32 gap-5">
+          <div className="text-center">
+            <div style={{ fontSize: 44 }}>🏆</div>
+            <h1 className="text-xl font-bold mt-1" style={{ color: 'var(--text-primary)' }}>Mock G1 Test</h1>
+            <p className="text-sm mt-1 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              40 questions per set — 20 signs + 20 rules. You need 80% in each section to pass. ⏱ 30 minutes.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            {setNos.map(n => {
+              const st = setStatus(n)
+              return (
+                <button key={n} onClick={() => loadSet(n)}
+                  className="rounded-2xl p-4 text-left flex flex-col gap-1.5 active:opacity-75 transition-opacity"
+                  style={{
+                    backgroundColor: 'var(--bg-card)',
+                    border: `2px solid ${st.passed ? '#10b981' : 'var(--border-color)'}`,
+                  }}>
+                  <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Set {n}</p>
+                  {st.attempted ? (
+                    <>
+                      <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+                        Best: {st.bestScore}/{st.bestTotal}
+                      </p>
+                      {st.passed && (
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full self-start"
+                          style={{ backgroundColor: '#d1fae5', color: '#065f46' }}>
+                          PASSED ✓
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Not started</p>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+
+          <button onClick={() => navigate('/study-mode')}
+            className="w-full py-3 rounded-xl font-semibold text-sm"
+            style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--border-color)', color: 'var(--text-primary)' }}>
+            ← Back to Study Mode
+          </button>
+        </div>
+      </Shell>
+    )
+  }
+
   if (sections.length === 0) return (
     <Shell>
       <div className="flex-1 flex flex-col items-center justify-center px-6 gap-4 text-center">
         <p style={{ color: 'var(--text-muted)' }}>No questions available right now. Try again in a moment.</p>
-        <button onClick={() => navigate('/study-mode')}
+        <button onClick={() => (setCounts ? setPhase('picker') : navigate('/study-mode'))}
           className="px-5 py-2.5 rounded-xl text-sm font-semibold"
           style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
           ← Back
@@ -206,7 +348,9 @@ export default function MockTestPage() {
     const sectionLine     = 'Mock G1 sections: ' + sectionResults
       .map(s => `${s.short} ${s.score}/${s.total} (${s.passed ? 'pass' : 'fail'})`)
       .join(', ') + ` — overall ${passed ? 'PASS' : 'FAIL'}.`
-    const reportSummary   = `${sectionLine} ${baseSummary}`
+    const reportSummary   = setNo != null
+      ? `Mock Test · Set ${setNo} · ${sectionLine} ${baseSummary}`
+      : `${sectionLine} ${baseSummary}`
 
     function handleSaveReport() {
       const durationSec = testStartRef.current
@@ -214,6 +358,7 @@ export default function MockTestPage() {
         : null
       saveQuizReport({
         mode: 'mock', type: 'mock_g1', topicTag: null,
+        setNo: setNo != null ? setNo : undefined,
         score: totalScore,
         total,
         accuracy: pct,
@@ -253,7 +398,7 @@ export default function MockTestPage() {
               {passed ? 'PASS' : 'FAIL'}
             </p>
             <p className="text-sm mt-1 font-medium" style={{ color: passed ? '#065f46' : '#991b1b' }}>
-              Overall {totalScore} / {total} ({pct}%)
+              {setNo != null ? `Set ${setNo} · ` : ''}Overall {totalScore} / {total} ({pct}%)
             </p>
             {timedOut && (
               <p className="text-xs mt-1 font-semibold" style={{ color: '#991b1b' }}>
@@ -383,8 +528,14 @@ export default function MockTestPage() {
 
           <button onClick={restart} className="w-full py-3 rounded-xl font-semibold text-sm"
             style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
-            Try again
+            {setCounts ? 'Try again — pick a set' : 'Try again'}
           </button>
+          {setCounts && setNo != null && (
+            <button onClick={retrySameSet} className="w-full py-3 rounded-xl font-semibold text-sm"
+              style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--accent)', color: 'var(--accent)' }}>
+              Retry this set (Set {setNo})
+            </button>
+          )}
           <button onClick={() => navigate('/study-mode')} className="w-full py-3 rounded-xl font-semibold text-sm"
             style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--border-color)', color: 'var(--text-primary)' }}>
             ← Back to Study Mode
@@ -468,10 +619,18 @@ export default function MockTestPage() {
 
         {/* Section + progress + timer + exit */}
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold px-2 py-1 rounded-full"
-            style={{ backgroundColor: 'var(--bg-accent)', color: 'var(--accent)' }}>
-            🏆 {sec.name}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-semibold px-2 py-1 rounded-full"
+              style={{ backgroundColor: 'var(--bg-accent)', color: 'var(--accent)' }}>
+              🏆 {sec.name}
+            </span>
+            {setNo != null && (
+              <span className="text-xs font-semibold px-2 py-1 rounded-full"
+                style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-color)', color: 'var(--text-muted)' }}>
+                Set {setNo}
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-3">
             <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
               {qIndex + 1} / {sec.questions.length}

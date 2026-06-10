@@ -130,6 +130,22 @@ public class QuizService {
         return questionRepository.count();
     }
 
+    // ── Mock test sets ────────────────────────────────────────────────────────
+
+    // Curated mock G1 sets: 40 questions each (20 signs + 20 rules), positions fixed in mock_set_questions
+    public List<QuizQuestion> getMockSet(int setNo) {
+        return questionRepository.findMockSet(setNo);
+    }
+
+    // { setNo: questionCount } — drives the set picker
+    public Map<Integer, Integer> getMockSetCounts() {
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (Object[] row : questionRepository.countMockSets()) {
+            counts.put(((Number) row[0]).intValue(), ((Number) row[1]).intValue());
+        }
+        return counts;
+    }
+
     // ── Topic Sessions ────────────────────────────────────────────────────────
 
     public void saveTopicSession(Long userId, String topicTag, int questionsSeen, int questionsTotal, int correctCount) {
