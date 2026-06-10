@@ -366,8 +366,13 @@ export default function StudyModePage() {
             </p>
           </div>
 
-          {/* Progress ring */}
-          <ProgressRing done={doneTopics} total={TOTAL_TOPICS} />
+          {/* Progress ring — how many of the topics below have been finished once */}
+          <div style={{ textAlign: 'center', flexShrink: 0 }}>
+            <ProgressRing done={doneTopics} total={TOTAL_TOPICS} />
+            <p style={{ margin: '1px 0 0', fontSize: 8.5, color: 'var(--text-muted)', lineHeight: 1.2 }}>
+              topics done
+            </p>
+          </div>
         </div>
 
         {/* ── Readiness strip: how far am I from passing? ── */}
