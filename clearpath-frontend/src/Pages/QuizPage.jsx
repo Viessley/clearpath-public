@@ -3,6 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import TopBar from "../components/layout/TopBar"
 import BottomBar from '../components/layout/BottomBar'
 import { recordAttempt, getFocusQuestions } from '../utils/quizStats'
+import { appendAttempt } from '../utils/attemptLog'
+import { getDailyQueue, markDailyDone } from '../utils/dailySession'
+import { getDrillSet } from '../utils/drillSet'
 import { saveSession, TOPIC_TOTALS } from '../utils/studyProgress'
 import { saveQuizReport, buildChapterBreakdown, buildSummary } from '../utils/quizReports'
 import DebriefCard from '../components/quiz/DebriefCard'
@@ -38,7 +41,11 @@ export default function QuizPage() {
   const type      = searchParams.get('type')     || null
   const topicTag  = searchParams.get('topicTag') || null
   const limit     = parseInt(searchParams.get('limit') || '10')
-  const drillFocus = searchParams.get('drill') === 'focus'
+  const drill     = searchParams.get('drill') || null
+  const drillFocus    = drill === 'focus'
+  const drillDaily    = drill === 'daily'
+  const drillMistakes = drill === 'mistakes'
+  const dailyGroup    = searchParams.get('group') || null
 
   const isQuickFire = mode === 'quickfire'
 
@@ -95,6 +102,20 @@ export default function QuizPage() {
         setLoading(false)
         return
       }
+      if (drillDaily) {
+        // Today's practice — queue composed and stored before navigating here
+        setQuestions(getDailyQueue(dailyGroup))
+        setLoading(false)
+        sessionStartRef.current = Date.now()
+        return
+      }
+      if (drillMistakes) {
+        // "Worth a second look" — questions that keep coming back, from qStats
+        setQuestions(getDrillSet())
+        setLoading(false)
+        sessionStartRef.current = Date.now()
+        return
+      }
       let url = `${API_BASE}/questions?limit=${limit}`
       if (userId)   url += `&userId=${userId}`
       if (type)     url += `&type=${type}`
@@ -147,6 +168,7 @@ export default function QuizPage() {
         recordTiming()
         postAnswer(q.id, '__timeout__')
         recordAttempt(q, true)
+        appendAttempt(q, false)
         addWrongToSession(q)
       }
       return
@@ -226,6 +248,7 @@ export default function QuizPage() {
     setIsCorrect(correct)
     recordTiming()
     recordAttempt(q, !correct)   // silently log to stats library
+    appendAttempt(q, correct)    // rolling log for the readiness estimate
 
     if (correct) {
       setScore(s => s + 1)
@@ -272,6 +295,7 @@ export default function QuizPage() {
     setFlashBg('red')
     recordTiming()
     recordAttempt(q, true)
+    appendAttempt(q, false)
     addWrongToSession(q)
     try {
       await fetch(`${API_BASE}/see-answer`, {
@@ -287,6 +311,10 @@ export default function QuizPage() {
     setFlashBg(null)
     if (currentIndex + 1 >= questions.length) {
       setFinished(true)
+      // Today's practice — write back done/score (best of day) and settle the badge
+      if (drillDaily && dailyGroup) {
+        markDailyDone(dailyGroup, score, questions.length)
+      }
       // Save topic session if this was a Study Mode run
       if (topicTag) {
         const totalInTopic = TOPIC_TOTALS[topicTag] || questions.length
@@ -363,6 +391,10 @@ export default function QuizPage() {
         <p style={{ color: "var(--text-muted)" }}>
           {drillFocus
             ? "Nothing flagged yet — keep practising and we'll spot the patterns."
+            : drillDaily
+            ? "Today's set isn't ready — go back and tap the card again."
+            : drillMistakes
+            ? "Nothing to revisit right now — your second-look list is empty."
             : "No questions available."}
         </p>
         <button onClick={() => navigate(-1)}

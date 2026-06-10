@@ -33,6 +33,7 @@ export function recordAttempt(q, wasWrong) {
     ...prev,
     attempts:    prev.attempts + 1,
     wrong:       prev.wrong + (wasWrong ? 1 : 0),
+    correctStreak: wasWrong ? 0 : (prev.correctStreak || 0) + 1,
     lastSeenAt:  Date.now(),
     lastWrongAt: wasWrong ? Date.now() : (prev.lastWrongAt || null),
     data:        snapQ(q),   // always keep latest snapshot

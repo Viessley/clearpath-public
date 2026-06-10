@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
 import { saveQuizReport, buildChapterBreakdown, buildSummary, getQuizReports } from '../utils/quizReports'
+import { appendAttempt } from '../utils/attemptLog'
 import DebriefCard from '../components/quiz/DebriefCard'
 
 // "b" -> "B. <full option text>"; null letter -> null
@@ -203,6 +204,7 @@ export default function MockTestPage() {
     const q   = sec.questions[qIndex]
     setAnswers(prev => ({ ...prev, [q.id]: selected }))
     postAnswer(q.id, selected)
+    appendAttempt(q, selected === q.correctOption)   // rolling log for the readiness estimate
     setSelected(null)
 
     if (qIndex + 1 < sec.questions.length) {
@@ -219,7 +221,7 @@ export default function MockTestPage() {
 
   function handleExit() {
     if (phase === 'results' || window.confirm('Exit the mock test? Your progress will be lost.')) {
-      navigate('/study-mode')
+      navigate('/')
     }
   }
 
@@ -315,10 +317,10 @@ export default function MockTestPage() {
             })}
           </div>
 
-          <button onClick={() => navigate('/study-mode')}
+          <button onClick={() => navigate('/')}
             className="w-full py-3 rounded-xl font-semibold text-sm"
             style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--border-color)', color: 'var(--text-primary)' }}>
-            ← Back to Study Mode
+            ← Back home
           </button>
         </div>
       </Shell>
@@ -329,7 +331,7 @@ export default function MockTestPage() {
     <Shell>
       <div className="flex-1 flex flex-col items-center justify-center px-6 gap-4 text-center">
         <p style={{ color: 'var(--text-muted)' }}>No questions available right now. Try again in a moment.</p>
-        <button onClick={() => (setCounts ? setPhase('picker') : navigate('/study-mode'))}
+        <button onClick={() => (setCounts ? setPhase('picker') : navigate('/'))}
           className="px-5 py-2.5 rounded-xl text-sm font-semibold"
           style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
           ← Back
@@ -536,9 +538,9 @@ export default function MockTestPage() {
               Retry this set (Set {setNo})
             </button>
           )}
-          <button onClick={() => navigate('/study-mode')} className="w-full py-3 rounded-xl font-semibold text-sm"
+          <button onClick={() => navigate('/')} className="w-full py-3 rounded-xl font-semibold text-sm"
             style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--border-color)', color: 'var(--text-primary)' }}>
-            ← Back to Study Mode
+            ← Back home
           </button>
 
         </div>
