@@ -1,0 +1,58 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- two-lane undivided road -->
+  <rect x="0" y="105" width="360" height="90" fill="#8E959E"/>
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="0" y1="108" x2="360" y2="108"/>
+    <line x1="0" y1="192" x2="360" y2="192"/>
+  </g>
+  <line x1="0" y1="150" x2="360" y2="150" stroke="#F2C200" stroke-width="4"/>
+  <!-- School bus: stopped, heading right (same direction as A), red lights flashing -->
+  <g>
+    <rect x="240" y="155" width="78" height="34" rx="6" fill="#F7B500" stroke="#B45309" stroke-width="1.5"/>
+    <!-- side window strips -->
+    <rect x="246" y="157.5" width="48" height="4" rx="2" fill="#1F2937" opacity="0.8"/>
+    <rect x="246" y="182.5" width="48" height="4" rx="2" fill="#1F2937" opacity="0.8"/>
+    <!-- windshield (front = right) -->
+    <rect x="300" y="160" width="10" height="24" rx="2" fill="#1F2937"/>
+    <text x="272" y="176" text-anchor="middle" font-size="8" font-weight="bold" fill="#1F2937">SCHOOL</text>
+    <!-- red flashers at roof corners (glow + light) -->
+    <g fill="#EF4444">
+      <circle cx="244" cy="159" r="6.5" opacity="0.35"/><circle cx="244" cy="159" r="3.5"/>
+      <circle cx="244" cy="185" r="6.5" opacity="0.35"/><circle cx="244" cy="185" r="3.5"/>
+      <circle cx="313" cy="159" r="6.5" opacity="0.35"/><circle cx="313" cy="159" r="3.5"/>
+      <circle cx="313" cy="185" r="6.5" opacity="0.35"/><circle cx="313" cy="185" r="3.5"/>
+    </g>
+  </g>
+  <!-- Car A (you, blue): stopped behind the bus -->
+  <g>
+    <rect x="130" y="157" width="52" height="30" rx="7" fill="#2563EB"/>
+    <rect x="163" y="161" width="11" height="22" rx="3" fill="#BFDBFE"/>
+    <polygon points="190,172 178,164 178,180" fill="#1E3A8A"/>
+    <circle cx="106" cy="172" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="106" y="177" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- Car C (red): oncoming, must also stop -->
+  <g>
+    <rect x="296" y="112" width="52" height="30" rx="7" fill="#DC2626"/>
+    <rect x="302" y="116" width="11" height="22" rx="3" fill="#FECACA"/>
+    <polygon points="288,127 300,119 300,135" fill="#7F1D1D"/>
+    <circle cx="322" cy="90" r="13" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+    <text x="322" y="95" text-anchor="middle" font-size="14" font-weight="bold" fill="#DC2626">C</text>
+  </g>
+  <!-- 20 m gap dimension -->
+  <g stroke="#1F2937" stroke-width="2">
+    <line x1="194" y1="198" x2="194" y2="216" stroke-dasharray="3 3"/>
+    <line x1="238" y1="198" x2="238" y2="216" stroke-dasharray="3 3"/>
+    <line x1="198" y1="216" x2="234" y2="216"/>
+  </g>
+  <g fill="#1F2937">
+    <polygon points="194,216 203,211 203,221"/>
+    <polygon points="238,216 229,211 229,221"/>
+  </g>
+  <text x="216" y="238" text-anchor="middle" font-size="12" font-weight="bold" fill="#1F2937">at least 20 m</text>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">School bus with red lights flashing on an undivided road</text>
+</svg>

@@ -1,0 +1,50 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- roads -->
+  <rect x="0" y="105" width="360" height="90" fill="#8E959E"/>
+  <rect x="135" y="0" width="90" height="300" fill="#8E959E"/>
+  <!-- edge lines -->
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="0" y1="108" x2="132" y2="108"/><line x1="228" y1="108" x2="360" y2="108"/>
+    <line x1="0" y1="192" x2="132" y2="192"/><line x1="228" y1="192" x2="360" y2="192"/>
+    <line x1="138" y1="0" x2="138" y2="105"/><line x1="138" y1="195" x2="138" y2="300"/>
+    <line x1="222" y1="0" x2="222" y2="105"/><line x1="222" y1="195" x2="222" y2="300"/>
+  </g>
+  <!-- centre lines (yellow), broken at intersection -->
+  <g stroke="#F2C200" stroke-width="4">
+    <line x1="0" y1="150" x2="130" y2="150"/><line x1="230" y1="150" x2="360" y2="150"/>
+    <line x1="180" y1="0" x2="180" y2="100"/><line x1="180" y1="200" x2="180" y2="300"/>
+  </g>
+  <!-- stop lines -->
+  <g stroke="#FFFFFF" stroke-width="6">
+    <line x1="135" y1="200" x2="178" y2="200"/>  <!-- southbound approach (bottom, going up) -->
+    <line x1="182" y1="100" x2="225" y2="100"/>  <!-- northbound approach (top, going down) -->
+    <line x1="130" y1="105" x2="130" y2="148"/>  <!-- from left going right: stops left of intersection, top half -->
+    <line x1="230" y1="152" x2="230" y2="195"/>  <!-- from right going left -->
+  </g>
+  <!-- stop signs (small octagons at corners) -->
+  <g fill="#C8102E">
+    <polygon points="124,86 132,86 138,92 138,100 132,106 124,106 118,100 118,92" stroke="#fff" stroke-width="2"/>
+    <polygon points="228,194 236,194 242,200 242,208 236,214 228,214 222,208 222,200" stroke="#fff" stroke-width="2"/>
+  </g>
+  <!-- Car A (you, blue): approaching from bottom, heading up -->
+  <g>
+    <rect x="186" y="208" width="30" height="52" rx="7" fill="#2563EB"/>
+    <rect x="190" y="216" width="22" height="11" rx="3" fill="#BFDBFE"/>
+    <polygon points="201,200 193,212 209,212" fill="#1E3A8A"/>
+    <circle cx="244" cy="234" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="244" y="239" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- Car B (red): approaching from left, heading right -->
+  <g>
+    <rect x="62" y="112" width="52" height="30" rx="7" fill="#DC2626"/>
+    <rect x="95" y="116" width="11" height="22" rx="3" fill="#FECACA"/>
+    <polygon points="122,127 110,119 110,135" fill="#7F1D1D"/>
+    <circle cx="88" cy="92" r="13" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+    <text x="88" y="97" text-anchor="middle" font-size="14" font-weight="bold" fill="#DC2626">B</text>
+  </g>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">A and B arrive at the all-way stop at the same time</text>
+</svg>

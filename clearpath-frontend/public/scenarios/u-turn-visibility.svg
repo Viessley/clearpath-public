@@ -1,0 +1,37 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- two-lane road, mid-block -->
+  <rect x="145" y="0" width="70" height="300" fill="#8E959E"/>
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="148.5" y1="0" x2="148.5" y2="300"/>
+    <line x1="211.5" y1="0" x2="211.5" y2="300"/>
+  </g>
+  <line x1="180" y1="0" x2="180" y2="300" stroke="#F2C200" stroke-width="4"/>
+  <!-- hill crest: hatched band, road beyond is hidden -->
+  <rect x="145" y="0" width="70" height="58" fill="#FFFFFF" opacity="0.45"/>
+  <g stroke="#4B5563" stroke-width="3">
+    <line x1="147" y1="72" x2="159" y2="58"/>
+    <line x1="161" y1="72" x2="173" y2="58"/>
+    <line x1="175" y1="72" x2="187" y2="58"/>
+    <line x1="189" y1="72" x2="201" y2="58"/>
+    <line x1="203" y1="72" x2="213" y2="60"/>
+  </g>
+  <line x1="145" y1="58" x2="215" y2="58" stroke="#4B5563" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="232" y="60" font-size="12" font-weight="bold" fill="#1F2937">hill crest</text>
+  <text x="232" y="76" font-size="11" fill="#1F2937">view blocked beyond</text>
+  <!-- A's intended U-turn path -->
+  <path d="M 197 164 L 197 130 A 17 17 0 0 0 163 130 L 163 165" fill="none" stroke="#1E3A8A" stroke-width="4" stroke-dasharray="8 7"/>
+  <polygon points="163,178 155,164 171,164" fill="#1E3A8A"/>
+  <!-- Car A (you, blue): mid-block, considering a U-turn -->
+  <g>
+    <rect x="182" y="170" width="30" height="52" rx="7" fill="#2563EB"/>
+    <rect x="186" y="178" width="22" height="11" rx="3" fill="#BFDBFE"/>
+    <polygon points="197,162 189,174 205,174" fill="#1E3A8A"/>
+    <circle cx="244" cy="196" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="244" y="201" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">A wants to make a U-turn just below a hill crest</text>
+</svg>

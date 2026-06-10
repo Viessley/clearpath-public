@@ -1,0 +1,52 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- multi-lane highway heading up: two lanes + right shoulder -->
+  <rect x="105" y="0" width="150" height="300" fill="#8E959E"/>
+  <!-- edge lines -->
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="108" y1="0" x2="108" y2="300"/>
+    <line x1="252" y1="0" x2="252" y2="300"/>
+    <line x1="210" y1="0" x2="210" y2="300"/>
+  </g>
+  <!-- dashed lane divider (same direction) -->
+  <line x1="159" y1="0" x2="159" y2="300" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="18 12"/>
+  <!-- Emergency vehicle E (red, flashing light bar): stopped on right shoulder -->
+  <g>
+    <rect x="216" y="62" width="30" height="52" rx="7" fill="#DC2626"/>
+    <rect x="220" y="70" width="22" height="11" rx="3" fill="#FECACA"/>
+    <polygon points="231,54 223,66 239,66" fill="#7F1D1D"/>
+    <rect x="220" y="85" width="11" height="7" rx="1" fill="#DC2626" stroke="#FFFFFF" stroke-width="1"/>
+    <rect x="231" y="85" width="11" height="7" rx="1" fill="#2563EB" stroke="#FFFFFF" stroke-width="1"/>
+    <circle cx="284" cy="88" r="13" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+    <text x="284" y="93" text-anchor="middle" font-size="14" font-weight="bold" fill="#DC2626">E</text>
+  </g>
+  <!-- hazard cones behind the emergency vehicle -->
+  <g fill="#F97316" stroke="#FFFFFF" stroke-width="1">
+    <polygon points="231,128 226,138 236,138"/>
+    <polygon points="229,150 224,160 234,160"/>
+    <polygon points="227,172 222,182 232,182"/>
+  </g>
+  <!-- Car B (gray): left lane behind, heading up -->
+  <g>
+    <rect x="121" y="222" width="30" height="52" rx="7" fill="#6B7280"/>
+    <rect x="125" y="230" width="22" height="11" rx="3" fill="#D1D5DB"/>
+    <polygon points="136,214 128,226 144,226" fill="#374151"/>
+    <circle cx="90" cy="248" r="13" fill="#FFFFFF" stroke="#6B7280" stroke-width="3"/>
+    <text x="90" y="253" text-anchor="middle" font-size="14" font-weight="bold" fill="#6B7280">B</text>
+  </g>
+  <!-- Car A (you, blue): right lane, heading up -->
+  <g>
+    <rect x="170" y="196" width="30" height="52" rx="7" fill="#2563EB"/>
+    <rect x="174" y="204" width="22" height="11" rx="3" fill="#BFDBFE"/>
+    <polygon points="185,188 177,200 193,200" fill="#1E3A8A"/>
+    <circle cx="216" cy="234" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="216" y="239" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- A slows and moves over to the left lane -->
+  <path d="M 183,184 C 176,150 150,130 140,92" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="6 5"/>
+  <polygon points="137,80 131,93 146,90" fill="#2563EB"/>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">Emergency vehicle E stopped ahead with lights flashing</text>
+</svg>

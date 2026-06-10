@@ -1,0 +1,47 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- two-lane two-way road -->
+  <rect x="135" y="0" width="90" height="300" fill="#8E959E"/>
+  <!-- edge lines -->
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="138" y1="0" x2="138" y2="300"/>
+    <line x1="222" y1="0" x2="222" y2="300"/>
+  </g>
+  <!-- SOLID yellow centre line: passing prohibited -->
+  <line x1="180" y1="0" x2="180" y2="300" stroke="#F2C200" stroke-width="4"/>
+  <!-- Car C (red): oncoming in the distance, heading down -->
+  <g>
+    <rect x="144" y="14" width="30" height="52" rx="7" fill="#DC2626"/>
+    <rect x="148" y="47" width="22" height="11" rx="3" fill="#FECACA"/>
+    <polygon points="159,74 151,62 167,62" fill="#7F1D1D"/>
+    <circle cx="112" cy="40" r="13" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+    <text x="112" y="45" text-anchor="middle" font-size="14" font-weight="bold" fill="#DC2626">C</text>
+  </g>
+  <!-- Truck B (gray, slow): ahead of A, heading up -->
+  <g>
+    <rect x="186" y="110" width="30" height="56" rx="4" fill="#6B7280"/>
+    <rect x="188" y="96" width="26" height="16" rx="4" fill="#4B5563"/>
+    <rect x="191" y="99" width="20" height="7" rx="2" fill="#D1D5DB"/>
+    <polygon points="201,88 193,98 209,98" fill="#374151"/>
+    <circle cx="248" cy="136" r="13" fill="#FFFFFF" stroke="#6B7280" stroke-width="3"/>
+    <text x="248" y="141" text-anchor="middle" font-size="14" font-weight="bold" fill="#6B7280">B</text>
+  </g>
+  <!-- Car A (you, blue): behind the truck, heading up -->
+  <g>
+    <rect x="186" y="200" width="30" height="52" rx="7" fill="#2563EB"/>
+    <rect x="190" y="208" width="22" height="11" rx="3" fill="#BFDBFE"/>
+    <polygon points="201,192 193,204 209,204" fill="#1E3A8A"/>
+    <circle cx="248" cy="226" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="248" y="231" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- crossed-out passing path -->
+  <path d="M 196,196 C 180,170 166,160 162,135" fill="none" stroke="#DC2626" stroke-width="3" stroke-dasharray="6 5" opacity="0.85"/>
+  <g stroke="#DC2626" stroke-width="5">
+    <line x1="148" y1="150" x2="176" y2="178"/>
+    <line x1="176" y1="150" x2="148" y2="178"/>
+  </g>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">Solid centre line and oncoming car C &#8212; can A pass truck B?</text>
+</svg>

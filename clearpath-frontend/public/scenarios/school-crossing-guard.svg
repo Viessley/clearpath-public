@@ -1,0 +1,60 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- road -->
+  <rect x="0" y="105" width="360" height="90" fill="#8E959E"/>
+  <!-- edge lines -->
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="0" y1="108" x2="360" y2="108"/>
+    <line x1="0" y1="192" x2="360" y2="192"/>
+  </g>
+  <!-- centre line (yellow), broken at the crosswalk -->
+  <g stroke="#F2C200" stroke-width="4">
+    <line x1="0" y1="150" x2="164" y2="150"/><line x1="222" y1="150" x2="360" y2="150"/>
+  </g>
+  <!-- zebra stripes of the school crosswalk -->
+  <g fill="#FFFFFF">
+    <rect x="174" y="111" width="9" height="78"/>
+    <rect x="188" y="111" width="9" height="78"/>
+    <rect x="202" y="111" width="9" height="78"/>
+  </g>
+  <!-- children crossing -->
+  <g>
+    <circle cx="188" cy="120" r="4" fill="#1F2937"/>
+    <rect x="185" y="125" width="7" height="10" rx="2" fill="#1F2937"/>
+    <g stroke="#1F2937" stroke-width="2" stroke-linecap="round">
+      <line x1="187" y1="135" x2="184" y2="142"/>
+      <line x1="190" y1="135" x2="193" y2="142"/>
+    </g>
+  </g>
+  <g>
+    <circle cx="206" cy="132" r="4" fill="#1F2937"/>
+    <rect x="203" y="137" width="7" height="10" rx="2" fill="#1F2937"/>
+    <g stroke="#1F2937" stroke-width="2" stroke-linecap="round">
+      <line x1="205" y1="147" x2="202" y2="154"/>
+      <line x1="208" y1="147" x2="211" y2="154"/>
+    </g>
+  </g>
+  <!-- crossing guard with stop paddle -->
+  <g>
+    <circle cx="195" cy="160" r="5" fill="#1F2937"/>
+    <rect x="189" y="166" width="12" height="14" rx="3" fill="#F59E0B" stroke="#1F2937" stroke-width="1"/>
+    <g stroke="#1F2937" stroke-width="2.5" stroke-linecap="round">
+      <line x1="193" y1="180" x2="190" y2="189"/>
+      <line x1="197" y1="180" x2="200" y2="189"/>
+    </g>
+    <line x1="201" y1="170" x2="212" y2="153" stroke="#6B7280" stroke-width="2.5"/>
+    <polygon points="210,137 218,137 223,142 223,150 218,155 210,155 205,150 205,142" fill="#C8102E" stroke="#FFFFFF" stroke-width="2"/>
+  </g>
+  <!-- Car A (you, blue): approaching the crosswalk -->
+  <g>
+    <rect x="48" y="157" width="52" height="30" rx="7" fill="#2563EB"/>
+    <rect x="81" y="161" width="11" height="22" rx="3" fill="#BFDBFE"/>
+    <polygon points="108,172 96,164 96,180" fill="#1E3A8A"/>
+    <circle cx="74" cy="224" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="74" y="229" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">A crossing guard is stopping traffic for children.</text>
+</svg>

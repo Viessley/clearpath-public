@@ -1,0 +1,47 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- roads: horizontal through road, cross street to the right -->
+  <rect x="0" y="105" width="360" height="90" fill="#8E959E"/>
+  <rect x="240" y="0" width="90" height="300" fill="#8E959E"/>
+  <!-- edge lines -->
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="0" y1="108" x2="237" y2="108"/><line x1="333" y1="108" x2="360" y2="108"/>
+    <line x1="0" y1="192" x2="237" y2="192"/><line x1="333" y1="192" x2="360" y2="192"/>
+    <line x1="243" y1="0" x2="243" y2="105"/><line x1="243" y1="195" x2="243" y2="300"/>
+    <line x1="327" y1="0" x2="327" y2="105"/><line x1="327" y1="195" x2="327" y2="300"/>
+  </g>
+  <!-- centre lines (yellow), broken at intersection -->
+  <g stroke="#F2C200" stroke-width="4">
+    <line x1="0" y1="150" x2="235" y2="150"/><line x1="335" y1="150" x2="360" y2="150"/>
+    <line x1="285" y1="0" x2="285" y2="100"/><line x1="285" y1="200" x2="285" y2="300"/>
+  </g>
+  <!-- emergency vehicle path (dark dashed, closing on A) -->
+  <line x1="96" y1="172" x2="134" y2="172" stroke="#1F2937" stroke-width="3" stroke-dasharray="7 6"/>
+  <polygon points="146,172 134,165 134,179" fill="#1F2937"/>
+  <!-- A's path: pull to the right edge (white dashed) -->
+  <path d="M208,178 Q222,182 229,189" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="6 5"/>
+  <polygon points="234,194 222,192 229,184" fill="#FFFFFF"/>
+  <!-- Car A (you, blue): mid-block, intersection ahead -->
+  <g>
+    <rect x="150" y="157" width="52" height="30" rx="7" fill="#2563EB"/>
+    <rect x="183" y="161" width="11" height="22" rx="3" fill="#BFDBFE"/>
+    <polygon points="210,172 198,164 198,180" fill="#1E3A8A"/>
+    <circle cx="176" cy="224" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="176" y="229" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- Emergency vehicle (red) with roof light bar, approaching from behind -->
+  <g>
+    <rect x="30" y="157" width="52" height="30" rx="7" fill="#DC2626"/>
+    <rect x="63" y="161" width="11" height="22" rx="3" fill="#FECACA"/>
+    <polygon points="90,172 78,164 78,180" fill="#7F1D1D"/>
+    <!-- light bar: red/white rects on roof -->
+    <rect x="38" y="168" width="9" height="8" fill="#FFFFFF"/>
+    <rect x="47" y="168" width="9" height="8" fill="#EF4444" stroke="#FFFFFF" stroke-width="1"/>
+    <circle cx="56" cy="224" r="13" fill="#FFFFFF" stroke="#DC2626" stroke-width="3"/>
+    <text x="56" y="229" text-anchor="middle" font-size="14" font-weight="bold" fill="#DC2626">B</text>
+  </g>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">An emergency vehicle is approaching A from behind.</text>
+</svg>

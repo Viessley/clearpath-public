@@ -1,0 +1,37 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- one-way road, two lanes heading up -->
+  <rect x="135" y="0" width="90" height="300" fill="#8E959E"/>
+  <!-- edge lines -->
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="138" y1="0" x2="138" y2="300"/>
+    <line x1="222" y1="0" x2="222" y2="300"/>
+  </g>
+  <!-- dashed lane divider (same direction) -->
+  <line x1="180" y1="0" x2="180" y2="300" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="18 12"/>
+  <!-- blind-spot zone behind-right of A -->
+  <polygon points="176,152 230,185 230,235 182,200" fill="#DC2626" opacity="0.15"/>
+  <!-- Car B (gray): right lane, in A's right-rear blind spot, heading up -->
+  <g>
+    <rect x="186" y="172" width="30" height="52" rx="7" fill="#6B7280"/>
+    <rect x="190" y="180" width="22" height="11" rx="3" fill="#D1D5DB"/>
+    <polygon points="201,164 193,176 209,176" fill="#374151"/>
+    <circle cx="248" cy="198" r="13" fill="#FFFFFF" stroke="#6B7280" stroke-width="3"/>
+    <text x="248" y="203" text-anchor="middle" font-size="14" font-weight="bold" fill="#6B7280">B</text>
+  </g>
+  <!-- Car A (you, blue): left lane, wants to move right, heading up -->
+  <g>
+    <rect x="144" y="100" width="30" height="52" rx="7" fill="#2563EB"/>
+    <rect x="148" y="108" width="22" height="11" rx="3" fill="#BFDBFE"/>
+    <polygon points="159,92 151,104 167,104" fill="#1E3A8A"/>
+    <circle cx="112" cy="126" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="112" y="131" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- A's intended lane change to the right -->
+  <path d="M 162,96 C 168,68 188,62 197,42" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="6 5"/>
+  <polygon points="200,30 191,42 206,45" fill="#2563EB"/>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">B sits in A&#8217;s right-rear blind spot as A plans a lane change</text>
+</svg>

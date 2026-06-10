@@ -1,0 +1,45 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- two-lane two-way road -->
+  <rect x="135" y="0" width="90" height="300" fill="#8E959E"/>
+  <!-- edge lines -->
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="138" y1="0" x2="138" y2="300"/>
+    <line x1="222" y1="0" x2="222" y2="300"/>
+  </g>
+  <!-- broken yellow centre line (passing allowed when safe) -->
+  <line x1="180" y1="0" x2="180" y2="300" stroke="#F2C200" stroke-width="4" stroke-dasharray="20 14"/>
+  <!-- Cyclist (B): near the right edge, heading up -->
+  <g>
+    <line x1="212" y1="84" x2="212" y2="128" stroke="#1F2937" stroke-width="4"/>
+    <circle cx="212" cy="87" r="6" fill="#1F2937"/>
+    <circle cx="212" cy="125" r="6" fill="#1F2937"/>
+    <line x1="203" y1="94" x2="221" y2="94" stroke="#1F2937" stroke-width="3"/>
+    <ellipse cx="212" cy="108" rx="8" ry="13" fill="#4B5563"/>
+    <circle cx="212" cy="100" r="6" fill="#DC2626" stroke="#FFFFFF" stroke-width="1.5"/>
+    <circle cx="248" cy="78" r="13" fill="#FFFFFF" stroke="#6B7280" stroke-width="3"/>
+    <text x="248" y="83" text-anchor="middle" font-size="14" font-weight="bold" fill="#6B7280">B</text>
+  </g>
+  <!-- Car A (you, blue): approaching cyclist, heading up -->
+  <g>
+    <rect x="186" y="206" width="30" height="52" rx="7" fill="#2563EB"/>
+    <rect x="190" y="214" width="22" height="11" rx="3" fill="#BFDBFE"/>
+    <polygon points="201,198 193,210 209,210" fill="#1E3A8A"/>
+    <circle cx="248" cy="232" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="248" y="237" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- A's wide passing arc around the cyclist -->
+  <path d="M 198,202 C 184,165 176,135 176,106 C 176,82 188,68 198,46" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="6 5"/>
+  <polygon points="202,34 192,44 207,49" fill="#2563EB"/>
+  <!-- 1 m clearance callout -->
+  <g stroke="#FFFFFF" stroke-width="2">
+    <line x1="181" y1="106" x2="203" y2="106"/>
+  </g>
+  <polygon points="178,106 186,102 186,110" fill="#FFFFFF"/>
+  <polygon points="206,106 198,102 198,110" fill="#FFFFFF"/>
+  <text x="192" y="97" text-anchor="middle" font-size="12" font-weight="bold" fill="#FFFFFF">1 m</text>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">A passes cyclist B, leaving at least one metre of space</text>
+</svg>

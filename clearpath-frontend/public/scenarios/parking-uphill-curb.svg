@@ -1,0 +1,35 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- road -->
+  <rect x="60" y="0" width="180" height="300" fill="#8E959E"/>
+  <!-- sidewalk on the right, with curb -->
+  <rect x="240" y="0" width="50" height="300" fill="#E5E7EB"/>
+  <line x1="241" y1="0" x2="241" y2="300" stroke="#9CA3AF" stroke-width="4"/>
+  <!-- edge + centre lines -->
+  <line x1="63" y1="0" x2="63" y2="300" stroke="#FFFFFF" stroke-width="3"/>
+  <line x1="150" y1="0" x2="150" y2="300" stroke="#F2C200" stroke-width="4"/>
+  <!-- UPHILL label on the pavement (uphill = up) -->
+  <g opacity="0.9">
+    <line x1="105" y1="200" x2="105" y2="100" stroke="#FFFFFF" stroke-width="4"/>
+    <polygon points="105,84 96,102 114,102" fill="#FFFFFF"/>
+    <text x="92" y="160" font-size="14" font-weight="bold" fill="#FFFFFF" transform="rotate(-90 92 160)" text-anchor="middle">UPHILL</text>
+  </g>
+  <!-- Car A (you, blue): parked at the curb facing uphill -->
+  <g>
+    <!-- rear wheels: straight -->
+    <rect x="197" y="140" width="7" height="15" rx="2" fill="#1F2937"/>
+    <rect x="230" y="140" width="7" height="15" rx="2" fill="#1F2937"/>
+    <!-- front wheels: turned AWAY from the curb (left) -->
+    <rect x="195" y="112" width="7" height="16" rx="2" fill="#1F2937" transform="rotate(-30 198.5 120)"/>
+    <rect x="228" y="112" width="7" height="16" rx="2" fill="#1F2937" transform="rotate(-30 231.5 120)"/>
+    <rect x="202" y="108" width="30" height="52" rx="7" fill="#2563EB"/>
+    <rect x="206" y="116" width="22" height="11" rx="3" fill="#BFDBFE"/>
+    <polygon points="217,100 209,112 225,112" fill="#1E3A8A"/>
+    <circle cx="172" cy="220" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="172" y="225" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">A parks facing uphill with a curb &#8212; front wheels turned left</text>
+</svg>

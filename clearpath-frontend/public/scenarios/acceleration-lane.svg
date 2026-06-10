@@ -1,0 +1,49 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- freeway: two lanes, all traffic heading LEFT -->
+  <rect x="0" y="60" width="360" height="90" fill="#8E959E"/>
+  <!-- entrance ramp from bottom-right -->
+  <polygon points="225,150 280,150 360,290 360,300 302,300" fill="#8E959E"/>
+  <!-- edge lines -->
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="0" y1="63" x2="360" y2="63"/>
+    <line x1="0" y1="147" x2="225" y2="147"/>
+    <line x1="225" y1="150" x2="302" y2="300"/>
+    <line x1="280" y1="152" x2="358" y2="289"/>
+  </g>
+  <!-- dashed lane divider (same direction) -->
+  <line x1="0" y1="105" x2="360" y2="105" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="18 12"/>
+  <!-- dashed merge line where ramp meets freeway -->
+  <line x1="228" y1="147" x2="280" y2="147" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="8 7"/>
+  <!-- Car C (gray): ahead in right (bottom) lane, heading left -->
+  <g>
+    <rect x="78" y="111" width="52" height="30" rx="7" fill="#6B7280"/>
+    <rect x="86" y="115" width="11" height="22" rx="3" fill="#D1D5DB"/>
+    <polygon points="70,126 82,118 82,134" fill="#374151"/>
+    <circle cx="104" cy="170" r="13" fill="#FFFFFF" stroke="#6B7280" stroke-width="3"/>
+    <text x="104" y="175" text-anchor="middle" font-size="14" font-weight="bold" fill="#6B7280">C</text>
+  </g>
+  <!-- Car B (gray): behind in right (bottom) lane, heading left -->
+  <g>
+    <rect x="268" y="111" width="52" height="30" rx="7" fill="#6B7280"/>
+    <rect x="276" y="115" width="11" height="22" rx="3" fill="#D1D5DB"/>
+    <polygon points="260,126 272,118 272,134" fill="#374151"/>
+    <circle cx="294" cy="92" r="13" fill="#FFFFFF" stroke="#6B7280" stroke-width="3"/>
+    <text x="294" y="97" text-anchor="middle" font-size="14" font-weight="bold" fill="#6B7280">B</text>
+  </g>
+  <!-- Car A (you, blue): on the acceleration ramp, angled up-left -->
+  <g transform="rotate(-30 295 235)">
+    <rect x="280" y="209" width="30" height="52" rx="7" fill="#2563EB"/>
+    <rect x="284" y="217" width="22" height="11" rx="3" fill="#BFDBFE"/>
+    <polygon points="295,201 287,213 303,213" fill="#1E3A8A"/>
+  </g>
+  <circle cx="338" cy="248" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+  <text x="338" y="253" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  <!-- A's merge path into the gap between B and C -->
+  <path d="M 286,212 C 262,170 235,135 196,127" fill="none" stroke="#2563EB" stroke-width="3" stroke-dasharray="6 5"/>
+  <polygon points="184,127 198,120 198,134" fill="#2563EB"/>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">A speeds up on the ramp and merges into the gap</text>
+</svg>

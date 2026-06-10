@@ -1,0 +1,46 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- ring road -->
+  <circle cx="180" cy="126" r="72" fill="#8E959E"/>
+  <circle cx="180" cy="126" r="70" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <!-- approach roads -->
+  <rect x="150" y="0" width="60" height="80" fill="#8E959E"/>
+  <rect x="150" y="172" width="60" height="100" fill="#8E959E"/>
+  <rect x="0" y="96" width="120" height="60" fill="#8E959E"/>
+  <rect x="240" y="96" width="120" height="60" fill="#8E959E"/>
+  <!-- approach edge lines -->
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="151.5" y1="0" x2="151.5" y2="62"/><line x1="208.5" y1="0" x2="208.5" y2="62"/>
+    <line x1="151.5" y1="192" x2="151.5" y2="272"/><line x1="208.5" y1="192" x2="208.5" y2="272"/>
+    <line x1="0" y1="97.5" x2="112" y2="97.5"/><line x1="0" y1="154.5" x2="112" y2="154.5"/>
+    <line x1="248" y1="97.5" x2="360" y2="97.5"/><line x1="248" y1="154.5" x2="360" y2="154.5"/>
+  </g>
+  <!-- approach centre lines -->
+  <g stroke="#F2C200" stroke-width="4">
+    <line x1="180" y1="0" x2="180" y2="56"/>
+    <line x1="180" y1="200" x2="180" y2="272"/>
+    <line x1="0" y1="126" x2="110" y2="126"/>
+    <line x1="250" y1="126" x2="360" y2="126"/>
+  </g>
+  <!-- central island -->
+  <circle cx="180" cy="126" r="32" fill="#D6E5C4"/>
+  <circle cx="180" cy="126" r="34" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <!-- A's exit path: out the top road -->
+  <path d="M 232 100 Q 228 58 198 44 L 198 30" fill="none" stroke="#1E3A8A" stroke-width="4" stroke-dasharray="8 7"/>
+  <polygon points="198,18 190,32 206,32" fill="#1E3A8A"/>
+  <!-- Car A (you, blue): on the ring, east side heading up, signalling right -->
+  <g>
+    <rect x="217" y="106" width="30" height="52" rx="7" fill="#2563EB"/>
+    <rect x="221" y="114" width="22" height="11" rx="3" fill="#BFDBFE"/>
+    <polygon points="232,98 224,110 240,110" fill="#1E3A8A"/>
+    <!-- right turn signal (amber, front-right corner) -->
+    <circle cx="246" cy="107" r="7" fill="#F59E0B" opacity="0.35"/>
+    <circle cx="246" cy="107" r="3.5" fill="#F59E0B"/>
+    <circle cx="278" cy="138" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="278" y="143" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">A is leaving the roundabout at the next exit</text>
+</svg>

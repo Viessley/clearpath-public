@@ -1,0 +1,54 @@
+<svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+  <!-- grass -->
+  <rect x="0" y="0" width="360" height="300" fill="#D6E5C4"/>
+  <!-- roads -->
+  <rect x="0" y="105" width="360" height="90" fill="#8E959E"/>
+  <rect x="135" y="0" width="90" height="300" fill="#8E959E"/>
+  <!-- edge lines -->
+  <g stroke="#FFFFFF" stroke-width="3">
+    <line x1="0" y1="108" x2="132" y2="108"/><line x1="228" y1="108" x2="360" y2="108"/>
+    <line x1="0" y1="192" x2="132" y2="192"/><line x1="228" y1="192" x2="360" y2="192"/>
+    <line x1="138" y1="0" x2="138" y2="105"/><line x1="138" y1="195" x2="138" y2="300"/>
+    <line x1="222" y1="0" x2="222" y2="105"/><line x1="222" y1="195" x2="222" y2="300"/>
+  </g>
+  <!-- centre lines -->
+  <g stroke="#F2C200" stroke-width="4">
+    <line x1="0" y1="150" x2="130" y2="150"/><line x1="230" y1="150" x2="360" y2="150"/>
+    <line x1="180" y1="0" x2="180" y2="100"/><line x1="180" y1="200" x2="180" y2="300"/>
+  </g>
+  <!-- stop lines -->
+  <g stroke="#FFFFFF" stroke-width="6">
+    <line x1="135" y1="200" x2="178" y2="200"/>
+    <line x1="182" y1="100" x2="225" y2="100"/>
+  </g>
+  <!-- traffic signal showing advance green left arrow -->
+  <g>
+    <rect x="240" y="50" width="22" height="56" rx="5" fill="#1F2937"/>
+    <circle cx="251" cy="63" r="6" fill="#7F1D1D"/>
+    <circle cx="251" cy="78" r="6" fill="#6B5A1F"/>
+    <circle cx="251" cy="94" r="7" fill="#16A34A"/>
+    <polygon points="245,94 252,89 252,92 257,92 257,96 252,96 252,99" fill="#FFFFFF"/>
+  </g>
+  <!-- A's protected left-turn path -->
+  <path d="M 198 204 Q 198 132 150 128 L 100 128" fill="none" stroke="#1E3A8A" stroke-width="4" stroke-dasharray="8 7"/>
+  <polygon points="88,128 102,120 102,136" fill="#1E3A8A"/>
+  <!-- Car A (you, blue): turning left on the green arrow -->
+  <g>
+    <rect x="183" y="208" width="30" height="52" rx="7" fill="#2563EB"/>
+    <rect x="187" y="216" width="22" height="11" rx="3" fill="#BFDBFE"/>
+    <polygon points="198,200 190,212 206,212" fill="#1E3A8A"/>
+    <circle cx="244" cy="234" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+    <text x="244" y="239" text-anchor="middle" font-size="14" font-weight="bold" fill="#2563EB">A</text>
+  </g>
+  <!-- Car C (gray): oncoming, stopped at its red light -->
+  <g>
+    <rect x="145" y="44" width="30" height="52" rx="7" fill="#6B7280"/>
+    <rect x="149" y="77" width="22" height="11" rx="3" fill="#D1D5DB"/>
+    <polygon points="160,104 152,92 168,92" fill="#374151"/>
+    <circle cx="116" cy="62" r="13" fill="#FFFFFF" stroke="#6B7280" stroke-width="3"/>
+    <text x="116" y="67" text-anchor="middle" font-size="14" font-weight="bold" fill="#6B7280">C</text>
+  </g>
+  <!-- caption strip -->
+  <rect x="0" y="272" width="360" height="28" fill="#1F2937" opacity="0.85"/>
+  <text x="180" y="291" text-anchor="middle" font-size="13" fill="#FFFFFF">A has a green left-turn arrow; oncoming C is stopped</text>
+</svg>
