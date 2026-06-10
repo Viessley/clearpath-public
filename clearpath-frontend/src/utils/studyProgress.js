@@ -20,6 +20,12 @@ export const TOPIC_TOTALS = {
   alcohol_zero_tolerance: 10,
   seatbelts_passengers:    8,
   g1_driver_rules:         8,
+  right_of_way:           14,
+  roundabout:              6,
+  blind_spot:              8,
+  hand_signal:             5,
+  move_over:               7,
+  skid:                    7,
   // Road Signs (type=road_sign) — counts are DB-driven via /topic-counts; these are offline fallbacks
   sign_regulatory:        35,
   sign_warning:           34,

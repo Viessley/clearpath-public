@@ -148,6 +148,14 @@ const CATEGORIES = [
         icon: <Ic><circle cx="12" cy="12" r="3" /><line x1="12" y1="3" x2="12" y2="9" /><line x1="12" y1="15" x2="12" y2="21" /><line x1="3" y1="12" x2="9" y2="12" /><line x1="15" y1="12" x2="21" y2="12" /></Ic>,
       },
       {
+        tag: 'right_of_way', title: 'Right-of-Way', sub: 'Who goes first, really',
+        icon: <Ic><path d="M3 5h18l-9 15L3 5z" /></Ic>,
+      },
+      {
+        tag: 'roundabout', title: 'Roundabouts', sub: 'Round and round, correctly',
+        icon: <Ic><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21,3 21,9 15,9" /></Ic>,
+      },
+      {
         tag: 'highway_rules', title: 'Highway Rules', sub: 'Big speeds, big rules',
         icon: <Ic><path d="M5 19L9 4M15 4l4 15" /><line x1="5" y1="19" x2="19" y2="19" /><line x1="11" y1="11" x2="13" y2="11" /><line x1="10.5" y1="15" x2="13.5" y2="15" /></Ic>,
       },
@@ -162,6 +170,10 @@ const CATEGORIES = [
       {
         tag: 'school_bus', title: 'School Bus Rules', sub: 'Stop. Every time.',
         icon: <Ic><rect x="2" y="7" width="20" height="11" rx="2" /><circle cx="7" cy="18" r="2" /><circle cx="17" cy="18" r="2" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="9" y1="7" x2="9" y2="12" /><line x1="15" y1="7" x2="15" y2="12" /></Ic>,
+      },
+      {
+        tag: 'move_over', title: 'Move Over Law', sub: 'Flashing lights? Move.',
+        icon: <Ic><path d="M4 12h12" /><polyline points="11,7 16,12 11,17" /><line x1="20" y1="5" x2="20" y2="19" /></Ic>,
       },
     ],
   },
@@ -179,6 +191,18 @@ const CATEGORIES = [
       {
         tag: 'bad_weather', title: 'Bad Weather', sub: "Tires ≠ magical grip",
         icon: <Ic><path d="M8 19a4 4 0 0 1 0-8h.5A5.5 5.5 0 0 1 17 15a3 3 0 0 1 0 4H8z" /><line x1="8" y1="22" x2="7" y2="24" /><line x1="12" y1="22" x2="11" y2="24" /><line x1="16" y1="22" x2="15" y2="24" /></Ic>,
+      },
+      {
+        tag: 'skid', title: 'Skids & Recovery', sub: 'When grip gives up',
+        icon: <Ic><path d="M3 8c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0" /><path d="M3 16c2-2.5 4-2.5 6 0s4 2.5 6 0 4-2.5 6 0" /></Ic>,
+      },
+      {
+        tag: 'blind_spot', title: 'Blind Spots', sub: 'Check before you move',
+        icon: <Ic><path d="M17.94 17.94A10 10 0 0 1 12 20c-7 0-10-8-10-8a17.5 17.5 0 0 1 4.06-5.06" /><path d="M9.9 4.24A9.4 9.4 0 0 1 12 4c7 0 10 8 10 8a17.6 17.6 0 0 1-1.67 2.68" /><line x1="2" y1="2" x2="22" y2="22" /></Ic>,
+      },
+      {
+        tag: 'hand_signal', title: 'Hand Signals', sub: 'When signals fail',
+        icon: <Ic><path d="M7 11V7a2 2 0 0 1 4 0v4" /><path d="M11 10V5a2 2 0 0 1 4 0v5" /><path d="M15 10.5V7a2 2 0 0 1 4 0v7a7 7 0 0 1-7 7h-1c-3 0-5-1.5-6.5-4L3 14.5a2 2 0 0 1 3-2.5L7 13" /></Ic>,
       },
       {
         tag: 'aggressive_driving', title: 'Aggressive Driving', sub: 'Chill out, fr',
@@ -211,6 +235,21 @@ const CATEGORIES = [
       },
     ],
   },
+  {
+    id: 'scenarios',
+    label: 'Picture Scenarios',
+    sub: 'Top-down situations, real decisions',
+    color: '#C2557E',
+    colorBg: 'rgba(194,85,126,0.10)',
+    catIcon: <Ic size={15}><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></Ic>,
+    topics: [
+      {
+        tag: 'scenario_all', allScenarios: true, type: 'scenario',
+        title: 'Road Scenarios', sub: 'What would you do?',
+        icon: <Ic><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></Ic>,
+      },
+    ],
+  },
 ]
 
 const TOTAL_TOPICS = CATEGORIES.reduce((s, c) => s + c.topics.length, 0)
@@ -224,7 +263,16 @@ export default function StudyModePage() {
   const [openIds, setOpenIds]   = useState(new Set(['essentials']))
 
   // Resolve a topic's question count: live DB value → hardcoded fallback → 0
-  const countFor = (tag) => counts[tag] ?? TOPIC_TOTALS[tag] ?? 0
+  // 'scenario_all' is a synthetic tag: sum every scenario_* topic count (fallback 40)
+  const countFor = (tag) => {
+    if (tag === 'scenario_all') {
+      const sum = Object.entries(counts)
+        .filter(([k, v]) => k.startsWith('scenario_') && typeof v === 'number')
+        .reduce((s, [, v]) => s + v, 0)
+      return sum || 40
+    }
+    return counts[tag] ?? TOPIC_TOTALS[tag] ?? 0
+  }
 
   const userId = localStorage.getItem('userId')
     ? parseInt(localStorage.getItem('userId'))
@@ -270,6 +318,11 @@ export default function StudyModePage() {
   }
 
   function go(topic) {
+    // All-scenarios card: no topicTag — backend filters by type alone
+    if (topic.allScenarios) {
+      navigate('/quiz?mode=normal&type=scenario&limit=15')
+      return
+    }
     const type = topic.type || 'road_rule'
     navigate(`/quiz?mode=normal&type=${type}&topicTag=${topic.tag}&limit=${countFor(topic.tag) || 20}`)
   }
@@ -376,8 +429,15 @@ export default function StudyModePage() {
                   borderBottom: isOpen ? '1px solid var(--border-light)' : 'none',
                 }}>
                 <span style={{ color: cat.color }}>{cat.catIcon}</span>
-                <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)', flex: 1, textAlign: 'left' }}>
-                  {cat.label}
+                <span style={{ flex: 1, textAlign: 'left' }}>
+                  <span style={{ display: 'block', fontWeight: 700, fontSize: 13, color: 'var(--text-primary)', lineHeight: 1.3 }}>
+                    {cat.label}
+                  </span>
+                  {cat.sub && (
+                    <span style={{ display: 'block', fontSize: 10, fontWeight: 400, color: 'var(--text-muted)', lineHeight: 1.3 }}>
+                      {cat.sub}
+                    </span>
+                  )}
                 </span>
                 {doneCat > 0 && (
                   <span style={{

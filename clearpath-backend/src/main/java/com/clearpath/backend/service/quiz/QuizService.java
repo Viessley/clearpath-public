@@ -44,13 +44,19 @@ public class QuizService {
             return all.stream().limit(limit).toList();
         }
 
-        // Logged-in — fetch questions due for review first
+        // Logged-in — fetch questions due for review first,
+        // but only those matching the requested topic/type, so every
+        // topic drill serves its own questions (not one global due list).
         List<UserQuizRecord> due = recordRepository.findDueForReview(userId, LocalDateTime.now());
 
         List<Long> dueIds = due.stream().map(UserQuizRecord::getQuestionId).toList();
         List<QuizQuestion> dueQuestions = dueIds.isEmpty()
                 ? new ArrayList<>()
-                : new ArrayList<>(questionRepository.findAllById(dueIds));
+                : questionRepository.findAllById(dueIds).stream()
+                        .filter(q -> topicTag == null || topicTag.equals(q.getTopicTag()))
+                        .filter(q -> type == null || type.equals(q.getType()))
+                        .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        java.util.Collections.shuffle(dueQuestions);
 
         // Top up with random questions if not enough due questions
         if (dueQuestions.size() < limit) {
