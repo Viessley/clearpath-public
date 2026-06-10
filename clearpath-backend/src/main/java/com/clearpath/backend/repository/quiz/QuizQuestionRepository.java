@@ -11,16 +11,19 @@ public interface QuizQuestionRepository extends JpaRepository<QuizQuestion, Long
 
     List<QuizQuestion> findByType(String type);
 
-    @Query("SELECT q FROM QuizQuestion q ORDER BY RANDOM()")
+    // Practice pools only serve questions backed by an official handbook quote.
+    // Curated mock sets (findMockSet) stay complete — the debrief degrades
+    // gracefully for the few quote-less questions they contain.
+    @Query("SELECT q FROM QuizQuestion q WHERE q.mtoQuote IS NOT NULL AND TRIM(q.mtoQuote) <> '' ORDER BY RANDOM()")
     List<QuizQuestion> findRandom();
 
-    @Query("SELECT q FROM QuizQuestion q WHERE q.type = :type ORDER BY RANDOM()")
+    @Query("SELECT q FROM QuizQuestion q WHERE q.type = :type AND q.mtoQuote IS NOT NULL AND TRIM(q.mtoQuote) <> '' ORDER BY RANDOM()")
     List<QuizQuestion> findRandomByType(@Param("type") String type);
 
-    @Query("SELECT q FROM QuizQuestion q WHERE q.topicTag = :topicTag AND q.contentTag = 'core' ORDER BY RANDOM()")
+    @Query("SELECT q FROM QuizQuestion q WHERE q.topicTag = :topicTag AND q.contentTag = 'core' AND q.mtoQuote IS NOT NULL AND TRIM(q.mtoQuote) <> '' ORDER BY RANDOM()")
     List<QuizQuestion> findRandomByTopicTag(@Param("topicTag") String topicTag);
 
-    @Query("SELECT q.topicTag, COUNT(q) FROM QuizQuestion q WHERE q.contentTag = 'core' AND q.topicTag IS NOT NULL GROUP BY q.topicTag")
+    @Query("SELECT q.topicTag, COUNT(q) FROM QuizQuestion q WHERE q.contentTag = 'core' AND q.topicTag IS NOT NULL AND q.mtoQuote IS NOT NULL AND TRIM(q.mtoQuote) <> '' GROUP BY q.topicTag")
     List<Object[]> countCoreByTopicTag();
 
     @Query(value = "SELECT q.* FROM quiz_questions q JOIN mock_set_questions m ON m.question_id = q.id " +
