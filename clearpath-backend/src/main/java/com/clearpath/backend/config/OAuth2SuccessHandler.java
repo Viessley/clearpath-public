@@ -9,11 +9,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.Date;
 
 @Component
 public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
@@ -21,7 +18,8 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
     @Autowired
     private UserRepository userRepository;
 
-    private final String SECRET_KEY = "clearpath-secret-key-must-be-at-least-32-characters-long";
+    @Autowired
+    private JwtService jwtService;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request,
@@ -47,13 +45,7 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
         userRepository.save(user);
 
         // create JWT
-        String token = Jwts.builder()
-                .setSubject(email)
-                .claim("userId", user.getId())
-                .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + 86400000))
-                .signWith(Keys.hmacShaKeyFor(SECRET_KEY.getBytes()))
-                .compact();
+        String token = jwtService.generateToken(email, user.getId());
 
         // back with token
         response.sendRedirect("https://clear-path-brown.vercel.app/auth/callback?token=" + token + "&userId=" + user.getId() + "&nickname=" + name);

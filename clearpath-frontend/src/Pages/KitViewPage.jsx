@@ -10,8 +10,10 @@ export default function KitViewPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch(`https://clearpath-backend-sc9k.onrender.com/api/kits/${id}`)
-      .then(res => res.json())
+    fetch(`https://clearpath-backend-sc9k.onrender.com/api/kits/${id}`, {
+      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+    })
+      .then(res => res.ok ? res.json() : null)
       .then(data => {
         setKit(data)
         if (data.content) {

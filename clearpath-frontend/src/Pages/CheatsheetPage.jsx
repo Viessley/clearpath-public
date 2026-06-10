@@ -227,7 +227,10 @@ export default function CheatsheetPage() {
 
       const res = await fetch(`${API_BASE}/kits/save`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
         body: JSON.stringify({
           userId: parseInt(userId),
           title: "G1 Guide — " + situationLines.slice(0, 2).join(", ") || "Ontario Driver's Licence",

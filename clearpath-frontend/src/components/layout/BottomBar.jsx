@@ -52,9 +52,11 @@ export default function BottomBar() {
   }
 
   async function fetchKits() {
-    const userId = localStorage.getItem('userId')
-    if (!userId) return
-    const res = await fetch(`https://clearpath-backend-sc9k.onrender.com/api/kits/list/${userId}`)
+    const token = localStorage.getItem('token')
+    if (!token) return
+    const res = await fetch(`https://clearpath-backend-sc9k.onrender.com/api/kits/list`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    })
     const data = await res.json()
     setKits(data)
   }
@@ -68,7 +70,8 @@ export default function BottomBar() {
   async function deleteSelected() {
     for (const kitId of selected) {
       await fetch(`https://clearpath-backend-sc9k.onrender.com/api/kits/${kitId}`, {
-        method: 'DELETE'
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
       })
     }
     setSelected([])
