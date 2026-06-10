@@ -4,6 +4,7 @@ import TopBar from "../components/layout/TopBar"
 import BottomBar from '../components/layout/BottomBar'
 import { recordAttempt, getFocusQuestions, focusTierStyle, getQStats } from '../utils/quizStats'
 import { saveSession, TOPIC_TOTALS } from '../utils/studyProgress'
+import { saveQuizReport, buildChapterBreakdown, buildSummary } from '../utils/quizReports'
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
 const QUICKFIRE_SECONDS = 5
@@ -62,11 +63,18 @@ export default function QuizPage() {
   const [flashBg, setFlashBg]               = useState(null)
   const [showReview, setShowReview]         = useState(false)
 
+  // ── Session report panel state: 'offer' | 'saved' | 'dismissed' ──
+  const [reportState, setReportState]       = useState('offer')
+  const sessionStartRef                     = useRef(null)
+
   // In-session wrong list (for review screen only — not persisted)
   const [wrongQuestions, setWrongQuestions] = useState([])
 
   // ── Skip ──
   const [skippedQuestions, setSkippedQuestions] = useState([])
+
+  // ── Wrong-answer reinforcement (max 3 injected per session) ──
+  const injectedCountRef = useRef(0)
 
   // ── QuickFire timer ──
   const [timeLeft, setTimeLeft] = useState(QUICKFIRE_SECONDS)
@@ -105,6 +113,7 @@ export default function QuizPage() {
       console.error(e)
     } finally {
       setLoading(false)
+      sessionStartRef.current = Date.now()
     }
   }
 
@@ -160,10 +169,34 @@ export default function QuizPage() {
     setTimings(t => [...t, Math.min(secs, QUICKFIRE_SECONDS)])
   }
 
-  function addWrongToSession(q) {
+  function addWrongToSession(q, selected = null) {
     setWrongQuestions(prev =>
-      prev.some(x => x.id === q.id) ? prev : [...prev, snapQ(q)]
+      prev.some(x => x.id === q.id) ? prev : [...prev, { ...snapQ(q), selected }]
     )
+  }
+
+  // Silently fetch 1 same-category question after a wrong answer and slot it
+  // a few positions ahead — study/normal mode only, no chains, capped at 3.
+  async function injectReinforcement(wrongQ) {
+    if (isQuickFire || wrongQ._reinforced || injectedCountRef.current >= 3) return
+    try {
+      let url = `${API_BASE}/questions?limit=5`
+      if (userId) url += `&userId=${userId}`
+      if (wrongQ.topicTag)  url += `&topicTag=${wrongQ.topicTag}`
+      else if (wrongQ.type) url += `&type=${wrongQ.type}`
+      const res  = await fetch(url)
+      const data = await res.json()
+      setQuestions(prev => {
+        if (injectedCountRef.current >= 3) return prev
+        const seen = new Set(prev.map(x => x.id))
+        const pick = Array.isArray(data) ? data.find(x => !seen.has(x.id)) : null
+        if (!pick) return prev
+        injectedCountRef.current += 1
+        const next = [...prev]
+        next.splice(Math.min(currentIndex + 3, prev.length), 0, { ...pick, _reinforced: true })
+        return next
+      })
+    } catch (_) {}
   }
 
   async function postAnswer(questionId, option) {
@@ -199,7 +232,8 @@ export default function QuizPage() {
     } else {
       setStreak(0)
       setFlashBg('red')
-      addWrongToSession(q)
+      addWrongToSession(q, option)
+      injectReinforcement(q)
     }
     await postAnswer(q.id, option)
   }
@@ -287,6 +321,8 @@ export default function QuizPage() {
     setFlashBg(null); setStreak(0); setMaxStreak(0)
     setTimings([]); setWrongQuestions([])
     setSkippedQuestions([])
+    setReportState('offer')
+    injectedCountRef.current = 0
     fetchQuestions()
   }
 
@@ -413,6 +449,41 @@ export default function QuizPage() {
     // Learning report data
     const coveredChapters = [...new Set(questions.map(q => q.handbookChapter).filter(Boolean))]
 
+    // ── G1 session report (cp_g1_quiz_reports store) ──
+    const answeredQs    = questions.filter(q => !skippedQuestions.some(s => s.id === q.id))
+    const canSaveReport = answeredQs.length > 0
+    const reportBreakdown = buildChapterBreakdown(answeredQs, wrongQuestions)
+    const reportSummary   = buildSummary({ score, total: questions.length, chapterBreakdown: reportBreakdown })
+
+    function handleSaveReport() {
+      const durationSec = sessionStartRef.current
+        ? Math.round((Date.now() - sessionStartRef.current) / 1000)
+        : null
+      saveQuizReport({
+        mode, type, topicTag,
+        score,
+        total: questions.length,
+        accuracy: pct,
+        durationSec,
+        wrongQuestions: wrongQuestions.map(wq => {
+          const corr = wq.correctOption ? wq.correctOption.toUpperCase() : null
+          const sel  = wq.selected ? wq.selected.toUpperCase() : null
+          return {
+            id: wq.id,
+            question: wq.question,
+            selected: sel ? `${sel}. ${wq[`option${sel}`]}` : null,
+            correct: corr ? `${corr}. ${wq[`option${corr}`]}` : null,
+            handbookChapter: wq.handbookChapter,
+            topicTag,
+            imageUrl: wq.imageUrl,
+          }
+        }),
+        chapterBreakdown: reportBreakdown,
+        summary: reportSummary,
+      })
+      setReportState('saved')
+    }
+
     return (
       <Shell>
         <div className="flex-1 flex flex-col px-4 pt-20 pb-32 gap-5">
@@ -429,6 +500,45 @@ export default function QuizPage() {
               <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>Avg reaction: {avgTime.toFixed(1)}s</p>
             )}
           </div>
+
+          {/* ── Save session report panel ── */}
+          {canSaveReport && reportState !== 'dismissed' && (
+            <div className="rounded-2xl p-4 flex flex-col gap-3"
+              style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--accent)' }}>
+              {reportState === 'saved' ? (
+                <>
+                  <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>✅ Report saved</p>
+                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                    Find it any time under G1 Practice Reports.
+                  </p>
+                  <button onClick={() => navigate('/quiz-reports')}
+                    className="w-full py-2.5 rounded-xl text-sm font-semibold"
+                    style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
+                    View my reports →
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>📊 Save session report</p>
+                  <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+                    {reportSummary}
+                  </p>
+                  <div className="flex gap-2">
+                    <button onClick={handleSaveReport}
+                      className="flex-1 py-2.5 rounded-xl text-sm font-semibold"
+                      style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
+                      Save report
+                    </button>
+                    <button onClick={() => setReportState('dismissed')}
+                      className="px-4 py-2.5 rounded-xl text-sm font-medium"
+                      style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-color)', color: 'var(--text-muted)' }}>
+                      Dismiss
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           {/* ── Learning Report ── */}
           {coveredChapters.length > 0 && (
@@ -499,6 +609,10 @@ export default function QuizPage() {
             style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
             Try Again
           </button>
+          <button onClick={() => navigate('/quiz-reports')} className="w-full py-3 rounded-xl font-semibold text-sm"
+            style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)", color: "var(--text-primary)" }}>
+            📊 My reports
+          </button>
           <button onClick={() => navigate(-1)} className="w-full py-3 rounded-xl font-semibold text-sm"
             style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)", color: "var(--text-primary)" }}>
             ← Back
@@ -527,10 +641,18 @@ export default function QuizPage() {
 
         {/* Mode + progress + exit */}
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold px-2 py-1 rounded-full"
-            style={{ backgroundColor: isQuickFire ? "var(--accent)" : "var(--bg-accent)", color: isQuickFire ? "#fff" : "var(--accent)" }}>
-            {modeLabel}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-semibold px-2 py-1 rounded-full"
+              style={{ backgroundColor: isQuickFire ? "var(--accent)" : "var(--bg-accent)", color: isQuickFire ? "#fff" : "var(--accent)" }}>
+              {modeLabel}
+            </span>
+            {q._reinforced && (
+              <span className="text-xs font-semibold px-2 py-1 rounded-full"
+                style={{ backgroundColor: "var(--bg-accent)", color: "var(--accent)", border: "1px solid var(--accent)" }}>
+                🔁 Reinforcement practice
+              </span>
+            )}
+          </div>
           <div className="flex items-center gap-3">
             <p className="text-xs font-medium" style={{ color: "var(--text-muted)" }}>
               {currentIndex + 1} / {questions.length} · ✓ {score}

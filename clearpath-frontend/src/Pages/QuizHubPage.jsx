@@ -6,7 +6,6 @@ import { shouldShowFocusPrompt } from '../utils/quizStats'
 
 export default function QuizHubPage() {
   const navigate = useNavigate()
-  const [comingSoon, setComingSoon]           = useState(null)
   const [showDrillPrompt, setShowDrillPrompt] = useState(false)
 
   useEffect(() => {
@@ -23,9 +22,17 @@ export default function QuizHubPage() {
       <main className="flex-1 px-4 pt-20 pb-32 flex flex-col gap-5">
 
         {/* Header */}
-        <div>
-          <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>G1 Knowledge Test</h1>
-          <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>Ontario car & truck licence practice</p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold" style={{ color: "var(--text-primary)" }}>G1 Knowledge Test</h1>
+            <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>Ontario car & truck licence practice</p>
+          </div>
+          <button
+            onClick={() => navigate('/quiz-reports')}
+            className="flex-shrink-0 text-xs font-semibold px-3 py-2 rounded-xl active:opacity-75 transition-opacity"
+            style={{ backgroundColor: "var(--bg-card)", border: "1.5px solid var(--border-color)", color: "var(--accent)" }}>
+            📊 My reports
+          </button>
         </div>
 
         {/* Study partner prompt — calm indigo, positive framing, no numbers, no "weak" */}
@@ -161,53 +168,28 @@ export default function QuizHubPage() {
             🎓 Full Test
           </p>
           <button
-            onClick={() => setComingSoon('mock')}
+            onClick={() => navigate('/mock-test')}
             className="w-full text-left rounded-2xl p-4 flex items-center gap-4 active:opacity-75 transition-opacity"
-            style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-light)", opacity: 0.65 }}>
+            style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--accent)" }}>
             <div className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
               style={{ backgroundColor: "var(--bg-accent)" }}>
               🏆
             </div>
             <div className="flex-1">
-              <p className="font-bold text-sm" style={{ color: "var(--text-primary)" }}>Mock G1 Test</p>
-              <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>40 questions · 20 signs + 20 rules · Timed</p>
-              <p className="text-xs mt-1 font-semibold" style={{ color: "var(--text-muted)" }}>Coming soon</p>
+              <p className="font-bold text-sm" style={{ color: "var(--text-primary)" }}>
+                Mock G1 Test
+                <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded-full"
+                  style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
+                  30 min
+                </span>
+              </p>
+              <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>40 questions · 20 signs + 20 rules · 80% per section to pass</p>
             </div>
+            <span style={{ color: "var(--accent)", fontSize: 18 }}>›</span>
           </button>
         </section>
 
       </main>
-
-      {/* Coming Soon Sheet */}
-      {comingSoon && (
-        <div
-          onClick={() => setComingSoon(null)}
-          style={{
-            position: "fixed", inset: 0,
-            background: "rgba(0,0,0,0.45)", zIndex: 999,
-            display: "flex", alignItems: "flex-end", justifyContent: "center",
-            paddingBottom: "80px"
-          }}>
-          <div
-            onClick={e => e.stopPropagation()}
-            style={{
-              background: "var(--bg-card)", borderRadius: "20px",
-              padding: "24px", width: "calc(100% - 32px)", maxWidth: "400px", textAlign: "center"
-            }}>
-            <div style={{ fontSize: 40, marginBottom: 12 }}>🏆</div>
-            <p className="font-bold text-base mb-1" style={{ color: "var(--text-primary)" }}>Mock G1 Test</p>
-            <p className="text-sm" style={{ color: "var(--text-muted)" }}>
-              Full 40-question simulation is coming soon. Practice signs and rules separately for now.
-            </p>
-            <button
-              onClick={() => setComingSoon(null)}
-              className="mt-4 w-full py-3 rounded-xl font-semibold text-sm"
-              style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
-              Got it
-            </button>
-          </div>
-        </div>
-      )}
 
       <BottomBar />
     </div>
