@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
 import { getQuizReports, deleteQuizReport } from '../utils/quizReports'
 import { getMistakeBank, getWeakChapters } from '../utils/mistakeBank'
+import { getDrillCount } from '../utils/drillSet'
 import DebriefCard from '../components/quiz/DebriefCard'
 
 const TYPE_LABELS = {
@@ -69,6 +70,15 @@ function MistakeBankTab() {
           Every question you've ever missed, merged across all sessions. ({mistakes.length} question{mistakes.length === 1 ? '' : 's'})
         </p>
       </div>
+
+      {/* Quick drill of the questions that keep coming back */}
+      {getDrillCount() > 0 && (
+        <button onClick={() => navigate('/quiz?mode=normal&drill=mistakes')}
+          className="w-full py-2.5 rounded-xl text-sm font-medium"
+          style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--accent)', color: 'var(--accent)' }}>
+          Drill these →
+        </button>
+      )}
 
       {/* Weak spots strip */}
       {weakChapters.length > 0 && (
@@ -185,9 +195,11 @@ function MistakeBankTab() {
 
 export default function QuizReportsPage() {
   const navigate = useNavigate()
+  const [searchParams]              = useSearchParams()
   const [reports, setReports]       = useState(() => getQuizReports())
   const [expandedId, setExpandedId] = useState(null)
-  const [tab, setTab]               = useState('sessions')   // 'sessions' | 'mistakes'
+  const [tab, setTab]               = useState(                 // 'sessions' | 'mistakes'
+    () => searchParams.get('tab') === 'mistakes' ? 'mistakes' : 'sessions')
 
   function handleDelete(id) {
     deleteQuizReport(id)
