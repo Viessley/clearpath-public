@@ -4,6 +4,7 @@ import {
   getReadiness, readinessLine, ringColor, getTopicCoverage, getWeakSpots,
   READINESS_WINDOW, PASS_PCT,
 } from '../../utils/readiness'
+import { getDrillCount } from '../../utils/drillSet'
 
 // Small progress ring. Warm: accuracy% in tier colour. Cold: gray progress toward 40.
 function Ring({ section, label }) {
@@ -30,13 +31,26 @@ function Ring({ section, label }) {
 }
 
 // Compact "how far am I from passing?" strip — Study Mode only.
-// Collapsed: two rings + one line. Expanded: weak spots + Mistake Bank link.
+// Collapsed: two rings + one line. Expanded: weak spots + second-look drill link.
 export default function ReadinessStrip() {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const [r]         = useState(() => getReadiness())
-  const [coverage]  = useState(() => getTopicCoverage())
-  const [weakSpots] = useState(() => getWeakSpots(3))
+  const [r]          = useState(() => getReadiness())
+  const [coverage]   = useState(() => getTopicCoverage())
+  const [weakSpots]  = useState(() => getWeakSpots(3))
+  const [drillCount] = useState(() => getDrillCount())
+
+  // Guests get nudged to register before drilling — their record can't
+  // follow them (or feed future AI reports) without an account.
+  function goSecondLook() {
+    if (!localStorage.getItem('token')) {
+      if (window.confirm('Create a free account so your progress on these questions is saved? It takes a minute.')) {
+        navigate('/auth')
+      }
+      return
+    }
+    navigate('/quiz?mode=normal&drill=mistakes')
+  }
 
   const signsWarm = r.signs.status === 'estimate'
   const rulesWarm = r.rules.status === 'estimate'
@@ -103,24 +117,26 @@ export default function ReadinessStrip() {
               Nothing stands out yet — keep practising and patterns will show here.
             </p>
           )}
-          <button
-            onClick={() => navigate('/quiz-reports?tab=mistakes')}
-            style={{
-              marginTop: 9, width: '100%',
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              background: 'var(--bg-page)', border: 'none', borderRadius: 10,
-              padding: '8px 11px', cursor: 'pointer',
-            }}>
-            <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-primary)' }}>
-              Open my Mistake Bank
-            </span>
-            <span style={{ color: 'var(--text-muted)' }}>
-              <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="9,6 15,12 9,18" />
-              </svg>
-            </span>
-          </button>
+          {drillCount > 0 && (
+            <button
+              onClick={goSecondLook}
+              style={{
+                marginTop: 9, width: '100%',
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                background: 'var(--bg-page)', border: 'none', borderRadius: 10,
+                padding: '8px 11px', cursor: 'pointer',
+              }}>
+              <span style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--text-primary)' }}>
+                Give them a second look · {drillCount}q
+              </span>
+              <span style={{ color: 'var(--text-muted)' }}>
+                <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="9,6 15,12 9,18" />
+                </svg>
+              </span>
+            </button>
+          )}
         </div>
       )}
     </div>

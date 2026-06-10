@@ -1,10 +1,8 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
 import { getQuizReports, deleteQuizReport } from '../utils/quizReports'
-import { getMistakeBank, getWeakChapters } from '../utils/mistakeBank'
-import { getDrillCount } from '../utils/drillSet'
 import DebriefCard from '../components/quiz/DebriefCard'
 
 const TYPE_LABELS = {
@@ -37,169 +35,10 @@ function missBadgeStyle(wrong) {
   return            { backgroundColor: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca' }
 }
 
-function MistakeBankTab() {
-  const navigate = useNavigate()
-  const [mistakes]            = useState(() => getMistakeBank())
-  const [weakChapters]        = useState(() => getWeakChapters())
-  const [expandedId, setExpandedId] = useState(null)
-
-  if (mistakes.length === 0) {
-    return (
-      <div className="rounded-2xl p-6 text-center flex flex-col gap-3"
-        style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--border-light)' }}>
-        <div style={{ fontSize: 40 }}>🎯</div>
-        <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>No mistakes yet</p>
-        <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-          Every question you miss in any practice session lands here automatically, so you can review them all in one place.
-        </p>
-        <button onClick={() => navigate('/study-mode')}
-          className="mt-1 w-full py-3 rounded-xl font-semibold text-sm"
-          style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
-          Start practising →
-        </button>
-      </div>
-    )
-  }
-
-  return (
-    <>
-      {/* Header */}
-      <div>
-        <h1 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>Mistake Bank</h1>
-        <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
-          Every question you've ever missed, merged across all sessions. ({mistakes.length} question{mistakes.length === 1 ? '' : 's'})
-        </p>
-      </div>
-
-      {/* Quick drill of the questions that keep coming back */}
-      {getDrillCount() > 0 && (
-        <button onClick={() => navigate('/quiz?mode=normal&drill=mistakes')}
-          className="w-full py-2.5 rounded-xl text-sm font-medium"
-          style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--accent)', color: 'var(--accent)' }}>
-          Drill these →
-        </button>
-      )}
-
-      {/* Weak spots strip */}
-      {weakChapters.length > 0 && (
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: 'var(--text-muted)' }}>
-            🔥 Weak spots
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {weakChapters.slice(0, 5).map(c => (
-              <span key={c.chapter} className="text-xs font-semibold px-2.5 py-1 rounded-full"
-                style={{ backgroundColor: '#fff7ed', color: '#92400e', border: '1px solid #fed7aa' }}>
-                {c.chapter} ×{c.totalWrong}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Merged mistake list */}
-      <div className="flex flex-col gap-2">
-        {mistakes.map(m => {
-          const expanded = expandedId === m.id
-          return (
-            <div key={m.id} className="rounded-2xl overflow-hidden"
-              style={{ backgroundColor: 'var(--bg-card)', border: `2px solid ${expanded ? 'var(--accent)' : 'var(--border-color)'}` }}>
-
-              {/* Card header */}
-              <button onClick={() => setExpandedId(expanded ? null : m.id)}
-                className="w-full text-left p-4 flex gap-3 active:opacity-75 transition-opacity">
-                {m.imageUrl && (
-                  <img src={m.imageUrl} alt="sign" className="rounded-lg object-contain flex-shrink-0"
-                    style={{ width: 52, height: 52, border: '1px solid var(--border-light)', padding: 3, backgroundColor: '#fff' }} />
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--text-primary)' }}>
-                    {m.question}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                    <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={missBadgeStyle(m.wrong)}>
-                      ✗ {m.wrong} time{m.wrong === 1 ? '' : 's'}
-                    </span>
-                    {m.handbookChapter && (
-                      <span className="text-xs font-semibold px-2 py-0.5 rounded-full"
-                        style={{ backgroundColor: 'var(--bg-accent)', color: 'var(--accent)' }}>
-                        📖 {m.handbookChapter}
-                      </span>
-                    )}
-                    {m.lastWrongAt && (
-                      <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                        Last missed {formatDate(new Date(m.lastWrongAt).toISOString())}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <span className="self-center" style={{ color: 'var(--text-muted)', fontSize: 18 }}>{expanded ? '▾' : '›'}</span>
-              </button>
-
-              {/* Expanded detail */}
-              {expanded && (
-                <div className="px-4 pb-4 flex flex-col gap-2"
-                  style={{ borderTop: '1px solid var(--border-light)' }}>
-
-                  {/* Options with correct one highlighted */}
-                  <div className="flex flex-col gap-1 pt-3">
-                    {['A', 'B', 'C', 'D'].map(letter => {
-                      const text = m.options?.[letter]
-                      if (!text) return null
-                      const correct = m.correctOption === letter
-                      return (
-                        <div key={letter} className="flex items-start gap-2 rounded-xl px-3 py-2"
-                          style={{
-                            backgroundColor: correct ? '#f0fdf4' : 'var(--bg-page)',
-                            border: `1px solid ${correct ? '#86efac' : 'var(--border-light)'}`,
-                          }}>
-                          <span className="text-xs font-bold flex-shrink-0" style={{ color: correct ? '#15803d' : 'var(--text-muted)' }}>
-                            {letter}.
-                          </span>
-                          <p className="text-xs leading-relaxed flex-1" style={{ color: correct ? '#14532d' : 'var(--text-primary)' }}>
-                            {text}{correct ? ' ✓' : ''}
-                          </p>
-                        </div>
-                      )
-                    })}
-                  </div>
-
-                  {/* Plain explanation */}
-                  {m.plainExplanation && (
-                    <div className="rounded-xl p-3" style={{ backgroundColor: '#eef2ff', border: '1px solid #a5b4fc' }}>
-                      <p className="text-xs font-bold mb-1" style={{ color: '#3730a3' }}>💡 Why</p>
-                      <p className="text-xs leading-relaxed" style={{ color: '#4338ca' }}>{m.plainExplanation}</p>
-                    </div>
-                  )}
-
-                  {/* MTO quote */}
-                  {m.mtoQuote && (
-                    <div className="rounded-xl p-3" style={{ backgroundColor: '#fffbeb', border: '1px solid #fde68a' }}>
-                      <p className="text-xs leading-relaxed italic" style={{ color: '#92400e' }}>
-                        "{m.mtoQuote}"
-                      </p>
-                      <p className="text-xs mt-1 font-semibold" style={{ color: '#b45309' }}>
-                        — MTO Handbook{m.mtoPage ? `, p.${m.mtoPage}` : ''}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )
-        })}
-      </div>
-    </>
-  )
-}
-
 export default function QuizReportsPage() {
   const navigate = useNavigate()
-  const [searchParams]              = useSearchParams()
   const [reports, setReports]       = useState(() => getQuizReports())
   const [expandedId, setExpandedId] = useState(null)
-  const [tab, setTab]               = useState(                 // 'sessions' | 'mistakes'
-    () => searchParams.get('tab') === 'mistakes' ? 'mistakes' : 'sessions')
 
   function handleDelete(id) {
     deleteQuizReport(id)
@@ -223,28 +62,22 @@ export default function QuizReportsPage() {
 
       <main className="flex-1 px-4 pt-20 pb-32 flex flex-col gap-5">
 
-        {/* Tab switcher */}
-        <div className="flex rounded-xl p-1 gap-1"
-          style={{ backgroundColor: 'var(--bg-card)', border: '2px solid var(--border-light)' }}>
-          {[
-            { key: 'sessions', label: '📊 Session Reports' },
-            { key: 'mistakes', label: '✗ Mistake Bank' },
-          ].map(t => (
-            <button key={t.key} onClick={() => setTab(t.key)}
-              className="flex-1 py-2 rounded-lg text-sm font-semibold transition-colors"
-              style={tab === t.key
-                ? { backgroundColor: 'var(--accent)', color: '#fff' }
-                : { backgroundColor: 'transparent', color: 'var(--text-muted)' }}>
-              {t.label}
-            </button>
-          ))}
+        {/* Header with a way back */}
+        <div className="flex items-center gap-2">
+          <button onClick={() => navigate(-1)}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 3,
+              color: 'var(--text-muted)', background: 'none',
+              border: 'none', cursor: 'pointer',
+              fontSize: 13, fontWeight: 500, padding: 0, flexShrink: 0,
+            }}>
+            <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="15,18 9,12 15,6" />
+            </svg>
+            Back
+          </button>
         </div>
-
-        {tab === 'mistakes' && <MistakeBankTab />}
-
-        {tab === 'sessions' && (<>
-
-        {/* Header */}
         <div>
           <h1 className="text-xl font-bold" style={{ color: 'var(--text-primary)' }}>G1 Practice Reports</h1>
           <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>
@@ -404,8 +237,6 @@ export default function QuizReportsPage() {
             </div>
           </section>
         ))}
-
-        </>)}
 
       </main>
       <BottomBar />

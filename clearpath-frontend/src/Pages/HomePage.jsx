@@ -264,6 +264,14 @@ export default function HomePage() {
 
   function handleQuizContinue() {
     if (!quizSel) return
+    // Second-look drilling is for signed-in users — their record can't
+    // follow them (or feed future AI review reports) without an account.
+    if (quizSel === 'second' && !token) {
+      if (window.confirm('Create a free account so your progress on these questions is saved? It takes a minute.')) {
+        navigate('/auth')
+      }
+      return
+    }
     navigate(QUIZ_ROUTES[quizSel])
   }
 
@@ -395,7 +403,7 @@ export default function HomePage() {
               <p style={{ marginBottom: 4 }}><strong>Province selector</strong> — Pick your province from the top bar. Always visible.</p>
               <p style={{ marginBottom: 16 }}><strong>EN / FR</strong> — Language toggle now in the bottom bar. French support coming.</p>
               <h3 style={{ fontWeight: 700, marginBottom: 6 }}>🔜 What's next</h3>
-              <p style={{ marginBottom: 4 }}>— <strong>Millionaire Mode</strong> — quiz game with lifelines, prize ladder, and AI hints</p>
+              <p style={{ marginBottom: 4 }}>— <strong>AI review reports</strong> — a coach's note on the few things worth fixing next</p>
               <p style={{ marginBottom: 4 }}>— <strong>Full French support</strong> — bilingual across all pages</p>
               <p style={{ marginBottom: 4 }}>— <strong>More provinces</strong> — BC, AB, QC handbooks in progress</p>
               <p style={{ marginBottom: 16 }}>— <strong>Driver's Licence Guide</strong> — step-by-step for newcomers</p>

@@ -344,7 +344,13 @@ export default function QuizPage() {
     }
   }
 
-  function handleExit() { navigate(-1) }
+  // Deep links land here with empty history — fall back home instead of a dead end
+  function goBack() {
+    if (window.history.length > 1) navigate(-1)
+    else navigate('/')
+  }
+
+  function handleExit() { goBack() }
 
   function restart() {
     setFinished(false)
@@ -397,7 +403,7 @@ export default function QuizPage() {
             ? "Nothing to revisit right now — your second-look list is empty."
             : "No questions available."}
         </p>
-        <button onClick={() => navigate(-1)}
+        <button onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
           className="px-5 py-2.5 rounded-xl text-sm font-semibold"
           style={{ backgroundColor: "var(--accent)", color: "#fff" }}>
           ← Back
@@ -564,7 +570,7 @@ export default function QuizPage() {
             style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)", color: "var(--text-primary)" }}>
             📊 My reports
           </button>
-          <button onClick={() => navigate(-1)} className="w-full py-3 rounded-xl font-semibold text-sm"
+          <button onClick={goBack} className="w-full py-3 rounded-xl font-semibold text-sm"
             style={{ backgroundColor: "var(--bg-card)", border: "2px solid var(--border-color)", color: "var(--text-primary)" }}>
             ← Back
           </button>
