@@ -263,7 +263,6 @@ export default function MockTestPage() {
       <Shell>
         <div className="flex-1 flex flex-col px-4 pt-20 pb-32 gap-5">
           <div className="text-center">
-            <div style={{ fontSize: 44 }}>🏆</div>
             <h1 className="text-xl font-bold mt-1" style={{ color: 'var(--text-primary)' }}>Mock G1 Test</h1>
             <p className="text-sm mt-1 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
               40 questions per set — 20 signs + 20 rules. You need 80% in each section to pass. ⏱ 30 minutes.
@@ -275,27 +274,34 @@ export default function MockTestPage() {
               const st = setStatus(n)
               return (
                 <button key={n} onClick={() => loadSet(n)}
-                  className="rounded-2xl p-4 text-left flex flex-col gap-1.5 active:opacity-75 transition-opacity"
+                  className="text-left flex items-center active:opacity-75 transition-opacity"
                   style={{
                     backgroundColor: 'var(--bg-card)',
-                    border: `2px solid ${st.passed ? '#10b981' : 'var(--border-color)'}`,
+                    border: `1.5px solid ${st.passed ? '#10b981' : 'var(--border-color)'}`,
+                    borderRadius: 16,
+                    padding: '14px 14px',
+                    gap: 10,
+                    minHeight: 72,
                   }}>
-                  <p className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>Set {n}</p>
-                  {st.attempted ? (
-                    <>
-                      <p className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
-                        Best: {st.bestScore}/{st.bestTotal}
-                      </p>
-                      {st.passed && (
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full self-start"
-                          style={{ backgroundColor: '#d1fae5', color: '#065f46' }}>
-                          PASSED ✓
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Not started</p>
-                  )}
+                  <div style={{
+                    width: 38, height: 38, borderRadius: 12, flexShrink: 0,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    background: st.passed ? '#d1fae5' : 'var(--bg-accent)',
+                    color: st.passed ? '#065f46' : 'var(--accent)',
+                    fontSize: 15, fontWeight: 800,
+                  }}>
+                    {st.passed ? '✓' : n}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.3 }}>
+                      Set {n}
+                    </p>
+                    <p style={{ margin: 0, fontSize: 10.5, color: st.passed ? '#10b981' : 'var(--text-muted)', lineHeight: 1.4, fontWeight: st.passed ? 700 : 400 }}>
+                      {st.attempted
+                        ? `Best: ${st.bestScore}/${st.bestTotal}${st.passed ? ' · Passed' : ''}`
+                        : 'Not started'}
+                    </p>
+                  </div>
                 </button>
               )
             })}
