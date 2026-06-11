@@ -40,7 +40,7 @@ const BADGES = {
 }
 
 // One-tap daily practice: tap a group → queue is composed → straight into the quiz
-export default function DailyPracticeCard() {
+export default function DailyPracticeCard({ onPassed }) {
   const navigate = useNavigate()
   const [session] = useState(() => getDailySession())
   const [badge]   = useState(() => getDailyBadge())
@@ -74,8 +74,8 @@ export default function DailyPracticeCard() {
         style={{
           flex: 1, textAlign: 'center', cursor: 'pointer',
           borderRadius: 13,
-          border: `1.5px solid ${d ? d.border : 'var(--border-color)'}`,
-          backgroundColor: d ? d.bg : 'var(--bg-card)',
+          border: `1.5px solid ${d ? d.border : 'transparent'}`,
+          backgroundColor: d ? d.bg : 'var(--bg-accent-blue)',
           padding: '9px 6px',
           opacity: busy && busy !== group ? 0.6 : 1,
         }}>
@@ -126,15 +126,26 @@ export default function DailyPracticeCard() {
           Couldn't load questions — check your connection and tap again.
         </p>
       )}
-      {hasHistory && (
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
-          <button onClick={() => navigate('/feedback')}
-            style={{
-              background: 'none', border: 'none', cursor: 'pointer', padding: 0,
-              fontSize: 10.5, fontWeight: 700, color: '#5B8EA8',
-            }}>
-            Coach's feedback →
-          </button>
+      {(hasHistory || onPassed) && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+          {onPassed ? (
+            <button onClick={onPassed}
+              style={{
+                background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+                fontSize: 10, color: 'var(--text-muted)',
+              }}>
+              Passed my G1? 🎉
+            </button>
+          ) : <span />}
+          {hasHistory ? (
+            <button onClick={() => navigate('/feedback')}
+              style={{
+                background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+                fontSize: 10.5, fontWeight: 700, color: '#5B8EA8',
+              }}>
+              Coach's feedback →
+            </button>
+          ) : <span />}
         </div>
       )}
     </div>

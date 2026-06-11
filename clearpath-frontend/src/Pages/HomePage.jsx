@@ -236,6 +236,9 @@ export default function HomePage() {
   const [darkMode,     setDarkMode]     = useState(() => localStorage.getItem('darkMode') === 'true')
   const [quizSel,      setQuizSel]      = useState(null)
   const [drillCount]                    = useState(() => getDrillCount())
+  // 'g1' (still studying) | 'post_g1' (passed — next steps lead the page)
+  const [stage,        setStage]        = useState(() => localStorage.getItem('cp_stage') || 'g1')
+  const postG1 = stage === 'post_g1'
   const [cpSel,        setCpSel]        = useState(null)
   const [showUserMenu, setShowUserMenu] = useState(false)
   const [showAnnounce, setShowAnnounce] = useState(false)
@@ -278,6 +281,18 @@ export default function HomePage() {
   function handleCpContinue() {
     if (!cpSel) return
     navigate(CP_ROUTES[cpSel])
+  }
+
+  function handlePassedG1() {
+    if (window.confirm("Congratulations! 🎉 We'll move your next steps (G2, road test, services) to the top. You can bring G1 practice back any time.")) {
+      localStorage.setItem('cp_stage', 'post_g1')
+      setStage('post_g1')
+    }
+  }
+
+  function backToG1() {
+    localStorage.setItem('cp_stage', 'g1')
+    setStage('g1')
   }
 
   function signOut() {
@@ -353,14 +368,26 @@ export default function HomePage() {
       {/* ── Content ── */}
       <div className="flex-1 px-4 pt-20 pb-32 flex flex-col gap-3">
 
+        {/* One-tap daily practice — standalone top card while studying for the G1 */}
+        {!postG1 && <DailyPracticeCard onPassed={handlePassedG1} />}
+
+        {/* Post-G1: next steps lead the page */}
+        {postG1 && (
+          <Section key={`cps-${stage}`} title={t.cpTitle} sub={t.cpSub} defaultOpen={true}
+            bg="var(--section-green-bg)" border="var(--section-green-border)"
+            titleColor="var(--section-green-title)" subColor="var(--section-green-sub)" accent="var(--accent)">
+            <SelectItem icon={<GetLicensedIcon />}    title={t.getG1}    subtitle={t.getG1Sub}    checked={cpSel === 'g1'}       onToggle={() => setCpSel(cpSel === 'g1'       ? null : 'g1')}       />
+            <SelectItem icon={<GetLicensedIcon />}    title={t.roadTest} subtitle={t.roadTestSub} checked={cpSel === 'road'}     onToggle={() => setCpSel(cpSel === 'road'     ? null : 'road')}     />
+            <SelectItem icon={<SwitchLicensesIcon />} title={t.exchange} subtitle={t.exchangeSub} checked={cpSel === 'exchange'} onToggle={() => setCpSel(cpSel === 'exchange' ? null : 'exchange')} />
+            <SelectItem icon={<FixTicketsIcon />}     title={t.ticket}   subtitle={t.ticketSub}   checked={cpSel === 'ticket'}   onToggle={() => setCpSel(cpSel === 'ticket'   ? null : 'ticket')}   />
+            <ContinueBtn active={!!cpSel} label={t.continue} onClick={handleCpContinue} />
+          </Section>
+        )}
+
         {/* G1 Practice */}
-        <Section title={t.quizTitle} sub={t.quizSub} defaultOpen={true}
+        <Section key={`g1-${stage}`} title={t.quizTitle} sub={t.quizSub} defaultOpen={!postG1}
           bg="var(--section-blue-bg)" border="var(--section-blue-border)"
           titleColor="var(--section-blue-title)" subColor="var(--section-blue-sub)" accent="#5B8EA8">
-          {/* One-tap daily practice — no select + continue, straight into the quiz */}
-          <div style={{ padding: '2px 10px 10px' }}>
-            <DailyPracticeCard />
-          </div>
           <SelectItem icon={<StudyModeIcon stroke="#5B8EA8" />} title={t.study}  subtitle={t.studySub} checked={quizSel === 'study'}       onToggle={() => setQuizSel(quizSel === 'study'       ? null : 'study')}       theme="blue" />
           <SelectItem icon={<MockG1Icon    stroke="#5B8EA8" />} title={t.mock}   subtitle={t.mockSub}  checked={quizSel === 'mock'}        onToggle={() => setQuizSel(quizSel === 'mock'        ? null : 'mock')}        theme="blue" />
           {drillCount > 0 && (
@@ -373,16 +400,30 @@ export default function HomePage() {
           <ContinueBtn active={!!quizSel} label={t.continue} color="#5B8EA8" onClick={handleQuizContinue} />
         </Section>
 
-        {/* ClearPath Services */}
-        <Section title={t.cpTitle} sub={t.cpSub} defaultOpen={false}
-          bg="var(--section-green-bg)" border="var(--section-green-border)"
-          titleColor="var(--section-green-title)" subColor="var(--section-green-sub)" accent="var(--accent)">
-          <SelectItem icon={<GetLicensedIcon />}    title={t.getG1}    subtitle={t.getG1Sub}    checked={cpSel === 'g1'}       onToggle={() => setCpSel(cpSel === 'g1'       ? null : 'g1')}       />
-          <SelectItem icon={<GetLicensedIcon />}    title={t.roadTest} subtitle={t.roadTestSub} checked={cpSel === 'road'}     onToggle={() => setCpSel(cpSel === 'road'     ? null : 'road')}     />
-          <SelectItem icon={<SwitchLicensesIcon />} title={t.exchange} subtitle={t.exchangeSub} checked={cpSel === 'exchange'} onToggle={() => setCpSel(cpSel === 'exchange' ? null : 'exchange')} />
-          <SelectItem icon={<FixTicketsIcon />}     title={t.ticket}   subtitle={t.ticketSub}   checked={cpSel === 'ticket'}   onToggle={() => setCpSel(cpSel === 'ticket'   ? null : 'ticket')}   />
-          <ContinueBtn active={!!cpSel} label={t.continue} onClick={handleCpContinue} />
-        </Section>
+        {/* ClearPath Services (default position while studying) */}
+        {!postG1 && (
+          <Section key={`cps-${stage}`} title={t.cpTitle} sub={t.cpSub} defaultOpen={false}
+            bg="var(--section-green-bg)" border="var(--section-green-border)"
+            titleColor="var(--section-green-title)" subColor="var(--section-green-sub)" accent="var(--accent)">
+            <SelectItem icon={<GetLicensedIcon />}    title={t.getG1}    subtitle={t.getG1Sub}    checked={cpSel === 'g1'}       onToggle={() => setCpSel(cpSel === 'g1'       ? null : 'g1')}       />
+            <SelectItem icon={<GetLicensedIcon />}    title={t.roadTest} subtitle={t.roadTestSub} checked={cpSel === 'road'}     onToggle={() => setCpSel(cpSel === 'road'     ? null : 'road')}     />
+            <SelectItem icon={<SwitchLicensesIcon />} title={t.exchange} subtitle={t.exchangeSub} checked={cpSel === 'exchange'} onToggle={() => setCpSel(cpSel === 'exchange' ? null : 'exchange')} />
+            <SelectItem icon={<FixTicketsIcon />}     title={t.ticket}   subtitle={t.ticketSub}   checked={cpSel === 'ticket'}   onToggle={() => setCpSel(cpSel === 'ticket'   ? null : 'ticket')}   />
+            <ContinueBtn active={!!cpSel} label={t.continue} onClick={handleCpContinue} />
+          </Section>
+        )}
+
+        {/* Reversible: bring daily practice back */}
+        {postG1 && (
+          <button onClick={backToG1}
+            style={{
+              background: 'none', border: 'none', cursor: 'pointer',
+              fontSize: 11, color: 'var(--text-muted)', textDecoration: 'underline',
+              padding: '2px 0', alignSelf: 'center',
+            }}>
+            Studying for the G1 again? Bring back daily practice
+          </button>
+        )}
 
       </div>
 
