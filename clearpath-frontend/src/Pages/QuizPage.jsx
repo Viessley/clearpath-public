@@ -185,7 +185,9 @@ export default function QuizPage() {
   // Silently fetch 1 same-category question after a wrong answer and slot it
   // a few positions ahead — study/normal mode only, no chains, capped at 3.
   async function injectReinforcement(wrongQ) {
-    if (isQuickFire || wrongQ._reinforced || injectedCountRef.current >= 3) return
+    // Drill channels are fixed-size contracts (Today's practice promises 7) —
+    // never grow them with injected questions
+    if (isQuickFire || drill || wrongQ._reinforced || injectedCountRef.current >= 3) return
     try {
       let url = `${API_BASE}/questions?limit=5`
       if (userId) url += `&userId=${userId}`

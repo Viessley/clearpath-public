@@ -12,10 +12,12 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 
 @Service
 public class QuizService {
@@ -32,6 +34,54 @@ public class QuizService {
     @Autowired
     private com.clearpath.backend.repository.quiz.QuestionErrorReportRepository errorReportRepository;
 
+    // ── Option shuffling ──────────────────────────────────────────────────────
+    // The authored bank is heavily biased (B+C hold ~80% of correct answers), so
+    // a test-savvy guesser beats the odds. Options are shuffled with a
+    // DETERMINISTIC per-question permutation: every serve of a question shows
+    // the same order, and submitAnswer derives the same permutation to grade
+    // the submitted letter — nothing is ever written back to the bank.
+
+    private static final String[] LETTERS = {"a", "b", "c", "d"};
+
+    private List<Integer> permutationFor(long questionId) {
+        List<Integer> idx = new ArrayList<>(List.of(0, 1, 2, 3));
+        Collections.shuffle(idx, new Random(questionId * 31L + 17L));
+        return idx;
+    }
+
+    // The letter the correct answer appears under AFTER shuffling
+    private String shuffledCorrectLetter(QuizQuestion q) {
+        int orig = "abcd".indexOf(q.getCorrectOption().toLowerCase().trim());
+        if (orig < 0) return q.getCorrectOption();
+        return LETTERS[permutationFor(q.getId()).indexOf(orig)];
+    }
+
+    // Detached copy with options re-ordered — never mutate the managed entity
+    private QuizQuestion shuffleOptions(QuizQuestion q) {
+        List<Integer> perm = permutationFor(q.getId());
+        String[] opts = {q.getOptionA(), q.getOptionB(), q.getOptionC(), q.getOptionD()};
+        QuizQuestion c = new QuizQuestion();
+        c.setId(q.getId());
+        c.setType(q.getType());
+        c.setQuestion(q.getQuestion());
+        c.setOptionA(opts[perm.get(0)]);
+        c.setOptionB(opts[perm.get(1)]);
+        c.setOptionC(opts[perm.get(2)]);
+        c.setOptionD(opts[perm.get(3)]);
+        c.setCorrectOption(shuffledCorrectLetter(q));
+        c.setOfficialRule(q.getOfficialRule());
+        c.setPlainExplanation(q.getPlainExplanation());
+        c.setDifficulty(q.getDifficulty());
+        c.setImageUrl(q.getImageUrl());
+        c.setHandbookChapter(q.getHandbookChapter());
+        c.setCreatedAt(q.getCreatedAt());
+        c.setTopicTag(q.getTopicTag());
+        c.setContentTag(q.getContentTag());
+        c.setMtoPage(q.getMtoPage());
+        c.setMtoQuote(q.getMtoQuote());
+        return c;
+    }
+
     // Fetch questions — spaced repetition for logged-in users, random for guests
     public List<QuizQuestion> getQuestions(Long userId, String type, String topicTag, int limit) {
         if (userId == null) {
@@ -44,7 +94,7 @@ public class QuizService {
             } else {
                 all = questionRepository.findRandom();
             }
-            return all.stream().limit(limit).toList();
+            return all.stream().limit(limit).map(this::shuffleOptions).toList();
         }
 
         // Logged-in — fetch questions due for review first,
@@ -77,7 +127,7 @@ public class QuizService {
                     .forEach(dueQuestions::add);
         }
 
-        return dueQuestions.stream().limit(limit).toList();
+        return dueQuestions.stream().limit(limit).map(this::shuffleOptions).toList();
     }
 
     // Submit answer
@@ -85,7 +135,8 @@ public class QuizService {
         QuizQuestion question = questionRepository.findById(questionId).orElse(null);
         if (question == null) return false;
 
-        boolean correct = question.getCorrectOption().equals(selectedOption);
+        // Grade against the SHUFFLED letter — the client only ever saw shuffled options
+        boolean correct = shuffledCorrectLetter(question).equals(selectedOption);
 
         if (userId != null) {
             saveRecord(userId, questionId, correct, false);
@@ -157,7 +208,7 @@ public class QuizService {
 
     // Curated mock G1 sets: 40 questions each (20 signs + 20 rules), positions fixed in mock_set_questions
     public List<QuizQuestion> getMockSet(int setNo) {
-        return questionRepository.findMockSet(setNo);
+        return questionRepository.findMockSet(setNo).stream().map(this::shuffleOptions).toList();
     }
 
     // { setNo: questionCount } — drives the set picker
