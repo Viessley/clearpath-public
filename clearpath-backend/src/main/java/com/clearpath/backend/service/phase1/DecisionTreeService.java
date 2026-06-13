@@ -73,9 +73,19 @@ public class DecisionTreeService {
     public Map<String, Object>handleAnswer(String questionId, String value){
 
         if ("P1Q3.1".equals(questionId)) {
+            // Reciprocal licence-exchange jurisdictions. Source of truth: O.Reg 340/94 + the
+            // DriveTest authoritative list in reference-library/02-operational/B1-dt-experience-credits.txt
+            // (rule LIC-IMM-06). "HR" (Croatia) added 2026-06-13 — it is on the authoritative B1 list
+            // but was missing here (audit finding, TREE-AUDIT.md).
+            // CONFLICT (see reference-library/rules/licensing/CONFLICTS.md C09): the DriveTest
+            // "drivetest-services" page additionally lists Kosovo (XK) and Ukraine (UA), but the
+            // authoritative B1 experience-credits page does NOT. Per the law/regulation-first policy
+            // they are deliberately NOT treated as direct-exchange here; such applicants fall through
+            // to the experience-credit flow (which still credits foreign driving time, incl. Ukraine's
+            // humanitarian provisions). Revisit if Ontario reconciles the two pages.
             List<String> agreementCountries = List.of(
                     "US", "GB", "DE", "FR", "AU", "NZ", "KR", "JP", "AT", "BE", "CH",
-                    "HU", "DK", "IM", "IE", "TW"
+                    "HU", "DK", "IM", "IE", "TW", "HR"
             );
             Map<String, Object> response = new HashMap<>();
             if (agreementCountries.contains(value)) {
