@@ -126,11 +126,14 @@ public class KnowledgeService {
     private String mapSubtopic(Map<String, String> session) {
         String hasLicence = session.get("P1Q3");
         if ("No".equals(hasLicence)) return "no_foreign_licence";
+        if ("from_province".equals(hasLicence)) return "interprovincial_exchange";
         if ("Yes".equals(hasLicence)) {
             String country = session.get("P1Q3.1");
+            // NOTE: this list is duplicated in DecisionTreeService.P1Q3.1 — keep both in sync.
+            // "HR" (Croatia) added 2026-06-14 to match that list (was missing here).
             List<String> agreementCountries = List.of(
                     "US", "GB", "DE", "FR", "AU", "NZ", "KR", "JP", "AT", "BE", "CH",
-                    "HU", "DK", "IM", "IE", "TW"
+                    "HU", "DK", "IM", "IE", "TW", "HR"
             );
             if (country != null && agreementCountries.contains(country)) {
                 return "exchange_agreement_licence";
@@ -157,6 +160,22 @@ public class KnowledgeService {
         String topic    = mapTopic(session);
         String subtopic = mapSubtopic(session);
         if (topic == null || subtopic == null) return null;
+
+        // Interprovincial exchange rows sit outside the base+offset blocks (offset 6 would
+        // collide with the next topic's base), so map them explicitly.
+        if ("interprovincial_exchange".equals(subtopic)) {
+            return switch (topic) {
+                case "international_student"      -> 13;
+                case "canadian_citizen"           -> 14;
+                case "permanent_resident_copr"    -> 15;
+                case "work_permit"                -> 16;
+                case "refugee_claimant"           -> 17;
+                case "permanent_resident_pr_card" -> 18;
+                case "protected_person"           -> 37;
+                case "visitor_record"             -> 38;
+                default -> null;
+            };
+        }
 
         int base = switch (topic) {
             case "international_student"      ->  1;
