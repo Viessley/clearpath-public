@@ -13,6 +13,7 @@ import GamePlanPage from './Pages/GamePlanPage'
 import ComingSoonPage from './Pages/ComingSoonPage'
 import StudyModePage from './Pages/StudyModePage'
 import MockTestPage from './Pages/MockTestPage'
+import FogMapPage from './Pages/FogMapPage'
 function App() {
   return (
     <BrowserRouter>
@@ -21,6 +22,7 @@ function App() {
         <Route path="/decision-tree" element={<DecisionTreePage />} />
         <Route path="/ai-chat" element={<AIChatPage />} />
         <Route path="/cheatsheet" element={<CheatsheetPage />} />
+        <Route path="/fog-map" element={<FogMapPage />} />
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/kit/:id" element={<KitViewPage />} />

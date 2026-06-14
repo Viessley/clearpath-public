@@ -201,6 +201,12 @@ export default function DecisionTreePage() {
         });
         break;
 
+      case "FOG_MAP":
+        navigate("/fog-map", {
+          state: { fogMap: data.fogMap, fogCase: data.fogCase, session: updatedSession }
+        });
+        break;
+
       case "NEXT_SECTION":
         setQuestion(null);
         setOptions([]);

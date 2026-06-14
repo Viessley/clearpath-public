@@ -26,6 +26,9 @@ public class DecisionTreeService {
     @Autowired
     private DtTransitionRepository transitionRepository;
 
+    @Autowired
+    private FogMapService fogMapService;
+
     private List<Map<String, Object>> countryOptions = null;
 
     public Map<String, Object> getQuestion(String questionId) {
@@ -114,6 +117,21 @@ public class DecisionTreeService {
 
         Map<String, Object> response = new HashMap<>();
         String responseType = transition.getResponseType();
+
+        // Status-in-flux dead-ends (expired permit, waiting on a decision, expired PR card)
+        // get a grounded "fog map" navigator instead of being dumped to free-form AI.
+        if ("AI_SUPPORT".equals(responseType)) {
+            String fogCase = fogMapService.resolveFogCase(questionId, value);
+            if (fogCase != null) {
+                response.put("type", "FOG_MAP");
+                response.put("fogCase", fogCase);
+                response.put("fogMap", fogMapService.getFogMap(fogCase));
+                response.put("feedback", transition.getFeedback());
+                response.put("done", true);
+                return response;
+            }
+        }
+
         response.put("type", responseType);
         response.put("feedback", transition.getFeedback());
         response.put("nextQuestionId", transition.getNextQuestionId());

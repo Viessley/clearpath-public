@@ -1,0 +1,172 @@
+{
+  "study_permit_expired": {
+    "case_id": "study_permit_expired",
+    "orientation": {
+      "goal": "An Ontario driver's licence",
+      "where": "Your study permit has run out",
+      "why": "To get an Ontario licence you have to be in Canada legally. So the first job is your status, not the licence. Sort that out and the licence part is the easy bit — we'll be right here for it.",
+      "why_source": { "cite": "HTA s. 5.5", "quote": "The Minister may require ... evidence satisfactory to the Minister that ... the person's presence in Canada is in accordance with the laws governing a person's legal presence in Canada.", "url": "https://www.ontario.ca/laws/statute/90h08" }
+    },
+    "steps": [
+      {
+        "n": 1,
+        "title": "Find out exactly where you stand",
+        "plain": "One question decides everything else: did you send in a request to extend your permit before it ran out? If yes — you're allowed to stay in Canada while they decide (they call this 'maintained status'). If no — you usually get 90 days from the day it ran out to put it right ('restoring your status'). You need to know which one is you. Don't guess — ask.",
+        "who": [ { "label": "IRCC", "tag": "official · free" } ],
+        "how": { "label": "Check your status in your IRCC account or Help Centre", "url": "https://ircc.canada.ca/english/helpcentre/index-featured-can.asp" },
+        "ask": [ "What's my status in Canada right now?", "Do I have maintained status — and can I still study or work while I wait?", "If not, am I still inside the 90 days to restore it — and what's the last day?" ],
+        "email": "Before you hang up: ask them to send the answer in writing — email or a message in your account. You won't remember a phone call, and a written answer is one you can count on. That's your note.",
+        "sources": [
+          { "ref": 1, "cite": "IRPR s. 183(5)", "quote": "if a temporary resident has applied for an extension of the period authorized for their stay and a decision is not made on the application by the end of the period authorized for their stay, the period is extended until (a) the day on which a decision is made, if the application is refused; or (b) the end of the new period authorized for their stay, if the application is allowed.", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-183.html" },
+          { "ref": 2, "cite": "IRPR s. 182(1)", "quote": "On application made by a visitor, worker or student within 90 days after losing temporary resident status ... an officer shall restore that status if, following an examination, it is established that the visitor, worker or student meets the initial requirements for their stay", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-182.html" }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "If you have to restore it — the clock is 90 days",
+        "plain": "If step 1 tells you your status has lapsed, here's the deal in plain terms: you have 90 days from the day it ended. Ask in time and still qualify the way you did before, and they have to give your status back. Miss the 90 days and it gets a lot harder. So if this is you — move now, don't sit on it. A settlement worker is free and helping newcomers is literally their job — start there before you pay anyone. If someone wants to charge you, only a lawyer or a CICC-licensed consultant is even allowed to.",
+        "who": [ { "label": "IRCC", "tag": "official · free" }, { "label": "Settlement worker", "tag": "government-funded · free" } ],
+        "how": { "label": "Find a free settlement worker (or call 211)", "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/settle-canada.html" },
+        "ask": [ "Am I still inside the 90 days — what's my exact deadline?", "Which form do I fill in, and what do I attach?", "Can I stay in Canada while you process it — and can I work or study in the meantime?" ],
+        "email": "Get the deadline and the form list in writing, and save every application and receipt number — you'll be asked for them later.",
+        "sources": [
+          { "ref": 1, "cite": "IRPR s. 182(1)", "quote": "On application made by a visitor, worker or student within 90 days after losing temporary resident status as a result of failing to comply with a condition ... an officer shall restore that status if, following an examination, it is established that the visitor, worker or student meets the initial requirements for their stay, has not failed to comply with any other conditions imposed and is not the subject of a declaration made under subsection 22.1(1) of the Act.", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-182.html" },
+          { "ref": 2, "cite": "IRPA s. 91(1)–(2)", "quote": "no person shall knowingly, directly or indirectly, represent or advise a person for consideration ... in connection with ... a proceeding or application under this Act [except] (a) a lawyer ... (b) [a] member in good standing of a law society of a province ... including a paralegal; or (c) a member in good standing of the College [CICC].", "url": "https://laws-lois.justice.gc.ca/eng/acts/i-2.5/section-91.html" }
+        ]
+      }
+    ],
+    "comeback": "Once your status is sorted, come straight back. Your licence steps are ready and waiting — the moment your status is fixed, we pick up right here and finish the job with you.",
+    "footer": "Every rule here is the government's own. We just find the one that applies to you, and show you where it's written."
+  },
+
+  "work_permit_expired": {
+    "case_id": "work_permit_expired",
+    "orientation": {
+      "goal": "An Ontario driver's licence",
+      "where": "Your work permit has run out",
+      "why": "To get an Ontario licence you have to be in Canada legally. So the first job is your status, not the licence. Sort that out and the licence part is the easy bit — we'll be right here for it.",
+      "why_source": { "cite": "HTA s. 5.5", "quote": "The Minister may require ... evidence satisfactory to the Minister that ... the person's presence in Canada is in accordance with the laws governing a person's legal presence in Canada.", "url": "https://www.ontario.ca/laws/statute/90h08" }
+    },
+    "steps": [
+      {
+        "n": 1,
+        "title": "Find out exactly where you stand",
+        "plain": "One question decides everything else: did you send in a request to extend your permit before it ran out? If yes — you're allowed to stay in Canada while they decide (they call this 'maintained status'). If no — you usually get 90 days from the day it ran out to put it right ('restoring your status'). You need to know which one is you. Don't guess — ask.",
+        "who": [ { "label": "IRCC", "tag": "official · free" } ],
+        "how": { "label": "Check your status in your IRCC account or Help Centre", "url": "https://ircc.canada.ca/english/helpcentre/index-featured-can.asp" },
+        "ask": [ "What's my status in Canada right now?", "Do I have maintained status — and can I still work while I wait?", "If not, am I still inside the 90 days to restore it — and what's the last day?" ],
+        "email": "Before you hang up: ask them to send the answer in writing — email or a message in your account. You won't remember a phone call, and a written answer is one you can count on. That's your note.",
+        "sources": [
+          { "ref": 1, "cite": "IRPR s. 183(5)", "quote": "if a temporary resident has applied for an extension of the period authorized for their stay and a decision is not made on the application by the end of the period authorized for their stay, the period is extended until (a) the day on which a decision is made, if the application is refused; or (b) the end of the new period authorized for their stay, if the application is allowed.", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-183.html" },
+          { "ref": 2, "cite": "IRPR s. 182(1)", "quote": "On application made by a visitor, worker or student within 90 days after losing temporary resident status ... an officer shall restore that status if, following an examination, it is established that the visitor, worker or student meets the initial requirements for their stay", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-182.html" }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "If you have to restore it — the clock is 90 days",
+        "plain": "If step 1 tells you your status has lapsed, here's the deal in plain terms: you have 90 days from the day it ended. Ask in time and still qualify the way you did before, and they have to give your status back. Miss the 90 days and it gets a lot harder. So if this is you — move now, don't sit on it. A settlement worker is free and helping newcomers is literally their job — start there before you pay anyone. If someone wants to charge you, only a lawyer or a CICC-licensed consultant is even allowed to.",
+        "who": [ { "label": "IRCC", "tag": "official · free" }, { "label": "Settlement worker", "tag": "government-funded · free" } ],
+        "how": { "label": "Find a free settlement worker (or call 211)", "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/settle-canada.html" },
+        "ask": [ "Am I still inside the 90 days — what's my exact deadline?", "Which form do I fill in, and what do I attach?", "Can I stay in Canada while you process it — and can I work in the meantime?" ],
+        "email": "Get the deadline and the form list in writing, and save every application and receipt number — you'll be asked for them later.",
+        "sources": [
+          { "ref": 1, "cite": "IRPR s. 182(1)", "quote": "On application made by a visitor, worker or student within 90 days after losing temporary resident status as a result of failing to comply with a condition ... an officer shall restore that status if, following an examination, it is established that the visitor, worker or student meets the initial requirements for their stay, has not failed to comply with any other conditions imposed and is not the subject of a declaration made under subsection 22.1(1) of the Act.", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-182.html" },
+          { "ref": 2, "cite": "IRPA s. 91(1)–(2)", "quote": "no person shall knowingly, directly or indirectly, represent or advise a person for consideration ... in connection with ... a proceeding or application under this Act [except] (a) a lawyer ... (b) [a] member in good standing of a law society of a province ... including a paralegal; or (c) a member in good standing of the College [CICC].", "url": "https://laws-lois.justice.gc.ca/eng/acts/i-2.5/section-91.html" }
+        ]
+      }
+    ],
+    "comeback": "Once your status is sorted, come straight back. Your licence steps are ready and waiting — the moment your status is fixed, we pick up right here and finish the job with you.",
+    "footer": "Every rule here is the government's own. We just find the one that applies to you, and show you where it's written."
+  },
+
+  "maintained_status_waiting": {
+    "case_id": "maintained_status_waiting",
+    "orientation": {
+      "goal": "An Ontario driver's licence",
+      "where": "You've applied to extend or change your status and you're waiting for a decision",
+      "why": "To get an Ontario licence you have to be in Canada legally. The good news: if you applied before your old permit ended, you likely have legal status right now while you wait. Let's confirm it, then the licence is in reach.",
+      "why_source": { "cite": "HTA s. 5.5", "quote": "The Minister may require ... evidence satisfactory to the Minister that ... the person's presence in Canada is in accordance with the laws governing a person's legal presence in Canada.", "url": "https://www.ontario.ca/laws/statute/90h08" }
+    },
+    "steps": [
+      {
+        "n": 1,
+        "title": "Confirm you have maintained status while you wait",
+        "plain": "If you applied to extend or change your status before your current permit ran out, the law keeps your status going until they make a decision — this is 'maintained status', and you keep your status the whole time you wait. So right now you very likely have legal status. But don't assume — ask IRCC to confirm it, and to tell you exactly what you can do while you wait: work, study, both, or neither (these rules can change, so get it straight from them).",
+        "who": [ { "label": "IRCC", "tag": "official · free" } ],
+        "how": { "label": "Check your IRCC account or Help Centre", "url": "https://ircc.canada.ca/english/helpcentre/index-featured-can.asp" },
+        "ask": [ "Do I have maintained status right now — am I legally allowed to stay while you decide?", "While I wait, can I work, study, both, or neither?", "Can you send me that answer in writing?" ],
+        "email": "Ask for it in writing — email or a message in your account. That confirmation is also your proof of legal status, which is exactly what the licence office needs to see.",
+        "sources": [
+          { "ref": 1, "cite": "IRPR s. 183(5)", "quote": "if a temporary resident has applied for an extension of the period authorized for their stay and a decision is not made on the application by the end of the period authorized for their stay, the period is extended until (a) the day on which a decision is made, if the application is refused; or (b) the end of the new period authorized for their stay, if the application is allowed.", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-183.html" },
+          { "ref": 2, "cite": "IRPR s. 183(6)", "quote": "If the period authorized for the stay of a temporary resident is extended by operation of paragraph (5)(a) or extended under paragraph (5)(b), the temporary resident retains their status, subject to any other conditions imposed, during the extended period.", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-183.html" }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Know your fallback if they say no",
+        "plain": "If IRCC refuses your application, your status ends on the day of that decision. But you're not out of options: you usually have 90 days from then to apply to restore your status. It's worth knowing this in advance so a refusal letter doesn't catch you flat-footed. Ask IRCC what would happen, and whether you can stay in Canada while a restoration application is being decided — don't assume, get it from them.",
+        "who": [ { "label": "IRCC", "tag": "official · free" } ],
+        "how": { "label": "Call or message the IRCC Help Centre", "url": "https://ircc.canada.ca/english/helpcentre/index-featured-can.asp" },
+        "ask": [ "If you refuse my application, how long do I have to apply to restore — and from what date?", "Can I stay in Canada while a restoration application is being decided?", "What's the most common reason an application like mine gets refused?" ],
+        "email": "Get the restoration deadline rule in writing now, while you're talking to them — so if it ever happens, you already know your clock.",
+        "sources": [
+          { "ref": 1, "cite": "IRPR s. 183(5)(a)", "quote": "the period is extended until (a) the day on which a decision is made, if the application is refused", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-183.html" },
+          { "ref": 2, "cite": "IRPR s. 182(1)", "quote": "On application made by a visitor, worker or student within 90 days after losing temporary resident status ... an officer shall restore that status", "url": "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2002-227/section-182.html" }
+        ]
+      }
+    ],
+    "comeback": "If IRCC confirms you have maintained status, come straight back — you very likely can apply for your licence now. Get that confirmation in writing while you're on the phone, then we finish the job together.",
+    "footer": "Every rule here is the government's own. We just find the one that applies to you, and show you where it's written."
+  },
+
+  "pr_card_expired": {
+    "case_id": "pr_card_expired",
+    "orientation": {
+      "goal": "An Ontario driver's licence",
+      "where": "Your PR card has expired",
+      "why": "Here's the reassurance first: an expired PR card does NOT end your status. You are still a permanent resident. The card is only a document that proves your status — losing the card doesn't lose the status. So for the licence, you already have what matters: legal status. What you need now is to prove it.",
+      "why_source": { "cite": "IRPA s. 31(1)", "quote": "A permanent resident and a protected person shall be provided with a document indicating their status.", "url": "https://laws-lois.justice.gc.ca/eng/acts/i-2.5/section-31.html" }
+    },
+    "steps": [
+      {
+        "n": 1,
+        "title": "Know this: you're still a permanent resident",
+        "plain": "Your PR status and your PR card are two different things. The card is just the document. Your status is what makes you a permanent resident — and you only lose that in specific ways: becoming a citizen, a final decision that you broke the residency obligation, a removal order, refugee protection being vacated or ceasing, or giving it up yourself. An expired card is not on that list. So you haven't lost anything — you're still a PR, and for an Ontario licence that means you have legal status.",
+        "who": [ { "label": "IRCC", "tag": "official · free" } ],
+        "how": { "label": "If you want it confirmed, ask IRCC in your account or Help Centre", "url": "https://ircc.canada.ca/english/helpcentre/index-featured-can.asp" },
+        "ask": [ "Am I still a permanent resident even though my card has expired?", "What exactly does an expired card affect?" ],
+        "email": "If you ask IRCC, get the confirmation that your PR status is still active in writing — it's handy to have.",
+        "sources": [
+          { "ref": 1, "cite": "IRPA s. 31(1)", "quote": "A permanent resident and a protected person shall be provided with a document indicating their status.", "url": "https://laws-lois.justice.gc.ca/eng/acts/i-2.5/section-31.html" },
+          { "ref": 2, "cite": "IRPA s. 46(1)", "quote": "A person loses permanent resident status (a) when they become a Canadian citizen; (b) on a final determination of a decision made outside of Canada that they have failed to comply with the residency obligation under section 28; (c) when a removal order made against them comes into force; ... (e) on approval by an officer of their application to renounce their permanent resident status.", "url": "https://laws-lois.justice.gc.ca/eng/acts/i-2.5/section-46.html" }
+        ]
+      },
+      {
+        "n": 2,
+        "title": "Find out what proof of status the licence office will take",
+        "plain": "For the licence you'll need to prove you're a permanent resident. Your expired card may or may not be accepted on its own, so don't guess — ask the licence office exactly what they'll take. Get them to tell you before you go in, and to confirm it in writing if they can.",
+        "who": [ { "label": "ServiceOntario", "tag": "official" }, { "label": "DriveTest", "tag": "official" } ],
+        "how": { "label": "See DriveTest's accepted ID documents, then call to confirm", "url": "https://drivetest.ca/licences/acceptable-id-documents/" },
+        "ask": [ "I'm a permanent resident but my PR card is expired — what document do you accept as proof of my status?", "Will you take the expired card, or do you need something else (for example a letter from IRCC)?", "Can you put what you accept in an email so I know before I come in?" ],
+        "email": "Get their answer about what proof they accept in writing — that's your checklist for the day you go in.",
+        "sources": [
+          { "ref": 1, "cite": "DriveTest — Acceptable ID", "quote": "To obtain your driver's licence, you must present acceptable, valid ID. Documents must be ORIGINAL and VALID.", "url": "https://drivetest.ca/licences/acceptable-id-documents/" }
+        ]
+      },
+      {
+        "n": 3,
+        "title": "Separately, renew your PR card when you can",
+        "plain": "Getting your licence doesn't wait on a valid PR card — your status is what counts. But an expired card causes hassle elsewhere (travel, re-entering Canada), so it's worth renewing whenever you're ready. It's a separate job you can do alongside, not a blocker for the licence.",
+        "who": [ { "label": "IRCC", "tag": "official · free" } ],
+        "how": { "label": "Apply to renew or replace your PR card", "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/new-immigrants/pr-card/apply-renew-replace.html" },
+        "ask": [ "How long does a PR card renewal take right now?", "Do I need to renew it before I can do anything else I'm planning?" ],
+        "email": "When you submit the renewal, keep the acknowledgement receipt.",
+        "sources": [
+          { "ref": 1, "cite": "IRPA s. 31(1)", "quote": "A permanent resident and a protected person shall be provided with a document indicating their status.", "url": "https://laws-lois.justice.gc.ca/eng/acts/i-2.5/section-31.html" }
+        ]
+      }
+    ],
+    "comeback": "As a permanent resident you're good to go. Once you know what proof the licence office accepts, come straight back — your licence steps are ready and waiting.",
+    "footer": "Every rule here is the government's own. We just find the one that applies to you, and show you where it's written."
+  }
+}
