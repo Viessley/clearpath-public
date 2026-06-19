@@ -51,11 +51,20 @@ public class QuizController {
     // User flags a question as possibly wrong — body: { questionId, userId?, note? }
     @PostMapping("/report-error")
     public MessageResponse reportError(@RequestBody Map<String, Object> body) {
-        Long questionId = body.get("questionId") == null ? null : Long.valueOf(body.get("questionId").toString());
-        Long userId = body.get("userId") == null ? null : Long.valueOf(body.get("userId").toString());
+        Long questionId = toLong(body.get("questionId"));
+        Long userId = toLong(body.get("userId"));
         String note = body.get("note") == null ? null : body.get("note").toString();
         quizService.reportQuestionError(questionId, userId, note);
         return new MessageResponse("reported");
+    }
+
+    // Robustly coerce a JSON value to Long — Jackson may hand us an Integer/Long/Double
+    // (e.g. 123.0) depending on the payload, so toString()+Long.valueOf alone can 500.
+    private static Long toLong(Object v) {
+        if (v == null) return null;
+        if (v instanceof Number n) return n.longValue();
+        try { return (long) Double.parseDouble(v.toString().trim()); }
+        catch (NumberFormatException e) { return null; }
     }
 
     // Submit answer

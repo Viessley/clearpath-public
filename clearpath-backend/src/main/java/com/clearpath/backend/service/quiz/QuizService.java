@@ -188,7 +188,9 @@ public class QuizService {
     }
 
     public long getTotalCount() {
-        return questionRepository.count();
+        // Only the quote-backed pool is servable/masterable — match the denominator to it
+        // so progress can actually reach 100%.
+        return questionRepository.countServable();
     }
 
     // ── Error reports ─────────────────────────────────────────────────────────

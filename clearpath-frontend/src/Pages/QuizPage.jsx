@@ -312,7 +312,10 @@ export default function QuizPage() {
       // Save topic session if this was a Study Mode run
       if (topicTag) {
         const totalInTopic = TOPIC_TOTALS[topicTag] || questions.length
-        const finalScore = score + (isCorrect ? 1 : 0)
+        // `score` already includes the final answer (handleSelect ran on its own render
+        // before this Next/See-Results click), so don't add isCorrect again — that
+        // double-counted a correct last answer, saving a score 1 higher than shown.
+        const finalScore = score
         // Save to localStorage (always)
         saveSession(topicTag, questions.length, totalInTopic, finalScore)
         // Save to backend (logged-in users)

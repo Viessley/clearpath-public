@@ -17,6 +17,12 @@ public interface QuizQuestionRepository extends JpaRepository<QuizQuestion, Long
     @Query("SELECT q FROM QuizQuestion q WHERE q.mtoQuote IS NOT NULL AND TRIM(q.mtoQuote) <> '' ORDER BY RANDOM()")
     List<QuizQuestion> findRandom();
 
+    // The masterable universe = the same quote-backed pool practice actually serves.
+    // Progress is measured against this, not the full table (quote-less questions are
+    // never served, so counting them in the denominator caps progress below 100%).
+    @Query("SELECT count(q) FROM QuizQuestion q WHERE q.mtoQuote IS NOT NULL AND TRIM(q.mtoQuote) <> ''")
+    long countServable();
+
     @Query("SELECT q FROM QuizQuestion q WHERE q.type = :type AND q.mtoQuote IS NOT NULL AND TRIM(q.mtoQuote) <> '' ORDER BY RANDOM()")
     List<QuizQuestion> findRandomByType(@Param("type") String type);
 
