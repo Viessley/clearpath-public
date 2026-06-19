@@ -27,7 +27,9 @@ public class KnowledgeService {
         }
 
         List<KnowledgeBase> results;
-        if (subtopic != null) {
+        if (EXPIRED_OR_LOST.equals(subtopic)) {
+            results = knowledgeBaseRepository.findBySubtopic(subtopic);
+        } else if (subtopic != null) {
             results = knowledgeBaseRepository.findByTopicAndSubtopic(topic, subtopic);
         } else {
             results = knowledgeBaseRepository.findByTopic(topic);
@@ -72,7 +74,9 @@ public class KnowledgeService {
         if (topic == null) return "";
 
         List<KnowledgeBase> results;
-        if (subtopic != null) {
+        if (EXPIRED_OR_LOST.equals(subtopic)) {
+            results = knowledgeBaseRepository.findBySubtopic(subtopic);
+        } else if (subtopic != null) {
             results = knowledgeBaseRepository.findByTopicAndSubtopic(topic, subtopic);
         } else {
             results = knowledgeBaseRepository.findByTopic(topic);
@@ -123,8 +127,25 @@ public class KnowledgeService {
         };
     }
 
+    // Status-independent subtopic: an out-of-Ontario licence expired over a year, or lost.
+    static final String EXPIRED_OR_LOST = "expired_or_lost_licence";
+
     private String mapSubtopic(Map<String, String> session) {
         String hasLicence = session.get("P1Q3");
+        // Expired/lost out-of-Ontario licence. A licence expired under a year is still
+        // exchange-eligible (O.Reg 341/94 s.3(1) / rule LIC-DOC-24), so treat it exactly like a
+        // valid ("Yes") licence and fall through to the country logic. Over a year or lost ->
+        // graduated licensing with record-based experience credit, served by one shared cheatsheet.
+        if ("Expired".equals(hasLicence)) {
+            String exp = session.get("P1Q3Expired");
+            if ("Under1".equals(exp)) {
+                hasLicence = "Yes";
+            } else if ("Over1".equals(exp) || "Lost".equals(exp)) {
+                return EXPIRED_OR_LOST;
+            } else {
+                return null;
+            }
+        }
         if ("No".equals(hasLicence)) return "no_foreign_licence";
         if ("from_province".equals(hasLicence)) return "interprovincial_exchange";
         if ("Yes".equals(hasLicence)) {
@@ -160,6 +181,9 @@ public class KnowledgeService {
         String topic    = mapTopic(session);
         String subtopic = mapSubtopic(session);
         if (topic == null || subtopic == null) return null;
+
+        // Expired/lost out-of-Ontario licence — one shared, status-independent row.
+        if (EXPIRED_OR_LOST.equals(subtopic)) return 137;
 
         // Interprovincial exchange rows sit outside the base+offset blocks (offset 6 would
         // collide with the next topic's base), so map them explicitly.
