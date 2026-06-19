@@ -216,6 +216,17 @@ export default function DecisionTreePage() {
         setFeedback(`${data.feedback || ""}\n\n(Section: ${data.sectionId || "unknown"} — coming soon)`);
         break;
 
+      case "SCOPE_OUT":
+        // Eligibility wall (e.g. too young yet). Show the explanation and offer AI help
+        // rather than the "Assessment Complete → cheatsheet" terminal, which wouldn't apply.
+        setQuestion(null);
+        setOptions([]);
+        setSelectedValue(null);
+        setDone(false);
+        setAiSupport(true);
+        setFeedback(data.feedback || "Based on your answers, there's something to resolve before you can apply.");
+        break;
+
       default:
         setError(`Unknown response type: ${type}`);
     }
