@@ -250,6 +250,34 @@ export default function CheatsheetPage() {
     }
   }
 
+  // Render text with inline [n] citation markers as superscript links that jump to the
+  // numbered References list. Plain text (no [n]) passes through unchanged, so cheatsheets
+  // without numbered references render exactly as before.
+  function renderCited(text) {
+    if (text == null) return text;
+    const parts = String(text).split(/(\[\d+\])/g);
+    return parts.map((part, i) => {
+      const m = part.match(/^\[(\d+)\]$/);
+      if (!m) return part;
+      const n = m[1];
+      return (
+        <sup key={i} style={{ lineHeight: 0 }}>
+          <a
+            href={`#ref-${n}`}
+            onClick={(e) => {
+              e.preventDefault();
+              const el = document.getElementById(`ref-${n}`);
+              if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+            style={{ fontSize: "10px", fontWeight: "700", color: "var(--accent-dark)", textDecoration: "none", padding: "0 1px" }}
+          >
+            [{n}]
+          </a>
+        </sup>
+      );
+    });
+  }
+
   // Parse steps array — take first 3, strip description details
   function renderSteps(steps) {
     if (!steps) return null;
@@ -297,7 +325,7 @@ export default function CheatsheetPage() {
               {doc.name}
             </span>
             <span style={{ fontSize: "12px", color: "var(--text-secondary)", textAlign: "right" }}>
-              {doc.requirement}
+              {renderCited(doc.requirement)}
               {doc.used_at && <span style={{ display: "block", color: "var(--accent)", marginTop: "2px", fontSize: "11px" }}>Used at: {doc.used_at}</span>}
             </span>
           </div>
@@ -325,7 +353,7 @@ export default function CheatsheetPage() {
               {item.action}
             </p>
             <p style={{ fontSize: "12px", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
-              {item.why}
+              {renderCited(item.why)}
             </p>
             {item.action.includes("MTO Driver") && (
               <div style={{ marginTop: "6px" }}>
@@ -376,7 +404,7 @@ export default function CheatsheetPage() {
               padding: "10px 14px",
             }}>
               <p style={{ fontSize: "13px", color: "var(--text-primary)", margin: 0, lineHeight: 1.6 }}>
-                {item.tip}
+                {renderCited(item.tip)}
               </p>
             </div>
           )
@@ -416,7 +444,7 @@ export default function CheatsheetPage() {
           }}>
             <div>
               <span style={{ fontSize: "13px", color: "var(--text-primary)", fontWeight: "500" }}>{f.item}</span>
-              {f.note && <p style={{ fontSize: "11px", color: "var(--text-muted)", margin: "2px 0 0 0" }}>{f.note}</p>}
+              {f.note && <p style={{ fontSize: "11px", color: "var(--text-muted)", margin: "2px 0 0 0" }}>{renderCited(f.note)}</p>}
               {f.when && <p style={{ fontSize: "11px", color: "var(--accent)", margin: "2px 0 0 0" }}>{f.when}</p>}
             </div>
             <span style={{ fontSize: "14px", fontWeight: "700", color: "var(--accent-dark)", flexShrink: 0 }}>{f.amount}</span>
@@ -430,12 +458,42 @@ export default function CheatsheetPage() {
     );
   }
 
-  // Parse sources
+  // Parse sources. If they carry numbered `ref`s (an academic-style citation set tied to the
+  // [n] markers in the body), render a numbered References list with anchors. Otherwise fall
+  // back to the legacy official/reference link groups.
   function renderSources(sources) {
     if (!sources) return null;
     let parsed = sources;
     if (typeof sources === "string") {
       try { parsed = JSON.parse(sources); } catch { return null; }
+    }
+    if (!Array.isArray(parsed)) return null;
+
+    const numbered = parsed.filter(s => s.ref != null).sort((a, b) => a.ref - b.ref);
+    if (numbered.length > 0) {
+      return (
+        <ol style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "12px" }}>
+          {numbered.map((s) => (
+            <li key={s.ref} id={`ref-${s.ref}`} style={{ display: "flex", gap: "8px", scrollMarginTop: "80px" }}>
+              <span style={{ fontSize: "12px", fontWeight: "700", color: "var(--accent-dark)", flexShrink: 0 }}>[{s.ref}]</span>
+              <div style={{ minWidth: 0 }}>
+                <p style={{ fontSize: "12px", fontWeight: "600", color: "var(--text-primary)", margin: 0, lineHeight: 1.5 }}>{s.cite || s.title}</p>
+                {s.quote && (
+                  <p style={{ fontSize: "12px", color: "var(--text-secondary)", margin: "3px 0 0 0", lineHeight: 1.55, fontStyle: "italic" }}>
+                    &ldquo;{s.quote}&rdquo;
+                  </p>
+                )}
+                {s.url && (
+                  <a href={s.url} target="_blank" rel="noopener noreferrer"
+                    style={{ display: "inline-block", fontSize: "12px", color: "var(--accent-dark)", fontWeight: "600", textDecoration: "none", marginTop: "4px" }}>
+                    Read the source →
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      );
     }
 
     const official = parsed.filter(s => s.category === "official");
@@ -596,7 +654,7 @@ export default function CheatsheetPage() {
             {data?.overview && (
               <Section title="Your Journey at a Glance" accent="var(--accent)">
                 <p style={{ fontSize: "14px", color: "var(--text-primary)", lineHeight: 1.7, margin: 0, whiteSpace: "pre-line" }}>
-                  {data.overview}
+                  {renderCited(data.overview)}
                 </p>
               </Section>
             )}
@@ -641,9 +699,9 @@ export default function CheatsheetPage() {
 
             {/* SOURCES */}
             {data?.sources && (
-              <Section title="Sources" accent="var(--border-color)">
+              <Section title="References" accent="var(--border-color)">
                 <p style={{ fontSize: "12px", color: "var(--text-muted)", margin: "0 0 10px 0" }}>
-                  Official Ontario government sources. Read them yourself.
+                  None of this is our opinion. Each [n] above points to the exact rule or official page it comes from.
                 </p>
                 {renderSources(data.sources)}
               </Section>
