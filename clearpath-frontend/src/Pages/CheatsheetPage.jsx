@@ -233,7 +233,7 @@ export default function CheatsheetPage() {
         },
         body: JSON.stringify({
           userId: parseInt(userId),
-          title: "G1 Guide — " + situationLines.slice(0, 2).join(", ") || "Ontario Driver's Licence",
+          title: "G1 Guide — " + (situationLines.slice(0, 2).join(", ") || "Ontario Driver's Licence"),
           serviceType: "drivers_license",
           content: data ? JSON.stringify(data) : ""
         }),
@@ -429,7 +429,7 @@ export default function CheatsheetPage() {
     if (!Array.isArray(parsed)) return null;
 
     const total = parsed.reduce((sum, f) => {
-      const num = parseFloat(f.amount.replace("$", ""));
+      const num = parseFloat(String(f.amount ?? "").replace("$", ""));
       return isNaN(num) ? sum : sum + num;
     }, 0);
 

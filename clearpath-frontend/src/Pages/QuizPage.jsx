@@ -626,7 +626,7 @@ export default function QuizPage() {
               {isCorrect ? `✓ Correct!${streak > 1 ? `  🔥 ${streak} streak` : ''}` : isTimeout ? "⏱ Time's up!" : "✗ Not quite"}
             </p>
 
-            {!isCorrect && (
+            {!isCorrect && q.correctOption && (
               <div className="rounded-xl px-3 py-2" style={{ backgroundColor: "rgba(255,255,255,0.65)" }}>
                 <p className="text-xs font-bold" style={{ color: "#065f46" }}>
                   ✓ {q.correctOption.toUpperCase()}. {q[`option${q.correctOption.toUpperCase()}`]}
