@@ -8,7 +8,9 @@ import com.clearpath.backend.dto.quiz.SaveTopicSessionRequest;
 import com.clearpath.backend.dto.quiz.SeeAnswerRequest;
 import com.clearpath.backend.dto.quiz.SubmitAnswerRequest;
 import com.clearpath.backend.dto.quiz.TopicProgressResponse;
+import com.clearpath.backend.dto.quiz.TutorResponse;
 import com.clearpath.backend.service.quiz.QuizService;
+import com.clearpath.backend.service.quiz.TutorService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,6 +23,9 @@ public class QuizController {
 
     @Autowired
     private QuizService quizService;
+
+    @Autowired
+    private TutorService tutorService;
 
     // Get questions — type: "road_rule" | "road_sign" | null (both); topicTag filters by topic_tag column
     @GetMapping("/questions")
@@ -107,5 +112,18 @@ public class QuizController {
     @GetMapping("/topic-counts")
     public Map<String, Integer> getTopicCounts() {
         return quizService.getTopicCounts();
+    }
+
+    // AI diagnostic tutor — deterministic detection + grounded cards + Haiku narration.
+    // Returns both the computed diagnosis (clusters/topicSignals) and the human narration.
+    @GetMapping("/tutor")
+    public TutorResponse getTutor(@RequestParam(required = false) Long userId) {
+        return tutorService.buildTutor(userId);
+    }
+
+    // Soft spacing entry — how many questions are worth a quick review right now.
+    @GetMapping("/review-due")
+    public Map<String, Integer> getReviewDue(@RequestParam(required = false) Long userId) {
+        return Map.of("dueCount", tutorService.reviewDueCount(userId));
     }
 }

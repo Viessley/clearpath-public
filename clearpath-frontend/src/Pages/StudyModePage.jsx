@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import TopBar from '../components/layout/TopBar'
 import BottomBar from '../components/layout/BottomBar'
 import ReadinessStrip from '../components/quiz/ReadinessStrip'
+import TutorPanel from '../components/quiz/TutorPanel'
 import { getAllProgress, normalizeBackendProgress, TOPIC_TOTALS } from '../utils/studyProgress'
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
@@ -377,6 +378,9 @@ export default function StudyModePage() {
 
         {/* ── Readiness strip: how far am I from passing? ── */}
         <ReadinessStrip />
+
+        {/* ── AI diagnostic tutor: a calm read of your actual answers ── */}
+        <TutorPanel />
 
         {CATEGORIES.map(cat => {
           const isOpen  = openIds.has(cat.id)

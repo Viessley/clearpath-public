@@ -79,6 +79,7 @@ public class QuizService {
         c.setContentTag(q.getContentTag());
         c.setMtoPage(q.getMtoPage());
         c.setMtoQuote(q.getMtoQuote());
+        c.setConfusionKey(q.getConfusionKey());
         return c;
     }
 

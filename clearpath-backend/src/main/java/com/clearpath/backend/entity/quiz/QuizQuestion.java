@@ -51,6 +51,9 @@ public class QuizQuestion {
     @Column(name = "mto_quote", columnDefinition = "TEXT")
     private String mtoQuote;
 
+    @Column(name = "confusion_key")
+    private String confusionKey;
+
     // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -88,4 +91,6 @@ public class QuizQuestion {
     public void setMtoPage(Integer mtoPage) { this.mtoPage = mtoPage; }
     public String getMtoQuote() { return mtoQuote; }
     public void setMtoQuote(String mtoQuote) { this.mtoQuote = mtoQuote; }
+    public String getConfusionKey() { return confusionKey; }
+    public void setConfusionKey(String confusionKey) { this.confusionKey = confusionKey; }
 }
