@@ -21,3 +21,6 @@ clearpath-frontend/docs/study-mode-upgrade-plan.md
 clearpath-frontend/docs/study-mode-upgrade-plan.zh.md
 clearpath-backend/NOTES.md
 clearpath-backend/HELP.md
+
+# Early architecture scratch — internal, not for public repo
+docs/architecture.md
