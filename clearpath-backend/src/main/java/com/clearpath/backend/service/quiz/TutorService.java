@@ -204,6 +204,8 @@ public class TutorService {
             - Gentle invitation, never a command. No "you must". No percentages-as-pressure,
               no dashboards, no charts.
             - ASCII only. No emojis, no special symbols.
+            - Plain sentences only. NO Markdown: no ** for bold, no #/## headings, no
+              bullet lists or leading dashes. Name a weak spot in a sentence, not a header.
 
             Speak directly to the learner ("you"). Open with one warm line, then walk
             through each weak spot: name what they mixed up, give the plain contrast from
