@@ -25,6 +25,7 @@ public class QuizQuestionResponse {
     private String contentTag;
     private Integer mtoPage;
     private String mtoQuote;
+    private String confusionKey;
 
     public static QuizQuestionResponse from(QuizQuestion q) {
         QuizQuestionResponse r = new QuizQuestionResponse();
@@ -45,6 +46,7 @@ public class QuizQuestionResponse {
         r.contentTag = q.getContentTag();
         r.mtoPage = q.getMtoPage();
         r.mtoQuote = q.getMtoQuote();
+        r.confusionKey = q.getConfusionKey();
         return r;
     }
 
@@ -82,4 +84,6 @@ public class QuizQuestionResponse {
     public void setMtoPage(Integer mtoPage) { this.mtoPage = mtoPage; }
     public String getMtoQuote() { return mtoQuote; }
     public void setMtoQuote(String mtoQuote) { this.mtoQuote = mtoQuote; }
+    public String getConfusionKey() { return confusionKey; }
+    public void setConfusionKey(String confusionKey) { this.confusionKey = confusionKey; }
 }

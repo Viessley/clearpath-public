@@ -126,4 +126,14 @@ public class QuizController {
     public Map<String, Integer> getReviewDue(@RequestParam(required = false) Long userId) {
         return Map.of("dueCount", tutorService.reviewDueCount(userId));
     }
+
+    // Grounded contrast cards by confusion_key (comma-separated) — guest tutor
+    // mirror + hypercorrection hint. Detection runs client-side; this serves text only.
+    @GetMapping("/confusion-cards")
+    public List<TutorResponse.Card> getConfusionCards(@RequestParam(required = false) String keys) {
+        if (keys == null || keys.isBlank()) return List.of();
+        List<String> keyList = java.util.Arrays.stream(keys.split(","))
+                .map(String::trim).filter(s -> !s.isEmpty()).distinct().toList();
+        return tutorService.cards(keyList);
+    }
 }

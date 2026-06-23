@@ -184,6 +184,28 @@ public class TutorService {
         return recordRepository.findDueForReview(userId, LocalDateTime.now()).size();
     }
 
+    // Grounded contrast cards by key — no per-user counts, no Haiku.
+    // Powers the GUEST tutor mirror (detection runs client-side from localStorage)
+    // and the hypercorrection hint. Same cards, same A7 newcomer gating.
+    public List<TutorResponse.Card> cards(List<String> keys) {
+        List<TutorResponse.Card> out = new ArrayList<>();
+        if (keys == null || keys.isEmpty()) return out;
+        for (ConfusionCardView card : cardRepository.findViewsByKeys(keys)) {
+            boolean newcomer = Boolean.TRUE.equals(card.getNewcomer());
+            out.add(new TutorResponse.Card(
+                    card.getConfusionKey(),
+                    card.getTitle(),
+                    card.getLearnersConfuse(),
+                    parseFacts(card.getTheFacts()),
+                    card.getWhy(),
+                    newcomer,
+                    newcomer ? card.getNewcomerNote() : null,
+                    parseSources(card.getSources())
+            ));
+        }
+        return out;
+    }
+
     // ── Stage-3 prompt building ───────────────────────────────────────────────
 
     private String systemPrompt() {

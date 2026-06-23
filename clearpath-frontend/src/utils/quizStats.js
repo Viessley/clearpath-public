@@ -49,6 +49,7 @@ function snapQ(q) {
     handbookChapter: q.handbookChapter || null,
     plainExplanation: q.plainExplanation || null,
     topicTag: q.topicTag || null,
+    confusionKey: q.confusionKey || null,
     officialRule: q.officialRule || null,
     mtoQuote: q.mtoQuote || null,
     mtoPage: q.mtoPage || null,

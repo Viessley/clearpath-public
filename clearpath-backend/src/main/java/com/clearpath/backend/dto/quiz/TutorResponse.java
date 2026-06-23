@@ -43,4 +43,21 @@ public record TutorResponse(
     public record Fact(String item, String rule) {}
 
     public record Source(String cite, String quote, String url) {}
+
+    /**
+     * A grounded contrast card with NO per-user counts — served to guests (who
+     * have no backend record) and to the hypercorrection hint. Detection happens
+     * client-side from localStorage; this just hands back the reviewed card text.
+     * newcomerNote is null unless the card is newcomer-flagged (A7 holds for guests too).
+     */
+    public record Card(
+            String confusionKey,
+            String title,
+            String learnersConfuse,
+            List<Fact> facts,
+            String why,
+            boolean newcomer,
+            String newcomerNote,
+            List<Source> sources
+    ) {}
 }

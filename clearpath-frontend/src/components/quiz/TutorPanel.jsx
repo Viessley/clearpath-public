@@ -1,7 +1,36 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { getQStats } from '../../utils/quizStats'
 
 const API_BASE = 'https://clearpath-backend-sc9k.onrender.com/api/quiz'
+
+// Plain, deterministic guest header — NO Haiku. Honest about being a local read,
+// with a soft funnel nudge. (Logged-in users get the Haiku narration instead.)
+const GUEST_NARRATION =
+  "From your answers so far, here are the mix-ups worth a closer look. " +
+  "Make a free account and I'll keep track of these for you and tailor what comes next."
+
+// Guest-side mirror of the backend's deterministic detection: read the silent
+// qStats library, flag a cluster when a tagged question is missed (wrong more
+// than right), and collect topic-level weak spots for UNtagged misses (>=2).
+function detectFromQStats() {
+  const stats = getQStats()
+  const hitKeys = new Set()
+  const topicMissed = {}
+  for (const s of Object.values(stats)) {
+    const d = s && s.data
+    if (!d) continue
+    const wrong = s.wrong || 0
+    const correct = (s.attempts || 0) - wrong
+    if (wrong <= correct) continue            // not shaky -> skip
+    if (d.confusionKey) hitKeys.add(d.confusionKey)
+    else if (d.topicTag) topicMissed[d.topicTag] = (topicMissed[d.topicTag] || 0) + 1
+  }
+  const topicSignals = Object.entries(topicMissed)
+    .filter(([, n]) => n >= 2)
+    .map(([topicTag, missed]) => ({ topicTag, missed, total: missed }))
+  return { hitKeys: [...hitKeys], topicSignals }
+}
 
 // ── Thin icon ──────────────────────────────────────────────────────────────
 function Ic({ size = 14, children }) {
@@ -76,31 +105,44 @@ export default function TutorPanel() {
   const navigate = useNavigate()
   const userId = localStorage.getItem('userId') ? parseInt(localStorage.getItem('userId')) : null
 
+  const isGuest = !userId
+
   const [data, setData]   = useState(null)
   const [due, setDue]     = useState(0)
-  const [loading, setLoading] = useState(!!userId)
+  const [loading, setLoading] = useState(true)
   const [open, setOpen]   = useState(false)
 
   useEffect(() => {
-    if (!userId) return
     let alive = true
     async function load() {
-      try {
-        const [tRes, dRes] = await Promise.all([
-          fetch(`${API_BASE}/tutor?userId=${userId}`),
-          fetch(`${API_BASE}/review-due?userId=${userId}`),
-        ])
-        if (tRes.ok) { const t = await tRes.json(); if (alive && t && typeof t === 'object') setData(t) }
-        if (dRes.ok) { const d = await dRes.json(); if (alive && d) setDue(Number(d.dueCount) || 0) }
-      } catch (_) { /* offline / cold start — stay quiet */ }
+      if (userId) {
+        // Logged-in: backend deterministic detection + grounded cards + Haiku narration.
+        try {
+          const [tRes, dRes] = await Promise.all([
+            fetch(`${API_BASE}/tutor?userId=${userId}`),
+            fetch(`${API_BASE}/review-due?userId=${userId}`),
+          ])
+          if (tRes.ok) { const t = await tRes.json(); if (alive && t && typeof t === 'object') setData(t) }
+          if (dRes.ok) { const d = await dRes.json(); if (alive && d) setDue(Number(d.dueCount) || 0) }
+        } catch (_) { /* offline / cold start — stay quiet */ }
+      } else {
+        // Guest: detect locally from qStats, fetch the same grounded cards, NO Haiku.
+        const { hitKeys, topicSignals } = detectFromQStats()
+        if (hitKeys.length === 0 && topicSignals.length === 0) { if (alive) setLoading(false); return }
+        let clusters = []
+        if (hitKeys.length > 0) {
+          try {
+            const res = await fetch(`${API_BASE}/confusion-cards?keys=${encodeURIComponent(hitKeys.join(','))}`)
+            if (res.ok) { const c = await res.json(); if (Array.isArray(c)) clusters = c }
+          } catch (_) { /* offline — fall through with topic signals only */ }
+        }
+        if (alive) setData({ hasData: true, clusters, topicSignals, narration: GUEST_NARRATION })
+      }
       if (alive) setLoading(false)
     }
     load()
     return () => { alive = false }
   }, [userId])
-
-  // Guests: nothing here yet (their record can't follow them) — phase-2 mirror.
-  if (!userId) return null
 
   if (loading) {
     return (
@@ -182,6 +224,24 @@ export default function TutorPanel() {
           }}>
           <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)' }}>
             {due} {due === 1 ? 'question is' : 'questions are'} worth a quick look today
+          </span>
+          <span style={{ color: 'var(--text-muted)' }}>
+            <Ic size={13}><polyline points="9,6 15,12 9,18" /></Ic>
+          </span>
+        </button>
+      )}
+
+      {/* Guests: soft funnel — their local read can't follow them without an account */}
+      {isGuest && (
+        <button
+          onClick={() => navigate('/auth')}
+          style={{
+            width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            gap: 8, padding: '10px 14px', cursor: 'pointer',
+            background: 'var(--bg-page)', border: 'none', borderTop: '1px solid var(--border-light)',
+          }}>
+          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)' }}>
+            Make a free account to save these
           </span>
           <span style={{ color: 'var(--text-muted)' }}>
             <Ic size={13}><polyline points="9,6 15,12 9,18" /></Ic>

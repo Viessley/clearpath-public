@@ -22,6 +22,8 @@ function snapQ(q) {
     mtoPage: q.mtoPage || null,
     mtoQuote: q.mtoQuote || null,
     officialRule: q.officialRule || null,
+    topicTag: q.topicTag || null,
+    confusionKey: q.confusionKey || null,
   }
 }
 
@@ -30,6 +32,22 @@ function optionText(wq, letter) {
   if (!letter) return null
   const L = letter.toUpperCase()
   return `${L}. ${wq[`option${L}`]}`
+}
+
+// Pre-learn anchors (study-mode-upgrade §1B/3C): up to 3 quote-backed questions,
+// spread across handbook chapters, shown to read BEFORE practising the set.
+function pickLearnAnchors(qs) {
+  const out = []
+  const seen = new Set()
+  for (const q of qs) {
+    if (!q.mtoQuote) continue
+    const ch = q.handbookChapter || `q${q.id}`
+    if (seen.has(ch)) continue
+    seen.add(ch)
+    out.push(q)
+    if (out.length >= 3) break
+  }
+  return out
 }
 
 export default function QuizPage() {
@@ -58,6 +76,19 @@ export default function QuizPage() {
   const [finished, setFinished]             = useState(false)
   const [loading, setLoading]               = useState(true)
   const [flashBg, setFlashBg]               = useState(null)
+
+  // ── Pre-learn warm-up (③) ──
+  const [showLearn, setShowLearn] = useState(false)
+
+  // ── Hypercorrection: second-attempt before reveal (④) ──
+  const [attemptPhase, setAttemptPhase]         = useState('first') // 'first' | 'hint' | 'revealed'
+  const [firstWrongOption, setFirstWrongOption] = useState(null)
+  const [secondTry, setSecondTry]               = useState(false)   // this question went to a 2nd attempt
+  const [cardMap, setCardMap]                   = useState({})      // confusionKey -> grounded Card
+
+  // Two-attempt + warm-up apply to calm study/normal runs only — never QuickFire or fixed drills
+  const preLearnEligible = mode === 'normal' && !!topicTag && !drill && !isQuickFire
+  const hyperEligible    = !isQuickFire && !drill
 
   // In-session wrong list (for review screen only — not persisted)
   const [wrongQuestions, setWrongQuestions] = useState([])
@@ -89,6 +120,7 @@ export default function QuizPage() {
   // ── Fetch questions ────────────────────────────────────────────────────
   async function fetchQuestions() {
     setLoading(true)
+    setShowLearn(false)
     try {
       if (drillFocus) {
         // Load statistically flagged questions from the silent stats library
@@ -116,6 +148,8 @@ export default function QuizPage() {
       const res  = await fetch(url)
       const data = await res.json()
       setQuestions(data)
+      // Warm-up before a topic drill: only when we actually have quote-backed anchors
+      setShowLearn(preLearnEligible && Array.isArray(data) && data.some(q => q.mtoQuote))
     } catch (e) {
       console.error(e)
     } finally {
@@ -124,6 +158,24 @@ export default function QuizPage() {
   }
 
   useEffect(() => { fetchQuestions() }, [])
+
+  // Prefetch the grounded contrast cards for this session's confusion clusters,
+  // so the hypercorrection hint + side-by-side contrast are instant (no mid-quiz fetch).
+  useEffect(() => {
+    const keys = [...new Set(questions.map(q => q.confusionKey).filter(Boolean))]
+    if (keys.length === 0) return
+    let alive = true
+    fetch(`${API_BASE}/confusion-cards?keys=${encodeURIComponent(keys.join(','))}`)
+      .then(r => (r.ok ? r.json() : []))
+      .then(list => {
+        if (!alive || !Array.isArray(list)) return
+        const m = {}
+        for (const c of list) if (c && c.confusionKey) m[c.confusionKey] = c
+        setCardMap(m)
+      })
+      .catch(() => {})
+    return () => { alive = false }
+  }, [questions])
 
   // ── Preload all sign images up front so they're cached before the user
   //    reaches each question (sign images were loading cold, one at a time) ──
@@ -229,22 +281,51 @@ export default function QuizPage() {
     } catch (_) {}
   }
 
+  // Non-revealing nudge for the second attempt — grounded card if tagged, else topic-level.
+  function hintFor(q) {
+    const card = q.confusionKey && cardMap[q.confusionKey]
+    if (card && card.learnersConfuse) return card.learnersConfuse
+    const topic = q.topicTag || q.handbookChapter || 'this topic'
+    return `Look again at ${String(topic).replace(/_/g, ' ')}.`
+  }
+
   // ── Select answer ────────────────────────────────────────────────────
   async function handleSelect(option) {
     if (isAnswered) return
+    const q       = questions[currentIndex]
+    const correct = option === q.correctOption
+
+    // First wrong answer in calm study/normal → offer ONE non-revealing second try (④).
+    // Nothing is recorded yet; we let them re-pick before revealing (hypercorrection).
+    if (hyperEligible && attemptPhase === 'first' && !correct) {
+      setFirstWrongOption(option)
+      setAttemptPhase('hint')
+      setSelectedOption(null)
+      setFlashBg('red')
+      return
+    }
+
+    // Reveal: correct first try, OR the second attempt, OR a non-eligible mode.
     clearTimeout(timerRef.current)
     setTimerOn(false)
     setSelectedOption(option)
     setIsAnswered(true)
+    setAttemptPhase('revealed')
 
-    const q       = questions[currentIndex]
-    const correct = option === q.correctOption
-    setIsCorrect(correct)
+    const hadSecondTry   = attemptPhase === 'hint'
+    setSecondTry(hadSecondTry)
+
+    // Mastery = right on the FIRST try only. A needed-help question is recorded wrong so
+    // spacing resurfaces it, even if the second pick was right.
+    const firstTryCorrect = !hadSecondTry && correct
+    const recordedOption  = hadSecondTry ? firstWrongOption : option
+
+    setIsCorrect(firstTryCorrect)
     recordTiming()
-    recordAttempt(q, !correct)   // silently log to stats library
-    appendAttempt(q, correct)    // rolling log for the readiness estimate
+    recordAttempt(q, !firstTryCorrect)   // silently log to stats library
+    appendAttempt(q, firstTryCorrect)    // rolling log for the readiness estimate
 
-    if (correct) {
+    if (firstTryCorrect) {
       setScore(s => s + 1)
       const ns = streak + 1
       setStreak(ns)
@@ -253,10 +334,10 @@ export default function QuizPage() {
     } else {
       setStreak(0)
       setFlashBg('red')
-      addWrongToSession(q, option)
+      addWrongToSession(q, recordedOption)
       injectReinforcement(q)
     }
-    await postAnswer(q.id, option)
+    await postAnswer(q.id, recordedOption)
   }
 
   // ── Skip question ────────────────────────────────────────────────────
@@ -273,6 +354,7 @@ export default function QuizPage() {
       setSelectedOption(null)
       setIsAnswered(false)
       setIsCorrect(null)
+      setAttemptPhase('first'); setFirstWrongOption(null); setSecondTry(false)
     }
   }
 
@@ -283,6 +365,7 @@ export default function QuizPage() {
     setTimerOn(false)
     const q = questions[currentIndex]
     setIsAnswered(true)
+    setAttemptPhase('revealed')
     setIsCorrect(false)
     setSelectedOption(q.correctOption)
     setStreak(0)
@@ -290,7 +373,7 @@ export default function QuizPage() {
     recordTiming()
     recordAttempt(q, true)
     appendAttempt(q, false)
-    addWrongToSession(q)
+    addWrongToSession(q, firstWrongOption)
     try {
       await fetch(`${API_BASE}/see-answer`, {
         method: 'POST',
@@ -338,6 +421,7 @@ export default function QuizPage() {
       setSelectedOption(null)
       setIsAnswered(false)
       setIsCorrect(null)
+      setAttemptPhase('first'); setFirstWrongOption(null); setSecondTry(false)
     }
   }
 
@@ -357,6 +441,7 @@ export default function QuizPage() {
     setTimings([]); setWrongQuestions([])
     setSkippedQuestions([])
     setReportedIds(new Set())
+    setAttemptPhase('first'); setFirstWrongOption(null); setSecondTry(false)
     injectedCountRef.current = 0
     fetchQuestions()
   }
@@ -509,6 +594,42 @@ export default function QuizPage() {
     )
   }
 
+  // ── Pre-learn warm-up (③): read 2-3 grounded snippets, then practise ──
+  if (showLearn) {
+    const anchors = pickLearnAnchors(questions)
+    return (
+      <Shell>
+        <main className="flex-1 px-4 pt-20 pb-32 flex flex-col gap-3">
+          <div style={{ textAlign: 'center', paddingBottom: 4 }}>
+            <p className="font-bold" style={{ fontSize: 16, color: 'var(--text-primary)', margin: 0 }}>Quick warm-up</p>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '3px 0 0' }}>
+              Read these {anchors.length}, then practise — it sticks better than diving in cold.
+            </p>
+          </div>
+          {anchors.map(a => (
+            <div key={a.id} className="rounded-2xl p-4 flex flex-col gap-2"
+              style={{ backgroundColor: 'var(--bg-card)', border: '1.5px solid var(--border-light)' }}>
+              <p className="text-xs italic leading-relaxed" style={{ color: '#374151' }}>"{a.mtoQuote}"</p>
+              <p className="text-xs font-semibold" style={{ color: '#5B8EA8' }}>
+                — MTO Handbook{a.mtoPage ? `, p.${a.mtoPage}` : ''}{a.handbookChapter ? ` · ${a.handbookChapter}` : ''}
+              </p>
+            </div>
+          ))}
+          <button onClick={() => setShowLearn(false)}
+            className="w-full py-3 rounded-xl font-semibold text-sm active:opacity-80"
+            style={{ backgroundColor: 'var(--accent)', color: '#fff' }}>
+            Start practice →
+          </button>
+          <button onClick={() => setShowLearn(false)}
+            className="w-full py-2 text-sm"
+            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+            Skip warm-up
+          </button>
+        </main>
+      </Shell>
+    )
+  }
+
   // ── Question screen ───────────────────────────────────────────────────
   const q = questions[currentIndex]
   const options = [
@@ -602,6 +723,15 @@ export default function QuizPage() {
           ))}
         </div>
 
+        {/* ── Hypercorrection hint (④): non-revealing nudge for the second try ── */}
+        {hyperEligible && attemptPhase === 'hint' && !isAnswered && (
+          <div className="rounded-2xl p-3 flex flex-col gap-1"
+            style={{ backgroundColor: '#fff7ed', border: '2px solid #f59e0b' }}>
+            <p className="text-sm font-bold" style={{ color: '#92400e' }}>Not quite — take one more look.</p>
+            <p className="text-xs leading-relaxed" style={{ color: '#78350f' }}>{hintFor(q)}</p>
+          </div>
+        )}
+
         {/* ── Action row: See Answer / Skip ── (normal mode, before answering) */}
         {!isQuickFire && !isAnswered && (
           <div className="flex gap-2">
@@ -626,7 +756,11 @@ export default function QuizPage() {
             style={{ backgroundColor: isCorrect ? "#d1fae5" : "#fff7ed", border: `2px solid ${isCorrect ? "#10b981" : "#f59e0b"}` }}>
 
             <p className="text-sm font-bold" style={{ color: isCorrect ? "#065f46" : "#92400e" }}>
-              {isCorrect ? `✓ Correct!${streak > 1 ? `  🔥 ${streak} streak` : ''}` : isTimeout ? "⏱ Time's up!" : "✗ Not quite"}
+              {isCorrect
+                ? `✓ Correct!${streak > 1 ? `  🔥 ${streak} streak` : ''}`
+                : (secondTry && selectedOption === q.correctOption)
+                ? "✓ Got it on the second look — that's how it sticks"
+                : isTimeout ? "⏱ Time's up!" : "✗ Not quite"}
             </p>
 
             {!isCorrect && q.correctOption && (
@@ -678,6 +812,23 @@ export default function QuizPage() {
                     p.{q.mtoPage}
                   </span>
                 )}
+              </div>
+            )}
+
+            {/* Side-by-side contrast (④/1A): the grounded "easy mix-up" for this cluster */}
+            {q.confusionKey && cardMap[q.confusionKey]
+              && Array.isArray(cardMap[q.confusionKey].facts)
+              && cardMap[q.confusionKey].facts.length > 0 && (
+              <div className="rounded-xl p-3"
+                style={{ backgroundColor: 'rgba(255,255,255,0.55)', border: '1px solid rgba(91,142,168,0.25)' }}>
+                <p className="text-xs font-bold mb-1" style={{ color: '#5B8EA8' }}>
+                  The easy mix-up{cardMap[q.confusionKey].title ? ` · ${cardMap[q.confusionKey].title}` : ''}
+                </p>
+                {cardMap[q.confusionKey].facts.map((f, i) => (
+                  <p key={i} className="text-xs leading-relaxed" style={{ color: '#374151' }}>
+                    <span style={{ fontWeight: 700 }}>{f.item}:</span> {f.rule}
+                  </p>
+                ))}
               </div>
             )}
 
