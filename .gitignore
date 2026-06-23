@@ -11,3 +11,13 @@ reference-library/
 # (Contains infra notes / internal process; keep code + product docs only.)
 CLAUDE.md
 .claude/
+
+# Internal planning / dev notes — keep local, not on public repo
+clearpath-frontend/docs/confusion-clusters-draft.md
+clearpath-frontend/docs/g1-quiz-bank-audit-and-plan.md
+clearpath-frontend/docs/i18n-future-plan.md
+clearpath-frontend/docs/study-mode-acceptance-plan.md
+clearpath-frontend/docs/study-mode-upgrade-plan.md
+clearpath-frontend/docs/study-mode-upgrade-plan.zh.md
+clearpath-backend/NOTES.md
+clearpath-backend/HELP.md
