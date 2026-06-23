@@ -3,3 +3,11 @@ docs/learning/
 
 # Local cache of official handbook text (quote backfill working data)
 docs-cache/
+
+# Rules-library raw reference materials (laws, regs, official pages; local working data)
+reference-library/
+
+# Claude Code config: internal AI assistant working files — NOT for this PUBLIC repo.
+# (Contains infra notes / internal process; keep code + product docs only.)
+CLAUDE.md
+.claude/
